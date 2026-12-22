@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>소잉팩토리 양평점 · 카운터 3D CAD 뷰어</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Three.js r128 & OrbitControls -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body, html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Noto Sans KR', 'Inter', sans-serif;
+      background-color: #323236;
+      color: #f4f4f5;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    body.light-theme {
+      background-color: #d6cfc2;
+      color: #1f2421;
+    }
+
+    #canvas-container {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      display: block;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+    }
+
+    /* 7px Custom Scrollbar */
+    .custom-scroll::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.26);
+      border-radius: 999px;
+    }
+    body.light-theme .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(0, 0, 0, 0.22);
+    }
+
+    /* Glass Panels */
+    .panel-glass {
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(31, 36, 33, 0.10);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+      color: #1f2421;
+    }
+
+    .btn-pill {
+      transition: all 0.16s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    .btn-pill:active {
+      transform: scale(0.96);
+    }
+
+    /* Dimension Labels */
+    .dim-label {
+      position: absolute;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      background: rgba(255, 255, 255, 0.96);
+      color: #1f2421;
+      border: 1px solid rgba(15, 76, 76, 0.32);
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1.5px 5.5px;
+      border-radius: 5px;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+      z-index: 10;
+      letter-spacing: -0.01em;
+    }
+    .dim-label.accent {
+      background: #0f4c4c;
+      color: #ffffff;
+      border-color: #0f4c4c;
+      font-size: 11px;
+      padding: 2px 6.5px;
+    }
+    .dim-label.sub {
+      background: rgba(247, 245, 240, 0.94);
+      color: #374151;
+      border-color: rgba(55, 65, 81, 0.26);
+      font-size: 10px;
+    }
+  </style>
+</head>
+<body class="select-none">
+  <!-- 3D Viewport -->
+  <div id="canvas-container">
+    <div id="dim-labels-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+  </div>
+
+  <!-- 1. Top-Left Title Badge + Part Selector Horizontal Menu Bar -->
+  <div class="fixed top-4 left-4 right-24 z-20 flex flex-wrap md:flex-nowrap items-center gap-2.5 pointer-events-none">
+    <!-- Title Badge -->
+    <div class="panel-glass rounded-2xl px-4 py-2.5 flex items-center gap-3 shrink-0 pointer-events-auto">
+      <div class="w-9 h-9 rounded-xl bg-[#0f4c4c] flex items-center justify-center text-white shadow-sm shrink-0">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <rect x="2.5" y="5" width="19" height="14" rx="1.5"></rect>
+          <line x1="9.5" y1="5" x2="9.5" y2="19"></line>
+          <line x1="9.5" y1="10" x2="21.5" y2="10"></line>
+          <line x1="15.5" y1="5" x2="15.5" y2="19"></line>
+        </svg>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-sm font-bold text-neutral-900 leading-tight">카운터 3D CAD</h1>
+          <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-teal-900/10 text-[#0f4c4c]">mm 실측</span>
+        </div>
+        <p class="text-[11px] text-neutral-500 mt-0.5 font-medium">1,600 × 600 × 900</p>
+      </div>
+    </div>
+
+    <!-- Part Selector Horizontal Menu Bar -->
+    <div class="panel-glass rounded-2xl p-1.5 flex items-center gap-1 overflow-x-auto custom-scroll max-w-full pointer-events-auto">
+      <button onclick="selectPart('all')" data-part="all" class="part-btn btn-pill px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-[#0f4c4c] text-white shadow-sm">
+        전체
+      </button>
+      <button onclick="selectPart('top')" data-part="top" class="part-btn btn-pill px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap text-neutral-700 hover:bg-neutral-900/5">
+        상판
+      </button>
+      <button onclick="selectPart('seating')" data-part="seating" class="part-btn btn-pill px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap text-neutral-700 hover:bg-neutral-900/5">
+        좌측 의자 공간
+      </button>
+      <button onclick="selectPart('storage')" data-part="storage" class="part-btn btn-pill px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap text-neutral-700 hover:bg-neutral-900/5">
+        우측 수납장
+      </button>
+      <button onclick="selectPart('stools')" data-part="stools" class="part-btn btn-pill px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap text-neutral-700 hover:bg-neutral-900/5">
+        바텐의자
+      </button>
+    </div>
+  </div>
+
+  <!-- Top-Right '도구' Toggle Button (aligned horizontally with part menu bar) -->
+  <button id="mobile-panel-toggle" onclick="togglePanel()" title="도구 패널 표시/숨김" class="fixed top-[26px] right-4 z-30 h-[42px] panel-glass rounded-2xl px-3.5 text-xs font-semibold text-neutral-800 flex items-center gap-1.5 hover:bg-white transition-colors">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path>
+    </svg>
+    <span>도구</span>
+  </button>
+
+  <!-- 2. Compact Top Horizontal Toolbar (#control-panel) -->
+  <aside id="control-panel" class="fixed top-[84px] left-4 z-20 w-fit max-w-[calc(100vw-2rem)] panel-glass rounded-xl px-2.5 py-1.5 flex items-center gap-1.5 flex-nowrap overflow-x-auto custom-scroll">
+    <!-- Group 1: Explode Toggle & X-ray -->
+    <button id="btn-explode-toggle" onclick="toggleExploded()" class="btn-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold border shadow-sm whitespace-nowrap bg-white text-neutral-800 border-neutral-300 hover:bg-neutral-50">
+      따로보기
+    </button>
+    <button id="btn-xray" onclick="toggleXray()" class="btn-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold border shadow-sm whitespace-nowrap bg-white text-neutral-800 border-neutral-300 hover:bg-neutral-50">
+      투명하게 보기 (30%)
+    </button>
+
+    <div class="w-px h-5 bg-neutral-900/15 mx-0.5 shrink-0"></div>
+
+    <!-- Group 2: Doors & Drawers -->
+    <button id="btn-toggle-doors" onclick="toggleDoors()" class="btn-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold border shadow-sm whitespace-nowrap bg-white text-neutral-800 border-neutral-300 hover:bg-neutral-50">
+      도어 열기
+    </button>
+    <button id="btn-toggle-drawers" onclick="toggleDrawers()" class="btn-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold border shadow-sm whitespace-nowrap bg-white text-neutral-800 border-neutral-300 hover:bg-neutral-50">
+      서랍 열기
+    </button>
+
+    <div class="w-px h-5 bg-neutral-900/15 mx-0.5 shrink-0"></div>
+
+    <!-- Group 3: Finishes (월넛 · 오크 · 마호가니) -->
+    <button onclick="setFinish('walnut')" data-finish="walnut" class="finish-btn btn-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold border shadow-sm whitespace-nowrap flex items-center gap-1.5 border-[#0f4c4c] bg-teal-900/10 text-neutral-900">
+      <span class="w-3.5 h-3.5 rounded-full border border-black/20 shrink-0" style="background: linear-gradient(135deg, #614012, #432b09);"></span>
+      월넛
+    </button>
+    <button onclick="setFinish('oak')" data-finish="oak" class="finish-btn btn-pill px-2.5 py-1 rounded-lg text-[11px] font-medium border shadow-sm whitespace-nowrap flex items-center gap-1.5 border-neutral-300 bg-white text-neutral-800 hover:bg-neutral-50">
+      <span class="w-3.5 h-3.5 rounded-full border border-black/20 shrink-0" style="background: linear-gradient(135deg, #b0874c, #8a6432);"></span>
+      오크
+    </button>
+    <button onclick="setFinish('mahogany')" data-finish="mahogany" class="finish-btn btn-pill px-2.5 py-1 rounded-lg text-[11px] font-medium border shadow-sm whitespace-nowrap flex items-center gap-1.5 border-neutral-300 bg-white text-neutral-800 hover:bg-neutral-50">
+      <span class="w-3.5 h-3.5 rounded-full border border-black/20 shrink-0" style="background: linear-gradient(135deg, #9d6850, #784c3a);"></span>
+      마호가니
+    </button>
+
+    <div class="w-px h-5 bg-neutral-900/15 mx-0.5 shrink-0"></div>
+
+    <!-- Group 4: Display Toggles & Reset -->
+    <label class="flex items-center gap-1.5 bg-white/80 rounded-lg px-2 py-1 border border-neutral-300 cursor-pointer whitespace-nowrap">
+      <input id="chk-stools" type="checkbox" checked onchange="toggleStools(this.checked)" class="w-3.5 h-3.5 accent-[#0f4c4c] rounded cursor-pointer" />
+      <span class="text-[11px] font-semibold text-neutral-800">바텐의자 2개</span>
+    </label>
+    <label class="flex items-center gap-1.5 bg-white/80 rounded-lg px-2 py-1 border border-neutral-300 cursor-pointer whitespace-nowrap">
+      <input id="chk-dims" type="checkbox" checked onchange="toggleDimensions(this.checked)" class="w-3.5 h-3.5 accent-[#0f4c4c] rounded cursor-pointer" />
+      <span class="text-[11px] font-semibold text-neutral-800">치수선 (mm)</span>
+    </label>
+    <button onclick="resetView()" class="text-[11px] font-semibold text-[#0f4c4c] hover:underline whitespace-nowrap px-1.5 py-1">
+      시점 초기화
+    </button>
+  </aside>
+
+  <!-- 3. Bottom Unified Bar (4 Glass Panels Side-by-Side) -->
+  <div class="fixed bottom-4 left-4 right-4 z-20 flex flex-wrap md:flex-nowrap items-center gap-2 pointer-events-none">
+    <!-- Panel 1: Spec Summary Box -->
+    <div class="panel-glass rounded-2xl px-3.5 py-2 flex flex-col gap-0.5 pointer-events-auto min-w-0 max-w-full">
+      <div class="flex items-center gap-2">
+        <span class="text-xs font-bold text-[#0f4c4c] whitespace-nowrap">카운터</span>
+        <span class="text-[11px] font-semibold text-neutral-800 bg-neutral-900/5 px-2 py-0.5 rounded-md whitespace-nowrap">1,600 × 600 × 900 mm</span>
+      </div>
+      <p class="text-[10.5px] text-neutral-600 leading-tight truncate">
+        좌측 600(바텐의자 400×400×800 ×2) + 우측 1,000(상단 서랍 2 + 하단 양개문)
+      </p>
+    </div>
+
+    <!-- Panel 2: Background Theme Toggle -->
+    <div class="panel-glass rounded-2xl p-1 flex items-center pointer-events-auto shrink-0">
+      <button id="btn-theme-toggle" onclick="toggleTheme()" class="btn-pill px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap text-neutral-800 hover:bg-neutral-900/5">
+        ☀️ 배경 밝게
+      </button>
+    </div>
+
+    <!-- Panel 3: Drag Mode -->
+    <div class="panel-glass rounded-2xl p-1 flex items-center gap-1 pointer-events-auto shrink-0">
+      <button id="drag-mode-rotate" onclick="setDragMode('rotate')" class="drag-btn btn-pill px-2.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-[#0f4c4c] text-white shadow-sm">
+        ↻ 회전
+      </button>
+      <button id="drag-mode-pan" onclick="setDragMode('pan')" class="drag-btn btn-pill px-2.5 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap text-neutral-700 hover:bg-neutral-900/5">
+        ✋ 이동
+      </button>
+    </div>
+
+    <!-- Panel 4: Camera Presets -->
+    <div class="panel-glass rounded-2xl p-1 flex items-center gap-1 overflow-x-auto custom-scroll pointer-events-auto shrink-0">
+      <button onclick="setCameraPreset('iso45')" data-preset="iso45" class="cam-btn btn-pill px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-[#0f4c4c] text-white shadow-sm">
+        45˚
+      </button>
+      <button onclick="setCameraPreset('front')" data-preset="front" class="cam-btn btn-pill px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap text-neutral-700 hover:bg-neutral-900/5">
+        정면
+      </button>
+      <button onclick="setCameraPreset('side')" data-preset="side" class="cam-btn btn-pill px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap text-neutral-700 hover:bg-neutral-900/5">
+        측면
+      </button>
+      <button onclick="setCameraPreset('top')" data-preset="top" class="cam-btn btn-pill px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap text-neutral-700 hover:bg-neutral-900/5">
+        상단
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS & EXACT SPECIFICATIONS (1 unit = 1000 mm = 1 m)
+    // =========================================================================
+    const MM = 0.001;
+    const PANEL_T = 18 * MM;       // 판재 두께 18mm
+    const TOP_T = 36 * MM;         // 상판 두께 36mm
+    const W = 1600 * MM;           // 전체 폭 1,600mm
+    const D = 600 * MM;            // 전체 깊이 600mm
+    const H = 900 * MM;            // 전체 높이 900mm
+    const BODY_H = H - TOP_T;      // 몸통 높이 864mm
+    const LEFT_W = 600 * MM;       // 좌측 의자 공간 600mm
+    const RIGHT_W = 1000 * MM;     // 우측 수납장 1,000mm
+    const DRAWER_H = 200 * MM;     // 상단 서랍 공간 높이 200mm (하단 도어장 700mm)
+    const MAX_DOOR_ANGLE = THREE.MathUtils.degToRad(102);
+    const MAX_DRAWER_OFFSET = 320 * MM;
+
+    // UI & Interaction States
+    let isDarkTheme = true;
+    let selectedPart = 'all'; // 'all' | 'top' | 'seating' | 'storage' | 'stools'
+    let isExploded = false;
+    let isXray = false;
+    let doorsOpen = false;
+    let drawersOpen = false;
+    let showStools = true;
+    let showDims = true;
+    let currentFinish = 'walnut';
+    let dragMode = 'rotate';
+
+    let currentDoorAngle = 0;
+    let currentDrawerOffset = 0;
+
+    // Three.js Globals
+    let scene, camera, renderer, controls;
+    let floorMesh, backWallMesh, gridHelper;
+    let rootGroup, dimLinesGroup;
+    let partGroups = {};     // { top, seating, storage, stoolFront, stoolRear }
+    let explodeTargets = {}; // Vector3 target offsets per partGroup
+    let doorPivots = [];
+    let drawerGroups = [];
+
+    let matBody, matEdge, matBack, matHandle, matOutline;
+    let matStoolLeg, matStoolSeat, matStoolChrome, matStoolOutline;
+    let dimLabelSpecs = [];
+    let camTargetPos = null, camTargetLookAt = null, isAnimatingCam = false;
+
+    // =========================================================================
+    // 2. THEME & FINISH PRESETS (Exact dpbox.html colors)
+    // =========================================================================
+    const THEMES = {
+      dark: {
+        bg: 0x323236,
+        floor: 0x222225,
+        gridMain: 0x3a3a3f,
+        gridSub: 0x2c2c30
+      },
+      light: {
+        bg: 0xd6cfc2,
+        floor: 0xcfc7b8,
+        gridMain: 0xa89f91,
+        gridSub: 0xbdb5a7
+      }
+    };
+
+    const FINISHES = {
+      walnut: {
+        base: '#5e3f14',
+        grain: '#3d280b',
+        contrast: 0.14,
+        edgeColor: 0x472f0e,
+        backColor: 0x3b260a,
+        outlineColor: '#2d1a05',
+        handleColor: 0xb89763,
+        roughness: 0.68
+      },
+      oak: {
+        base: '#a87e48',
+        grain: '#61421d',
+        contrast: 0.38,
+        edgeColor: 0x876233,
+        backColor: 0x916c3c,
+        outlineColor: '#5c411f',
+        handleColor: 0x262626,
+        roughness: 0.62
+      },
+      mahogany: {
+        base: '#96634c',
+        grain: '#633f30',
+        contrast: 0.18,
+        edgeColor: 0x784e3b,
+        backColor: 0x664131,
+        outlineColor: '#523225',
+        handleColor: 0xc0a068,
+        roughness: 0.65
+      }
+    };
+
+    // Subtle procedural wood grain texture (1~2px thin lines, alpha contrast * 0.30)
+    function createWoodTexture(baseHex, grainHex, contrast) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = baseHex;
+      ctx.fillRect(0, 0, 512, 512);
+
+      const alpha = contrast * 0.30;
+      ctx.globalAlpha = alpha;
+      for (let i = 0; i < 240; i++) {
+        ctx.fillStyle = i % 5 === 0 ? '#ffffff' : grainHex;
+        const lw = Math.random() < 0.7 ? 1 : 2;
+        ctx.fillRect(Math.random() * 512, 0, lw, 512);
+      }
+      ctx.globalAlpha = 1.0;
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(1, 2);
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
+
+    function initMaterials() {
+      const f = FINISHES[currentFinish];
+      const tex = createWoodTexture(f.base, f.grain, f.contrast);
+
+      matBody = new THREE.MeshStandardMaterial({
+        map: tex,
+        color: 0xffffff,
+        roughness: f.roughness,
+        metalness: 0.03
+      });
+      matEdge = new THREE.MeshStandardMaterial({
+        color: f.edgeColor,
+        roughness: 0.60,
+        metalness: 0.04
+      });
+      matBack = new THREE.MeshStandardMaterial({
+        color: f.backColor,
+        roughness: 0.85,
+        metalness: 0.0
+      });
+      matHandle = new THREE.MeshStandardMaterial({
+        color: f.handleColor,
+        roughness: 0.35,
+        metalness: 0.72
+      });
+      // Main furniture outline (color space corrected, never affected by X-ray)
+      matOutline = new THREE.LineBasicMaterial({
+        color: new THREE.Color(f.outlineColor).convertSRGBToLinear(),
+        transparent: false,
+        opacity: 1.0,
+        toneMapped: false
+      });
+
+      // Bar stool materials (darker warm brown wood & leather - 3 tones darker)
+      matStoolLeg = new THREE.MeshStandardMaterial({
+        color: 0x452b16,
+        roughness: 0.62,
+        metalness: 0.04
+      });
+      matStoolSeat = new THREE.MeshStandardMaterial({
+        color: 0x52351d,
+        roughness: 0.55,
+        metalness: 0.02
+      });
+      matStoolChrome = new THREE.MeshStandardMaterial({
+        color: 0xd4d4d8,
+        roughness: 0.22,
+        metalness: 0.88
+      });
+      matStoolOutline = new THREE.LineBasicMaterial({
+        color: new THREE.Color('#6b4423').convertSRGBToLinear(),
+        transparent: false,
+        opacity: 1.0,
+        toneMapped: false
+      });
+    }
+
+    function applyXrayToMaterials() {
+      [matBody, matEdge, matBack].forEach(mat => {
+        if (isXray) {
+          mat.transparent = true;
+          mat.opacity = 0.30;
+          mat.depthWrite = false;
+        } else {
+          mat.transparent = false;
+          mat.opacity = 1.0;
+          mat.depthWrite = true;
+        }
+        mat.needsUpdate = true;
+      });
+      // Keep outlines sharp & opaque in both modes
+      matOutline.transparent = false;
+      matOutline.opacity = 1.0;
+      matOutline.needsUpdate = true;
+    }
+
+    // =========================================================================
+    // 3. SCENE INITIALIZATION
+    // =========================================================================
+    function init() {
+      const container = document.getElementById('canvas-container');
+      const t = THEMES.dark;
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(t.bg);
+      scene.fog = new THREE.Fog(t.bg, 8, 24);
+
+      camera = new THREE.PerspectiveCamera(35, container.clientWidth / container.clientHeight, 0.05, 50);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.05;
+      container.appendChild(renderer.domElement);
+
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.06;
+      controls.screenSpacePanning = true;
+      controls.minDistance = 0.55;
+      controls.maxDistance = 12;
+      controls.maxPolarAngle = Math.PI / 2 - 0.015;
+      controls.addEventListener('start', () => { isAnimatingCam = false; });
+
+      // Lights
+      scene.add(new THREE.HemisphereLight(0xffffff, 0x3f3f46, 0.85));
+      const key = new THREE.DirectionalLight(0xfff8ed, 0.90);
+      key.position.set(3.5, 5.5, 4.5);
+      key.castShadow = true;
+      key.shadow.mapSize.set(2048, 2048);
+      const sd = 2.8;
+      key.shadow.camera.left = -sd; key.shadow.camera.right = sd;
+      key.shadow.camera.top = sd; key.shadow.camera.bottom = -sd;
+      key.shadow.bias = -0.0005;
+      scene.add(key);
+
+      const fill = new THREE.DirectionalLight(0xdbeaf0, 0.40);
+      fill.position.set(-4.0, 2.5, -3.5);
+      scene.add(fill);
+
+      // Floor
+      floorMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(24, 24),
+        new THREE.MeshStandardMaterial({ color: t.floor, roughness: 0.92 })
+      );
+      floorMesh.rotation.x = -Math.PI / 2;
+      floorMesh.receiveShadow = true;
+      scene.add(floorMesh);
+
+      // Back Wall (no grid on backWallMesh)
+      backWallMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(24, 14),
+        new THREE.MeshStandardMaterial({ color: t.bg, roughness: 0.96, metalness: 0 })
+      );
+      backWallMesh.position.set(0, 7, -4.5);
+      backWallMesh.receiveShadow = true;
+      scene.add(backWallMesh);
+
+      gridHelper = new THREE.GridHelper(12, 24, t.gridMain, t.gridSub);
+      gridHelper.position.y = 0.001;
+      scene.add(gridHelper);
+
+      rootGroup = new THREE.Group();
+      dimLinesGroup = new THREE.Group();
+      scene.add(rootGroup);
+      scene.add(dimLinesGroup);
+
+      initMaterials();
+      setDragMode('rotate');
+      rebuildScene();
+      setCameraPreset('iso45');
+
+      window.addEventListener('resize', () => {
+        camera.aspect = container.clientWidth / container.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(container.clientWidth, container.clientHeight);
+      });
+      animate();
+    }
+
+    // =========================================================================
+    // 4. BUILDING HELPERS
+    // =========================================================================
+    function createPanel(w, h, d, x, y, z, mat = matBody) {
+      const geo = new THREE.BoxGeometry(w, h, d);
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(x, y, z);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), matOutline));
+      return mesh;
+    }
+
+    // Bar stool (400 × 400 × 800 mm) - Ivory leather + Natural bentwood + Chrome ring
+    function createBarStool(x, z, facingZ) {
+      const g = new THREE.Group();
+      const seatH = 590 * MM;
+      const legMat = matStoolLeg;
+      const seatMat = matStoolSeat;
+      const chromeMat = matStoolChrome;
+
+      function addWithOutline(geo, mat, px = 0, py = 0, pz = 0, rx = 0, ry = 0, rz = 0) {
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.set(px, py, pz);
+        mesh.rotation.set(rx, ry, rz);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 22), matStoolOutline));
+        g.add(mesh);
+        return mesh;
+      }
+
+      // 1) 4 splayed bentwood legs (natural oak/beech)
+      const legAngles = [Math.PI * 0.25, Math.PI * 0.75, Math.PI * 1.25, Math.PI * 1.75];
+      legAngles.forEach(ang => {
+        const cos = Math.cos(ang), sin = Math.sin(ang);
+        const curve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(cos * 0.20, 0, sin * 0.20),
+          new THREE.Vector3(cos * 0.165, 0.25, sin * 0.165),
+          new THREE.Vector3(cos * 0.125, 0.49, sin * 0.125),
+          new THREE.Vector3(cos * 0.085, seatH - 0.03, sin * 0.085),
+          new THREE.Vector3(cos * 0.03, seatH - 0.02, sin * 0.03)
+        ]);
+        const legGeo = new THREE.TubeGeometry(curve, 16, 0.014, 6, false);
+        addWithOutline(legGeo, legMat);
+      });
+
+      // 2) Circular chrome footrest ring (with 4 dark bolt accents)
+      const ringY = 230 * MM;
+      const ringR = 0.168;
+      const ringGeo = new THREE.TorusGeometry(ringR, 0.009, 10, 32);
+      addWithOutline(ringGeo, chromeMat, 0, ringY, 0, Math.PI / 2, 0, 0);
+
+      // 3) Under-seat swivel plate & wood base
+      const plateGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.016, 20);
+      addWithOutline(plateGeo, legMat, 0, seatH - 0.018, 0);
+      const baseWoodGeo = new THREE.CylinderGeometry(0.195, 0.19, 0.016, 28);
+      addWithOutline(baseWoodGeo, legMat, 0, seatH - 0.004, 0);
+
+      // 4) Round ivory padded seat cushion
+      const seatGeo = new THREE.CylinderGeometry(0.192, 0.20, 0.044, 28);
+      addWithOutline(seatGeo, seatMat, 0, seatH + 0.024, 0);
+
+      // 5) Orientation group so backrest faces correctly (front vs rear stool)
+      const backGroup = new THREE.Group();
+      if (facingZ < 0) backGroup.rotation.y = Math.PI;
+      g.add(backGroup);
+
+      // 3 bentwood vertical struts connecting seat rim to backrest/armrests
+      [-0.38 * Math.PI, 0, 0.38 * Math.PI].forEach(ang => {
+        const px = Math.sin(ang) * 0.198;
+        const pz = -Math.cos(ang) * 0.198;
+        const strutGeo = new THREE.BoxGeometry(0.038, 0.155, 0.014);
+        const strut = new THREE.Mesh(strutGeo, legMat);
+        strut.position.set(px, seatH + 0.095, pz);
+        strut.rotation.y = -ang;
+        strut.castShadow = true;
+        strut.receiveShadow = true;
+        strut.add(new THREE.LineSegments(new THREE.EdgesGeometry(strutGeo, 22), matStoolOutline));
+        backGroup.add(strut);
+      });
+
+      // 6) Curved U-shaped ivory leather backrest + integrated armrests
+      const arcR = 0.205;
+      const arcPts = [];
+      const steps = 16;
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const ang = (t - 0.5) * Math.PI * 1.15; // wraps around the back & sides
+        const yRaise = Math.cos((t - 0.5) * Math.PI) * 0.042;
+        arcPts.push(new THREE.Vector3(Math.sin(ang) * arcR, seatH + 0.175 + yRaise, -Math.cos(ang) * arcR));
+      }
+      const backCurve = new THREE.CatmullRomCurve3(arcPts);
+      const backGeo = new THREE.TubeGeometry(backCurve, 24, 0.028, 10, false);
+      const backMesh = new THREE.Mesh(backGeo, seatMat);
+      backMesh.scale.set(1, 1.35, 1);
+      backMesh.position.y = -0.26;
+      backMesh.castShadow = true;
+      backMesh.receiveShadow = true;
+      backMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(backGeo, 28), matStoolOutline));
+      backGroup.add(backMesh);
+
+      g.position.set(x, 0, z);
+      return g;
+    }
+
+    // =========================================================================
+    // 5. BUILD COUNTER PARTS (1600 × 600 × 900 mm, TOP_T = 36mm, BODY_H = 864mm)
+    // =========================================================================
+    function buildCounterParts() {
+      const leftX = -W / 2;
+      const dividerX = leftX + LEFT_W; // -0.2m
+      const leftInnerW = LEFT_W - PANEL_T * 1.5;
+      const leftCenterX = leftX + PANEL_T + leftInnerW / 2;
+
+      const rightStart = dividerX + PANEL_T / 2;
+      const rightEnd = W / 2 - PANEL_T;
+      const rightInnerW = rightEnd - rightStart;
+      const rightCenterX = (rightStart + rightEnd) / 2;
+
+      // 1) Top countertop group (1600 × 36 × 600 mm)
+      const topGroup = new THREE.Group();
+      topGroup.add(createPanel(W, TOP_T, D, 0, H - TOP_T / 2, 0));
+
+      // 2) Left 600mm Seating Space group
+      const seatingGroup = new THREE.Group();
+      seatingGroup.add(createPanel(PANEL_T, BODY_H, D, leftX + PANEL_T / 2, BODY_H / 2, 0));
+      seatingGroup.add(createPanel(leftInnerW, BODY_H, PANEL_T, leftCenterX, BODY_H / 2, 0));
+
+      // 3) Right 1000mm Storage Space group
+      const storageGroup = new THREE.Group();
+      // Main vertical divider & outer right panel
+      storageGroup.add(createPanel(PANEL_T, BODY_H, D, dividerX, BODY_H / 2, 0));
+      storageGroup.add(createPanel(PANEL_T, BODY_H, D, W / 2 - PANEL_T / 2, BODY_H / 2, 0));
+      // Front closed panel (-Z 고객쪽)
+      storageGroup.add(createPanel(rightInnerW, BODY_H, PANEL_T, rightCenterX, BODY_H / 2, -D / 2 + PANEL_T / 2));
+      // Bottom floor panel
+      storageGroup.add(createPanel(rightInnerW, PANEL_T, D - PANEL_T, rightCenterX, PANEL_T / 2, PANEL_T / 2));
+      // Horizontal divider below top drawers
+      const drawerDividerY = BODY_H - DRAWER_H;
+      storageGroup.add(createPanel(rightInnerW, PANEL_T, D - PANEL_T, rightCenterX, drawerDividerY, PANEL_T / 2));
+      // Vertical center divider inside 1000mm storage
+      storageGroup.add(createPanel(PANEL_T, BODY_H - PANEL_T, D - PANEL_T * 2, rightCenterX, BODY_H / 2, 0));
+      // Right bay internal shelf
+      const bayInnerW = (rightInnerW - PANEL_T) / 2;
+      const rightBayCenterX = rightCenterX + PANEL_T / 2 + bayInnerW / 2;
+      const lowerInnerH = drawerDividerY - PANEL_T * 1.5;
+      const midShelfY = PANEL_T + lowerInnerH / 2;
+      storageGroup.add(createPanel(bayInnerW, PANEL_T, D - PANEL_T * 2.5, rightBayCenterX, midShelfY, -0.008));
+
+      // Upper 2 Drawers (180mm height, 320mm slide open)
+      const dGap = 3 * MM;
+      const dW = (rightInnerW - dGap * 3) / 2;
+      const dH = DRAWER_H - PANEL_T / 2 - 0.006;
+      const dCenterY = drawerDividerY + PANEL_T / 2 + dH / 2 + 0.002;
+      [rightCenterX - PANEL_T / 2 - bayInnerW / 2, rightBayCenterX].forEach(cx => {
+        const dGroup = new THREE.Group();
+        const dFront = createPanel(dW, dH, PANEL_T, cx, dCenterY, D / 2 - PANEL_T / 2);
+        const dHandle = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.012, 0.022), matHandle);
+        dHandle.position.set(cx, dCenterY + 0.012, D / 2 + 0.012);
+        const dBox = createPanel(dW - 0.036, dH - 0.04, D * 0.72, cx, dCenterY, D / 2 - D * 0.36 - PANEL_T, matBack);
+        dGroup.add(dFront, dHandle, dBox);
+        dGroup.position.z = currentDrawerOffset;
+        storageGroup.add(dGroup);
+        drawerGroups.push(dGroup);
+      });
+
+      // Lower Double Hinged Doors (102° swing open)
+      const doorGap = 2 * MM;
+      const doorW = (rightInnerW - doorGap * 3) / 2;
+      const doorH = lowerInnerH - 0.006;
+      const doorCenterY = PANEL_T + doorH / 2 + 0.003;
+
+      const leftPivot = new THREE.Group();
+      leftPivot.position.set(rightStart + doorGap, doorCenterY, D / 2);
+      const lDoor = createPanel(doorW, doorH, PANEL_T, doorW / 2, 0, -PANEL_T / 2);
+      const lHandle = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.12, 0.022), matHandle);
+      lHandle.position.set(doorW - 0.028, doorH * 0.22, 0.012);
+      leftPivot.add(lDoor, lHandle);
+      leftPivot.rotation.y = -currentDoorAngle;
+      storageGroup.add(leftPivot);
+
+      const rightPivot = new THREE.Group();
+      rightPivot.position.set(rightEnd - doorGap, doorCenterY, D / 2);
+      const rDoor = createPanel(doorW, doorH, PANEL_T, -doorW / 2, 0, -PANEL_T / 2);
+      const rHandle = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.12, 0.022), matHandle);
+      rHandle.position.set(-doorW + 0.028, doorH * 0.22, 0.012);
+      rightPivot.add(rDoor, rHandle);
+      rightPivot.rotation.y = currentDoorAngle;
+      storageGroup.add(rightPivot);
+      doorPivots.push({ left: leftPivot, right: rightPivot });
+
+      // 4) Bar Stools (front & rear)
+      const stoolFrontGroup = createBarStool(leftCenterX, -D / 2 - 0.06, 1);
+      const stoolRearGroup = createBarStool(leftCenterX, D / 2 + 0.06, -1);
+
+      partGroups = {
+        top: topGroup,
+        seating: seatingGroup,
+        storage: storageGroup,
+        stoolFront: stoolFrontGroup,
+        stoolRear: stoolRearGroup
+      };
+
+      // Explode offset vectors
+      explodeTargets = {
+        top: new THREE.Vector3(0, 0.34, 0),
+        seating: new THREE.Vector3(-0.32, 0, 0),
+        storage: new THREE.Vector3(0.32, 0, 0),
+        stoolFront: new THREE.Vector3(-0.32, 0, -0.34),
+        stoolRear: new THREE.Vector3(-0.32, 0, 0.34)
+      };
+
+      Object.values(partGroups).forEach(grp => rootGroup.add(grp));
+      applyPartVisibility();
+    }
+
+    function applyPartVisibility() {
+      if (!partGroups.top) return;
+      if (selectedPart === 'all') {
+        partGroups.top.visible = true;
+        partGroups.seating.visible = true;
+        partGroups.storage.visible = true;
+        partGroups.stoolFront.visible = showStools;
+        partGroups.stoolRear.visible = showStools;
+      } else if (selectedPart === 'top') {
+        partGroups.top.visible = true;
+        partGroups.seating.visible = false;
+        partGroups.storage.visible = false;
+        partGroups.stoolFront.visible = false;
+        partGroups.stoolRear.visible = false;
+      } else if (selectedPart === 'seating') {
+        partGroups.top.visible = false;
+        partGroups.seating.visible = true;
+        partGroups.storage.visible = false;
+        partGroups.stoolFront.visible = false;
+        partGroups.stoolRear.visible = false;
+      } else if (selectedPart === 'storage') {
+        partGroups.top.visible = false;
+        partGroups.seating.visible = false;
+        partGroups.storage.visible = true;
+        partGroups.stoolFront.visible = false;
+        partGroups.stoolRear.visible = false;
+      } else if (selectedPart === 'stools') {
+        partGroups.top.visible = false;
+        partGroups.seating.visible = false;
+        partGroups.storage.visible = false;
+        partGroups.stoolFront.visible = true;
+        partGroups.stoolRear.visible = true;
+      }
+    }
+
+    // =========================================================================
+    // 6. DIMENSIONS (Supports 'all' and single-part 'normal' white labels)
+    // =========================================================================
+    function clearGroup(g) { while (g.children.length) g.remove(g.children[0]); }
+
+    function addDimLine(p1, p2, labelText, style = 'normal') {
+      const color = style === 'accent' ? 0x0f4c4c : (isDarkTheme ? 0xe5e7eb : 0x4b5563);
+      const mat = new THREE.LineBasicMaterial({ color });
+      dimLinesGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([p1, p2]), mat));
+      const tick = 0.02;
+      const dir = new THREE.Vector3().subVectors(p2, p1).normalize();
+      const perp = Math.abs(dir.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
+      [p1, p2].forEach(pt => {
+        dimLinesGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([
+          pt.clone().addScaledVector(perp, -tick),
+          pt.clone().addScaledVector(perp, tick)
+        ]), mat));
+      });
+      const el = document.createElement('div');
+      el.className = 'dim-label' + (style === 'accent' ? ' accent' : (style === 'sub' ? ' sub' : ''));
+      el.textContent = labelText;
+      document.getElementById('dim-labels-layer').appendChild(el);
+      dimLabelSpecs.push({ pos: new THREE.Vector3().addVectors(p1, p2).multiplyScalar(0.5), el });
+    }
+
+    function rebuildDimensions() {
+      clearGroup(dimLinesGroup);
+      document.getElementById('dim-labels-layer').innerHTML = '';
+      dimLabelSpecs = [];
+      const zR = D / 2 + 0.16;
+
+      if (selectedPart === 'all') {
+        addDimLine(new THREE.Vector3(-W / 2, H + 0.18, zR), new THREE.Vector3(W / 2, H + 0.18, zR), '1,600 mm', 'accent');
+        addDimLine(new THREE.Vector3(-W / 2, H + 0.07, zR), new THREE.Vector3(-W / 2 + LEFT_W, H + 0.07, zR), '600', 'sub');
+        addDimLine(new THREE.Vector3(-W / 2 + LEFT_W, H + 0.07, zR), new THREE.Vector3(W / 2, H + 0.07, zR), '1,000', 'sub');
+        addDimLine(new THREE.Vector3(W / 2 + 0.16, 0.02, -D / 2), new THREE.Vector3(W / 2 + 0.16, 0.02, D / 2), '600 mm', 'accent');
+        addDimLine(new THREE.Vector3(-W / 2 - 0.16, 0, D / 2), new THREE.Vector3(-W / 2 - 0.16, H, D / 2), '900 mm', 'accent');
+        addDimLine(new THREE.Vector3(W / 2 + 0.12, 0, D / 2), new THREE.Vector3(W / 2 + 0.12, 0.70, D / 2), '700', 'sub');
+        addDimLine(new THREE.Vector3(W / 2 + 0.12, 0.70, D / 2), new THREE.Vector3(W / 2 + 0.12, H, D / 2), '200', 'sub');
+      } else if (selectedPart === 'top') {
+        addDimLine(new THREE.Vector3(-W / 2, H + 0.12, D / 2 + 0.12), new THREE.Vector3(W / 2, H + 0.12, D / 2 + 0.12), '1,600', 'normal');
+        addDimLine(new THREE.Vector3(W / 2 + 0.12, H - TOP_T / 2, -D / 2), new THREE.Vector3(W / 2 + 0.12, H - TOP_T / 2, D / 2), '600', 'normal');
+        addDimLine(new THREE.Vector3(-W / 2 - 0.12, H - TOP_T, D / 2), new THREE.Vector3(-W / 2 - 0.12, H, D / 2), '36', 'normal');
+      } else if (selectedPart === 'seating') {
+        const dividerX = -W / 2 + LEFT_W;
+        addDimLine(new THREE.Vector3(-W / 2, BODY_H + 0.10, D / 2 + 0.10), new THREE.Vector3(dividerX, BODY_H + 0.10, D / 2 + 0.10), '600', 'normal');
+        addDimLine(new THREE.Vector3(dividerX + 0.10, 0.02, -D / 2), new THREE.Vector3(dividerX + 0.10, 0.02, D / 2), '600', 'normal');
+        addDimLine(new THREE.Vector3(-W / 2 - 0.12, 0, D / 2), new THREE.Vector3(-W / 2 - 0.12, BODY_H, D / 2), '864', 'normal');
+      } else if (selectedPart === 'storage') {
+        const dividerX = -W / 2 + LEFT_W;
+        addDimLine(new THREE.Vector3(dividerX, BODY_H + 0.10, D / 2 + 0.10), new THREE.Vector3(W / 2, BODY_H + 0.10, D / 2 + 0.10), '1,000', 'normal');
+        addDimLine(new THREE.Vector3(W / 2 + 0.12, 0.02, -D / 2), new THREE.Vector3(W / 2 + 0.12, 0.02, D / 2), '600', 'normal');
+        addDimLine(new THREE.Vector3(dividerX - 0.12, 0, D / 2), new THREE.Vector3(dividerX - 0.12, BODY_H, D / 2), '864', 'normal');
+        addDimLine(new THREE.Vector3(W / 2 + 0.12, 0, D / 2), new THREE.Vector3(W / 2 + 0.12, 0.70, D / 2), '700', 'normal');
+        addDimLine(new THREE.Vector3(W / 2 + 0.12, 0.70, D / 2), new THREE.Vector3(W / 2 + 0.12, H, D / 2), '200', 'normal');
+      } else if (selectedPart === 'stools') {
+        const cx = -W / 2 + PANEL_T + (LEFT_W - PANEL_T * 1.5) / 2;
+        const cz = D / 2 + 0.06;
+        addDimLine(new THREE.Vector3(cx - 0.2, 0.88, cz + 0.22), new THREE.Vector3(cx + 0.2, 0.88, cz + 0.22), '400', 'normal');
+        addDimLine(new THREE.Vector3(cx + 0.28, 0.02, cz - 0.2), new THREE.Vector3(cx + 0.28, 0.02, cz + 0.2), '400', 'normal');
+        addDimLine(new THREE.Vector3(cx - 0.28, 0, cz + 0.2), new THREE.Vector3(cx - 0.28, 0.8, cz + 0.2), '800', 'normal');
+      }
+
+      dimLinesGroup.visible = showDims;
+      updateDimensionLabels();
+    }
+
+    function updateDimensionLabels() {
+      const layer = document.getElementById('dim-labels-layer');
+      layer.style.display = showDims ? 'block' : 'none';
+      if (!showDims) return;
+      const cw = renderer.domElement.clientWidth, ch = renderer.domElement.clientHeight;
+      const v = new THREE.Vector3();
+      dimLabelSpecs.forEach(item => {
+        v.copy(item.pos).project(camera);
+        if (v.z > 1) { item.el.style.opacity = '0'; return; }
+        item.el.style.opacity = '1';
+        item.el.style.left = `${(v.x * 0.5 + 0.5) * cw}px`;
+        item.el.style.top = `${(v.y * -0.5 + 0.5) * ch}px`;
+      });
+    }
+
+    // =========================================================================
+    // 7. REBUILD & UI HANDLERS
+    // =========================================================================
+    function rebuildScene() {
+      clearGroup(rootGroup);
+      doorPivots = [];
+      drawerGroups = [];
+      buildCounterParts();
+      applyXrayToMaterials();
+      rebuildDimensions();
+    }
+
+    function selectPart(part) {
+      selectedPart = part;
+      document.querySelectorAll('.part-btn').forEach(btn => {
+        if (btn.dataset.part === part) {
+          btn.className = 'part-btn btn-pill px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-[#0f4c4c] text-white shadow-sm';
+        } else {
+          btn.className = 'part-btn btn-pill px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap text-neutral-700 hover:bg-neutral-900/5';
+        }
+      });
+
+      if (part !== 'all' && isExploded) {
+        setExploded(false);
+      }
+
+      applyPartVisibility();
+      rebuildDimensions();
+
+      // Auto focus camera on selected part
+      if (part === 'all') {
+        setCameraPreset('iso45');
+      } else if (part === 'top') {
+        camTargetPos = new THREE.Vector3(1.5, 1.8, 2.2);
+        camTargetLookAt = new THREE.Vector3(0, H - TOP_T / 2, 0);
+        isAnimatingCam = true;
+      } else if (part === 'seating') {
+        camTargetPos = new THREE.Vector3(-0.5, 1.05, 1.9);
+        camTargetLookAt = new THREE.Vector3(-0.5, BODY_H / 2, 0);
+        isAnimatingCam = true;
+      } else if (part === 'storage') {
+        camTargetPos = new THREE.Vector3(0.9, 1.1, 2.2);
+        camTargetLookAt = new THREE.Vector3(0.3, BODY_H / 2, 0);
+        isAnimatingCam = true;
+      } else if (part === 'stools') {
+        camTargetPos = new THREE.Vector3(0.65, 1.1, 1.9);
+        camTargetLookAt = new THREE.Vector3(-0.5, 0.4, 0.36);
+        isAnimatingCam = true;
+      }
+    }
+
+    function toggleExploded() {
+      setExploded(!isExploded);
+    }
+
+    function setExploded(exploded) {
+      isExploded = exploded;
+      const btn = document.getElementById('btn-explode-toggle');
+      const activeCls = 'btn-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold border shadow-sm whitespace-nowrap bg-[#0f4c4c] text-white border-[#0f4c4c]';
+      const inactiveCls = 'btn-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold border shadow-sm whitespace-nowrap bg-white text-neutral-800 border-neutral-300 hover:bg-neutral-50';
+      if (btn) {
+        btn.textContent = isExploded ? '합쳐보기' : '따로보기';
+        btn.className = isExploded ? activeCls : inactiveCls;
+      }
+
+      if (isExploded) {
+        if (selectedPart !== 'all') selectPart('all');
+        camTargetPos = new THREE.Vector3(2.2, 1.75, 3.3);
+        camTargetLookAt = new THREE.Vector3(0.0, 0.55, 0);
+        isAnimatingCam = true;
+      } else {
+        setCameraPreset('iso45');
+      }
+    }
+
+    function toggleXray() {
+      isXray = !isXray;
+      const btn = document.getElementById('btn-xray');
+      if (isXray) {
+        btn.textContent = '불투명하게 보기 (100%)';
+        btn.className = 'btn-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold border shadow-sm whitespace-nowrap bg-[#0f4c4c] text-white border-[#0f4c4c]';
+      } else {
+        btn.textContent = '투명하게 보기 (30%)';
+        btn.className = 'btn-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold border shadow-sm whitespace-nowrap bg-white text-neutral-800 border-neutral-300 hover:bg-neutral-50';
+      }
+      applyXrayToMaterials();
+    }
+
+    function toggleDoors() {
+      doorsOpen = !doorsOpen;
+      document.getElementById('btn-toggle-doors').textContent = doorsOpen ? '도어 닫기' : '도어 열기';
+    }
+
+    function toggleDrawers() {
+      drawersOpen = !drawersOpen;
+      document.getElementById('btn-toggle-drawers').textContent = drawersOpen ? '서랍 닫기' : '서랍 열기';
+    }
+
+    function toggleStools(checked) {
+      showStools = checked;
+      applyPartVisibility();
+    }
+
+    function toggleDimensions(checked) {
+      showDims = checked;
+      dimLinesGroup.visible = checked;
+      updateDimensionLabels();
+    }
+
+    function setFinish(key) {
+      currentFinish = key;
+      const f = FINISHES[key];
+      document.querySelectorAll('.finish-btn').forEach(btn => {
+        if (btn.dataset.finish === key) {
+          btn.className = 'finish-btn btn-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold border shadow-sm whitespace-nowrap flex items-center gap-1.5 border-[#0f4c4c] bg-teal-900/10 text-neutral-900';
+        } else {
+          btn.className = 'finish-btn btn-pill px-2.5 py-1 rounded-lg text-[11px] font-medium border shadow-sm whitespace-nowrap flex items-center gap-1.5 border-neutral-300 bg-white text-neutral-800 hover:bg-neutral-50';
+        }
+      });
+
+      const tex = createWoodTexture(f.base, f.grain, f.contrast);
+      matBody.map = tex;
+      matBody.color.setHex(0xffffff);
+      matBody.roughness = f.roughness;
+      matBody.needsUpdate = true;
+
+      matEdge.color.setHex(f.edgeColor);
+      matBack.color.setHex(f.backColor);
+      matHandle.color.setHex(f.handleColor);
+      matOutline.color.set(f.outlineColor).convertSRGBToLinear();
+      matOutline.needsUpdate = true;
+
+      rebuildScene();
+    }
+
+    function toggleTheme() {
+      isDarkTheme = !isDarkTheme;
+      const t = isDarkTheme ? THEMES.dark : THEMES.light;
+      document.body.classList.toggle('light-theme', !isDarkTheme);
+      document.getElementById('btn-theme-toggle').textContent = isDarkTheme ? '☀️ 배경 밝게' : '🌙 배경 어둡게';
+
+      scene.background.setHex(t.bg);
+      scene.fog.color.setHex(t.bg);
+      backWallMesh.material.color.setHex(t.bg);
+      floorMesh.material.color.setHex(t.floor);
+
+      scene.remove(gridHelper);
+      gridHelper = new THREE.GridHelper(12, 24, t.gridMain, t.gridSub);
+      gridHelper.position.y = 0.001;
+      scene.add(gridHelper);
+
+      rebuildDimensions();
+    }
+
+    function setCameraPreset(preset) {
+      document.querySelectorAll('.cam-btn').forEach(btn => {
+        if (btn.dataset.preset === preset) {
+          btn.className = 'cam-btn btn-pill px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-[#0f4c4c] text-white shadow-sm';
+        } else {
+          btn.className = 'cam-btn btn-pill px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap text-neutral-700 hover:bg-neutral-900/5';
+        }
+      });
+
+      if (preset === 'iso45') {
+        camTargetPos = new THREE.Vector3(1.68, 1.38, 2.58);
+        camTargetLookAt = new THREE.Vector3(0.08, 0.48, 0);
+      } else if (preset === 'front') {
+        camTargetPos = new THREE.Vector3(0.05, 0.65, 2.95);
+        camTargetLookAt = new THREE.Vector3(0.05, 0.48, 0);
+      } else if (preset === 'side') {
+        camTargetPos = new THREE.Vector3(2.85, 0.72, 0.05);
+        camTargetLookAt = new THREE.Vector3(0, 0.48, 0);
+      } else if (preset === 'top') {
+        camTargetPos = new THREE.Vector3(0.02, 3.25, 0.55);
+        camTargetLookAt = new THREE.Vector3(0.02, 0.40, 0);
+      }
+      isAnimatingCam = true;
+    }
+
+    function resetView() {
+      selectPart('all');
+      setExploded(false);
+      setCameraPreset('iso45');
+    }
+
+    function setDragMode(mode) {
+      dragMode = mode;
+      const r = document.getElementById('drag-mode-rotate');
+      const p = document.getElementById('drag-mode-pan');
+      if (mode === 'pan') {
+        controls.mouseButtons.LEFT = THREE.MOUSE.PAN;
+        controls.touches.ONE = THREE.TOUCH.PAN;
+        renderer.domElement.style.cursor = 'grab';
+        p.className = 'drag-btn btn-pill px-2.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-[#0f4c4c] text-white shadow-sm';
+        r.className = 'drag-btn btn-pill px-2.5 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap text-neutral-700 hover:bg-neutral-900/5';
+      } else {
+        controls.mouseButtons.LEFT = THREE.MOUSE.ROTATE;
+        controls.touches.ONE = THREE.TOUCH.ROTATE;
+        renderer.domElement.style.cursor = 'default';
+        r.className = 'drag-btn btn-pill px-2.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-[#0f4c4c] text-white shadow-sm';
+        p.className = 'drag-btn btn-pill px-2.5 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap text-neutral-700 hover:bg-neutral-900/5';
+      }
+    }
+
+    function togglePanel() {
+      const panel = document.getElementById('control-panel');
+      panel.classList.toggle('hidden');
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      // Door & Drawer animations
+      const tDoor = doorsOpen ? MAX_DOOR_ANGLE : 0;
+      if (Math.abs(currentDoorAngle - tDoor) > 0.002) {
+        currentDoorAngle += (tDoor - currentDoorAngle) * 0.12;
+        doorPivots.forEach(p => {
+          p.left.rotation.y = -currentDoorAngle;
+          p.right.rotation.y = currentDoorAngle;
+        });
+      }
+      const tDrawer = drawersOpen ? MAX_DRAWER_OFFSET : 0;
+      if (Math.abs(currentDrawerOffset - tDrawer) > 0.001) {
+        currentDrawerOffset += (tDrawer - currentDrawerOffset) * 0.12;
+        drawerGroups.forEach(d => d.position.z = currentDrawerOffset);
+      }
+
+      // Explode / Assemble lerp
+      const zero = new THREE.Vector3(0, 0, 0);
+      Object.keys(partGroups).forEach(key => {
+        const grp = partGroups[key];
+        const targetOffset = isExploded ? explodeTargets[key] : zero;
+        if (key === 'stoolFront') {
+          const baseZ = -D / 2 - 0.06;
+          const baseX = -W / 2 + PANEL_T + (LEFT_W - PANEL_T * 1.5) / 2;
+          grp.position.lerp(new THREE.Vector3(baseX + targetOffset.x, targetOffset.y, baseZ + targetOffset.z), 0.10);
+        } else if (key === 'stoolRear') {
+          const baseZ = D / 2 + 0.06;
+          const baseX = -W / 2 + PANEL_T + (LEFT_W - PANEL_T * 1.5) / 2;
+          grp.position.lerp(new THREE.Vector3(baseX + targetOffset.x, targetOffset.y, baseZ + targetOffset.z), 0.10);
+        } else {
+          grp.position.lerp(targetOffset, 0.10);
+        }
+      });
+
+      // Smooth camera transition
+      if (isAnimatingCam && camTargetPos && camTargetLookAt) {
+        camera.position.lerp(camTargetPos, 0.08);
+        controls.target.lerp(camTargetLookAt, 0.08);
+        if (camera.position.distanceTo(camTargetPos) < 0.02) isAnimatingCam = false;
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+      updateDimensionLabels();
+    }
+
+    window.onload = function () { init(); };
+  </script>
+</body>
+</html>
