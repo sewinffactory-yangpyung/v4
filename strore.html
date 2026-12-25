@@ -1,4 +1,4 @@
-<html>
+```html
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -82,29 +82,13 @@
 <body>
   <div id="canvas-container"></div>
 
-  <!-- 좌측 상단 지표 라벨 & 색상 반전 상세 스펙 박스 -->
-  <header class="fixed top-3 left-3 right-3 z-20 flex items-stretch gap-2 pointer-events-none">
-    <!-- 1) 매장 전체 지표 (다크 그린 배경 / 화이트 텍스트) -->
+  <!-- 좌측 상단 매장 전체 지표 라벨 -->
+  <header class="fixed top-3 left-3 z-20 flex items-stretch pointer-events-none">
     <div id="view-indicator"
          style="background-color: #2e4438; padding: 5px 9px; line-height: 1.22; border: 1px solid rgba(255, 255, 255, 0.18); box-shadow: 0 4px 14px rgba(28, 22, 16, 0.28);"
          class="rounded-xl overflow-hidden inline-flex flex-col items-center justify-center text-center shrink-0">
       <span id="view-indicator-title" style="font-size: 14.5px; font-weight: 700; color: #ffffff; letter-spacing: 0.03em; white-space: nowrap;">매장전체</span>
       <span id="view-indicator-sub" style="display: inline-block; font-size: 7.6px; font-weight: 400; color: rgba(255, 255, 255, 0.68); letter-spacing: -0.01em; white-space: nowrap;">(4,800 X 9,800)</span>
-    </div>
-
-    <!-- 2) 색상 반전 상세 스펙 박스 (화이트 배경 / 다크 그린 타이틀 + 규격 뱃지 + 구성 설명) -->
-    <div id="spec-indicator"
-         style="background-color: rgba(248, 249, 247, 0.96); padding: 5px 11px; line-height: 1.25; border: 1px solid rgba(46, 68, 56, 0.22); box-shadow: 0 4px 14px rgba(28, 22, 16, 0.18);"
-         class="rounded-xl overflow-hidden inline-flex flex-col justify-center min-w-0 max-w-full">
-      <div class="flex items-center gap-1.5 whitespace-nowrap overflow-hidden">
-        <span id="spec-indicator-name" style="font-size: 12.5px; font-weight: 700; color: #234739; letter-spacing: -0.01em;">부자재장 2 (단독)</span>
-        <span id="spec-indicator-size" style="font-size: 11px; font-weight: 700; color: #1f2937; background-color: #e6e8e6; padding: 1px 7px; border-radius: 5px;">1,200 × 450 × 2,400 mm</span>
-      </div>
-      <div id="spec-indicator-desc"
-           style="font-size: 10.5px; font-weight: 400; color: #4b5563; margin-top: 2px;"
-           class="truncate">
-        서랍(2칸·576mm) 300 + 타공판 1,500 + 타이틀·노란간접등 150 + 상부 양개문 450
-      </div>
     </div>
   </header>
 
@@ -1968,7 +1952,7 @@
           isDragging = false;
         });
 
-        // 3D 클릭 피킹 (시점 이동 점 · 도어/문 구역 개폐 · 가구 스펙 및 CAD 페이지 라우팅)
+        // 3D 클릭 피킹 (시점 이동 점 · 도어/문 구역 개폐 · 가구 상세 CAD 페이지 라우팅)
         const LINK_ROUTES = [
           { match: (i) => i.name.includes('1500 부자재장'), page: 'notions(1500).html' },
           { match: (i) => i.zone === '매장 상단 라인' && (i.name.startsWith('원단장') || i.name.includes('원단샘플장') || i.name.includes('원단+샘플장')), page: 'fabrics.html' },
@@ -1981,17 +1965,6 @@
           { match: (i) => i.name === '실진열장', page: 'threads.html' },
           { match: (i) => i.name.startsWith('DP박스') || i.name === '하우스 파티션', page: 'dpbox.html' }
         ];
-
-        const specNameEl = document.getElementById('spec-indicator-name');
-        const specSizeEl = document.getElementById('spec-indicator-size');
-        const specDescEl = document.getElementById('spec-indicator-desc');
-
-        function updateSpecHeader(info) {
-          if (!info) return;
-          if (specNameEl) specNameEl.textContent = info.name;
-          if (specSizeEl) specSizeEl.textContent = info.size;
-          if (specDescEl) specDescEl.textContent = info.desc;
-        }
 
         const raycaster = new THREE.Raycaster();
         const pointer = new THREE.Vector2();
@@ -2065,13 +2038,12 @@
             }
           }
 
-          // 3) 가구 클릭 시 상단 스펙 갱신 및 상세 CAD 페이지 이동
+          // 3) 가구 클릭 시 상세 CAD 페이지 이동
           if (furnHit) {
             const furnRoot = findTaggedAncestor(furnHit.object, 'spec');
             if (furnRoot) {
               clearSelection();
               const info = furnRoot.userData.spec;
-              updateSpecHeader(info);
               const route = LINK_ROUTES.find((r) => r.match(info));
               if (route) {
                 window.location.href = CAD_BASE_URL + route.page;
