@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -5,9 +6,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>소잉팩토리 양평점 · 원단장 3D CAD 뷰어</title>
   <!-- Google Fonts: Noto Sans KR & Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <!-- Three.js r128 & OrbitControls -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -18,6 +19,7 @@
       -webkit-text-size-adjust: none;
       text-size-adjust: none;
     }
+
     html, body {
       margin: 0;
       padding: 0;
@@ -25,10 +27,11 @@
       height: 100%;
       overflow: hidden;
       font-family: 'Noto Sans KR', 'Inter', sans-serif;
-      background-color: #9c826e;
+      background-color: #ebe6de;
       user-select: none;
       -webkit-user-select: none;
     }
+
     #canvas-container {
       width: 100%;
       height: 100%;
@@ -36,6 +39,7 @@
       inset: 0;
       touch-action: none;
     }
+
     canvas {
       display: block;
       width: 100%;
@@ -43,709 +47,931 @@
       outline: none;
     }
 
-    /* 1. 좌측 상단 라벨 박스 */
+    /* 3D Dimension Labels Overlay Layer */
+    #dim-labels-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 10;
+    }
+
+    .dim-label {
+      position: absolute;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      background: rgba(255, 255, 255, 0.94);
+      color: #1f2421;
+      border: 1px solid rgba(46, 68, 56, 0.28);
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      font-size: 9px;
+      font-weight: 600;
+      padding: 1px 4px;
+      border-radius: 4px;
+      white-space: nowrap;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+      letter-spacing: -0.01em;
+    }
+
+    .dim-label.accent {
+      background: #2e4438;
+      color: #ffffff;
+      border-color: #2e4438;
+      font-size: 9.5px;
+      padding: 1.5px 5px;
+    }
+
+    .dim-label.sub {
+      background: rgba(247, 245, 240, 0.94);
+      color: #2e4438;
+      border-color: rgba(46, 68, 56, 0.22);
+      font-size: 8.5px;
+    }
+
+    /* Compact Top-Left Label Box (#2e4438) */
     #top-label-box {
       position: fixed;
-      top: 16px;
-      left: 16px;
-      z-index: 30;
-      background: #2e4438;
-      border-radius: 14px;
-      padding: 10px 18px 11px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      top: 12px;
+      left: 12px;
+      z-index: 9999;
       display: inline-flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
+      background-color: #2e4438;
+      color: #ffffff;
+      padding: 4px 8px;
+      line-height: 1.2;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 4px 12px rgba(20, 18, 14, 0.26);
       pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
+      transition: opacity 0.18s ease, transform 0.18s ease;
     }
+
     #top-label-box.hidden-label {
       opacity: 0;
-      transform: translateY(-6px);
+      transform: translateY(-4px);
     }
+
     #label-title {
-      font-size: 19px;
-      font-weight: 700;
-      line-height: 1.2;
-      color: #ffffff;
-      letter-spacing: -0.01em;
-      white-space: nowrap;
-    }
-    #label-dim {
-      display: inline-block;
-      font-family: 'Inter', 'Noto Sans KR', sans-serif;
       font-size: 11px;
-      font-weight: 500;
-      line-height: 1.3;
-      color: rgba(255, 255, 255, 0.80);
-      margin-top: 3px;
-      letter-spacing: -0.01em;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 0.02em;
       white-space: nowrap;
     }
 
-    /* 2. 하단 좌측 정렬 6버튼 도구모음 */
+    #label-dim {
+      display: inline-block;
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      font-size: 7.2px;
+      font-weight: 400;
+      color: rgba(255, 255, 255, 0.78);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      margin-top: 1px;
+    }
+
+    /* Compact Bottom-Left Collapsible 7-Button Toolbar */
     #bottom-toolbar {
       position: fixed;
-      bottom: 16px;
-      left: 16px;
-      z-index: 30;
-      max-width: calc(100vw - 32px);
-      background: rgba(46, 68, 56, 0.94);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-radius: 18px;
-      padding: 7px;
+      bottom: 12px;
+      left: 12px;
+      z-index: 9999;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.26);
+      gap: 3px;
+      padding: 3px;
+      border-radius: 10px;
+      background: rgba(46, 68, 56, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 8px 22px rgba(15, 23, 18, 0.34);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      max-width: calc(100vw - 64px);
     }
+
+    #bottom-toolbar.collapsed {
+      gap: 0;
+    }
+
+    #toolbar-items {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      overflow-x: auto;
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    #toolbar-items::-webkit-scrollbar {
+      display: none;
+    }
+
+    #bottom-toolbar.collapsed #toolbar-items {
+      display: none;
+    }
+
     .tb-btn {
       appearance: none;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(255, 255, 255, 0.08);
-      color: #f4f7f5;
+      -webkit-appearance: none;
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.10);
+      color: rgba(255, 255, 255, 0.92);
       font-family: 'Noto Sans KR', 'Inter', sans-serif;
-      font-size: 12.5px;
-      font-weight: 600;
-      height: 42px;
-      padding: 0 14px;
-      border-radius: 12px;
-      white-space: nowrap;
-      flex-shrink: 0;
-      cursor: pointer;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
     }
+
     .tb-btn:hover {
-      background: rgba(255, 255, 255, 0.18);
-      color: #ffffff;
+      background: rgba(255, 255, 255, 0.22);
     }
+
+    .tb-btn:active {
+      transform: scale(0.94);
+    }
+
     .tb-btn.active {
       background: #ffffff;
       color: #2e4438;
       border-color: #ffffff;
-      font-weight: 700;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
     }
-    #btn-collapse {
-      width: 42px;
-      height: 42px;
+
+    /* Bottom-Right Circular Return Button (36x36px, visible ONLY in single-unit view) */
+    #btn-back-all {
+      position: fixed;
+      bottom: 12px;
+      right: 12px;
+      z-index: 9999;
+      width: 36px;
+      height: 36px;
       padding: 0;
-      font-size: 16px;
-    }
-    #toolbar-items {
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(46, 68, 56, 0.94);
+      color: #ffffff;
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1;
+      box-shadow: 0 6px 18px rgba(15, 23, 18, 0.30);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      overflow-x: auto;
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-      transition: max-width 0.26s ease, opacity 0.2s ease;
-      max-width: 85vw;
-      opacity: 1;
-    }
-    #toolbar-items::-webkit-scrollbar { display: none; }
-    #bottom-toolbar.collapsed #toolbar-items {
-      max-width: 0;
+      justify-content: center;
+      cursor: pointer;
       opacity: 0;
       pointer-events: none;
+      transform: translateY(6px) scale(0.92);
+      transition: opacity 0.18s ease, transform 0.18s ease, background 0.15s ease;
     }
-    #bottom-toolbar.collapsed {
-      gap: 0;
+
+    #btn-back-all.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    #btn-back-all:hover {
+      background: rgba(62, 90, 75, 0.96);
+    }
+
+    #btn-back-all:active {
+      transform: scale(0.94);
     }
   </style>
 </head>
 <body>
-  <!-- 3D 캔버스 컨테이너 -->
+  <!-- 3D Canvas Container (Floating: no floor, wall, grid, or fog) -->
   <div id="canvas-container"></div>
+  <!-- 3D Dimension Labels Overlay -->
+  <div id="dim-labels-layer"></div>
 
-  <!-- 좌측 상단 라벨 박스 -->
+  <!-- Compact Top-Left Label Box -->
   <div id="top-label-box">
     <span id="label-title">원단장 전체</span>
     <span id="label-dim">(4,200 X 1,000 X 2,400)</span>
   </div>
 
-  <!-- 하단 좌측 정렬 접기/펴기 6버튼 도구모음 -->
+  <!-- Compact Bottom-Left Collapsible 7-Button Toolbar -->
   <nav id="bottom-toolbar" aria-label="3D 뷰어 도구모음">
-    <button id="btn-collapse" type="button" class="tb-btn" title="도구모음 접기/펴기">🛠️</button>
+    <button id="btn-collapse" type="button" class="tb-btn" title="도구모음 접기/펴기">&lt;</button>
     <div id="toolbar-items">
-      <button id="btn-bg" type="button" class="tb-btn" title="배경 밝게/어둡게">🌙</button>
-      <button id="btn-angle" type="button" class="tb-btn" title="카메라 각도 전환">45°</button>
-      <button id="btn-label" type="button" class="tb-btn active" title="라벨 보이기/가리기">라벨</button>
-      <button id="btn-props" type="button" class="tb-btn active" title="소품(원단/의류) 보이기/가리기">소품</button>
-      <button id="btn-explode" type="button" class="tb-btn" title="분리해서 보기 켜기/끄기">분리보기</button>
+      <button id="btn-bg" type="button" class="tb-btn" title="라이트/다크 배경 전환">🌙</button>
+      <button id="btn-explode" type="button" class="tb-btn" title="분리/합치기">⛓️‍💥</button>
+      <button id="btn-xray" type="button" class="tb-btn" title="투시도 켜기/끄기">💧</button>
+      <button id="btn-label" type="button" class="tb-btn active" title="라벨 및 치수 보이기/가리기">📐</button>
+      <button id="btn-light" type="button" class="tb-btn active" title="간접등 켜기/끄기">💡</button>
+      <button id="btn-props" type="button" class="tb-btn active" title="소품 DP 보이기/가리기">🛍</button>
     </div>
   </nav>
 
+  <!-- Bottom-Right Return-to-Overview Button -->
+  <button id="btn-back-all" type="button" title="전체 보기로 돌아가기 (ESC)" aria-label="전체 보기로 돌아가기">↩</button>
+
   <script>
-    // =========================================================================
-    // 1. CONSTANTS & UNIT METADATA
-    // =========================================================================
-    const NOOP = function () {};
-    const H = 2.40;
-    const D = 0.30;
-    const FASCIA_H = 0.15;
+    window.onload = function () {
+      // =====================================================================
+      // 1. CONSTANTS & STATE
+      // =====================================================================
+      const NOOP = function () {};
+      const H = 2.40;       // 2,400mm height
+      const D = 0.30;       // 300mm depth
+      const FASCIA_H = 0.15; // 150mm recessed indirect lighting box
 
-    const UNIT_META = {
-      all:     { title: '원단장 전체', dim: '(4,200 X 1,000 X 2,400)' },
-      counter: { title: '카운터장',    dim: '(600 X 300 X 2,400)' },
-      a1:      { title: '원단장 A-1',  dim: '(600 X 300 X 2,400)' },
-      a2:      { title: '원단장 A-2',  dim: '(600 X 300 X 2,400)' },
-      a3:      { title: '원단장 A-3',  dim: '(600 X 300 X 2,400)' },
-      a4:      { title: '원단장 A-4',  dim: '(600 X 300 X 2,400)' },
-      a5:      { title: '원단장 A-5',  dim: '(600 X 300 X 2,400)' },
-      a6:      { title: '원단장 A-6',  dim: '(600 X 300 X 2,400)' },
-      typeC:   { title: '원단장 C',    dim: '(500 X 300 X 2,400)' },
-      typeB:   { title: '원단장 B',    dim: '(500 X 300 X 2,400)' },
-      mirror:  { title: '전면거울',    dim: '(300 X 28 X 2,400)' }
-    };
+      const LIGHT_BG = 0xebe6de; // Default Light Mode (Beige)
+      const DARK_BG = 0x2a231e;  // Dark Mode (Charcoal Brown)
 
-    const ANGLE_PRESETS = [
-      { key: '45',    label: '45°' },
-      { key: 'front', label: '정면' },
-      { key: 'side',  label: '측면' },
-      { key: 'top',   label: '상단' }
-    ];
+      const UNIT_META = {
+        all:     { title: '원단장 전체', dim: '(4,200 X 1,000 X 2,400)' },
+        counter: { title: '카운터장',    dim: '(600 X 300 X 2,400)' },
+        a1:      { title: '원단장 A-1',  dim: '(600 X 300 X 2,400)' },
+        a2:      { title: '원단장 A-2',  dim: '(600 X 300 X 2,400)' },
+        a3:      { title: '원단장 A-3',  dim: '(600 X 300 X 2,400)' },
+        a4:      { title: '원단장 A-4',  dim: '(600 X 300 X 2,400)' },
+        a5:      { title: '원단장 A-5',  dim: '(600 X 300 X 2,400)' },
+        a6:      { title: '원단장 A-6',  dim: '(600 X 300 X 2,400)' },
+        typeC:   { title: '원단장 C',    dim: '(500 X 300 X 2,400)' },
+        typeB:   { title: '원단장 B',    dim: '(500 X 300 X 2,400)' },
+        mirror:  { title: '전면거울',    dim: '(300 X 28 X 2,400)' }
+      };
 
-    let selectedUnit = 'all';
-    let angleIdx = 0;
-    let isExploded = false;
-    let explodeFactor = 0;
-    let isLightBg = false;
-    let isLabelVisible = true;
-    let isPropsVisible = true;
+      let selectedUnit = 'all';
+      let isExploded = false;
+      let explodeFactor = 0;
+      let isTransparent = false;
+      let isDarkBg = false;
+      let isLabelVisible = true;
+      let isIndirectLightOn = true;
+      let propsVisible = true;
 
-    let scene, camera, renderer, controls;
-    let rootGroup, floorMesh, backWallMesh;
-    let unitGroups = [];
-    let propObjects = [];
-    let indirectLightObjects = [];
-    let matBody, matEdge, matBack, matChrome, matLedBar, matOutline;
-    let matGlow, matSoftGlow, matTopBeamGlow, matTopWallWash;
-    let VIVID_MATS = [];
+      let unitGroups = [];
+      let indirectLightObjects = [];
+      let propObjects = [];
+      let dimLabelSpecs = [];
 
-    let camTargetPos = null;
-    let camTargetLookAt = null;
-    let isAnimatingCam = false;
+      let matBody, matEdge, matBack, matChrome, matLedBar, matOutline;
+      let matGlow, matSoftGlow, matTopBeamGlow, matTopWallWash;
+      let VIVID_MATS = [];
 
-    const raycaster = new THREE.Raycaster();
-    const pointer = new THREE.Vector2();
-    let pointerDownPos = { x: 0, y: 0 };
-    let lastBgTapTime = 0;
+      let camTargetPos = null;
+      let camTargetLookAt = null;
+      let isAnimatingCam = false;
 
-    // =========================================================================
-    // 2. PROCEDURAL TEXTURES & MATERIALS (#784d2a / #4c2d15 / #2d1a0b)
-    // =========================================================================
-    function makeCanvasTex(w, h, drawFn, repeatX, repeatY) {
-      const c = document.createElement('canvas');
-      c.width = w;
-      c.height = h;
-      drawFn(c.getContext('2d'), w, h);
-      const tex = new THREE.CanvasTexture(c);
-      tex.encoding = THREE.sRGBEncoding;
-      if (repeatX || repeatY) {
-        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-        tex.repeat.set(repeatX || 1, repeatY || 1);
+      const raycaster = new THREE.Raycaster();
+      const pointer = new THREE.Vector2();
+      const pointerDownPos = { x: 0, y: 0 };
+      let lastBgTapTime = 0;
+
+      // =====================================================================
+      // 2. PROCEDURAL TEXTURES & MATERIALS
+      // =====================================================================
+      function makeCanvasTex(w, h, drawFn) {
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        drawFn(c.getContext('2d'), w, h);
+        const tex = new THREE.CanvasTexture(c);
+        tex.encoding = THREE.sRGBEncoding;
+        return tex;
       }
-      return tex;
-    }
 
-    function createOakTexture(baseHex, grainHex) {
-      return makeCanvasTex(512, 512, (ctx) => {
-        ctx.fillStyle = baseHex;
-        ctx.fillRect(0, 0, 512, 512);
-        for (let i = 0; i < 140; i++) {
-          const x = (i / 140) * 512 + Math.sin(i * 3.1) * 4;
-          ctx.strokeStyle = grainHex;
-          ctx.globalAlpha = i % 5 === 0 ? 0.28 : 0.14;
-          ctx.lineWidth = 1 + (i % 4) * 0.6;
-          ctx.beginPath();
-          ctx.moveTo(x, 0);
-          ctx.bezierCurveTo(x + Math.sin(i) * 8, 170, x - Math.cos(i) * 8, 340, x + Math.sin(i * 1.7) * 5, 512);
-          ctx.stroke();
-        }
-      }, 1, 1);
-    }
-
-    function quinticSmooth(e0, e1, x) {
-      if (e1 <= e0) return x >= e1 ? 1 : 0;
-      const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
-      return t * t * t * (t * (t * 6 - 15) + 10);
-    }
-
-    function cubicSmooth(e0, e1, x) {
-      if (e1 <= e0) return x >= e1 ? 1 : 0;
-      const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
-      return t * t * (3 - 2 * t);
-    }
-
-    function initMaterials() {
-      const oakTex = createOakTexture('#784d2a', '#4c2d15');
-      matBody = new THREE.MeshStandardMaterial({ map: oakTex, roughness: 0.48, metalness: 0.06 });
-      matEdge = new THREE.MeshStandardMaterial({ color: 0x4c2d15, roughness: 0.52, metalness: 0.07 });
-      matBack = new THREE.MeshStandardMaterial({ color: 0x4c2d15, roughness: 0.58, metalness: 0.05 });
-      matChrome = new THREE.MeshStandardMaterial({ color: 0xbec2c7, roughness: 0.24, metalness: 0.88 });
-      matLedBar = new THREE.MeshBasicMaterial({ color: 0xffe4a3 });
-      matOutline = new THREE.LineBasicMaterial({
-        color: new THREE.Color('#2d1a0b').convertSRGBToLinear(),
-        transparent: true,
-        opacity: 0.40,
-        toneMapped: false
-      });
-
-      const warmGlowTex = makeCanvasTex(128, 256, (ctx) => {
-        const grad = ctx.createLinearGradient(0, 0, 0, 256);
-        grad.addColorStop(0.0, 'rgba(255, 240, 190, 0.95)');
-        grad.addColorStop(0.22, 'rgba(255, 224, 150, 0.58)');
-        grad.addColorStop(0.62, 'rgba(255, 212, 130, 0.18)');
-        grad.addColorStop(1.0, 'rgba(255, 212, 130, 0.0)');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, 128, 256);
-      });
-      matGlow = new THREE.MeshBasicMaterial({
-        map: warmGlowTex,
-        color: 0xffb84d,
-        transparent: true,
-        opacity: 0.88,
-        blending: THREE.AdditiveBlending,
-        side: THREE.DoubleSide,
-        depthWrite: false
-      });
-
-      const softEdgeGlowTex = makeCanvasTex(128, 256, (ctx, w, h) => {
-        const img = ctx.createImageData(w, h);
-        const data = img.data;
-        for (let py = 0; py < h; py++) {
-          const vFade = Math.pow(Math.max(0, 1 - py / (h - 1)), 2.1);
-          for (let px = 0; px < w; px++) {
-            const tu = px / (w - 1);
-            const hFade = cubicSmooth(0, 0.20, tu) * cubicSmooth(0, 0.20, 1 - tu);
-            const a = vFade * hFade;
-            const idx = (py * w + px) * 4;
-            data[idx] = 255;
-            data[idx + 1] = Math.round(214 + 24 * a);
-            data[idx + 2] = Math.round(132 + 52 * a);
-            data[idx + 3] = Math.round(255 * a * 0.92);
+      function createOakTexture(baseHex, grainHex) {
+        return makeCanvasTex(512, 512, (ctx) => {
+          ctx.fillStyle = baseHex;
+          ctx.fillRect(0, 0, 512, 512);
+          for (let i = 0; i < 140; i++) {
+            const x = (i / 140) * 512 + Math.sin(i * 3.1) * 4;
+            ctx.strokeStyle = grainHex;
+            ctx.globalAlpha = i % 5 === 0 ? 0.28 : 0.14;
+            ctx.lineWidth = 1 + (i % 4) * 0.6;
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.bezierCurveTo(x + Math.sin(i) * 8, 170, x - Math.cos(i) * 8, 340, x + Math.sin(i * 1.7) * 5, 512);
+            ctx.stroke();
           }
-        }
-        ctx.putImageData(img, 0, 0);
-      });
-      matSoftGlow = new THREE.MeshBasicMaterial({
-        map: softEdgeGlowTex,
-        color: 0xffc45e,
-        transparent: true,
-        opacity: 0.32,
-        blending: THREE.AdditiveBlending,
-        side: THREE.DoubleSide,
-        depthWrite: false
-      });
+        });
+      }
 
-      const topBeamGlowTex = makeCanvasTex(256, 64, (ctx, w, h) => {
-        const img = ctx.createImageData(w, h);
-        const data = img.data;
-        for (let py = 0; py < h; py++) {
-          const vFade = 1 - quinticSmooth(0, 1, 1 - py / (h - 1));
-          for (let px = 0; px < w; px++) {
-            const tu = px / (w - 1);
-            const hFade = quinticSmooth(0, 0.12, tu) * quinticSmooth(0, 0.12, 1 - tu);
-            const a = Math.max(0, Math.min(1, vFade * vFade * hFade));
-            const idx = (py * w + px) * 4;
-            data[idx] = 255;
-            data[idx + 1] = 224;
-            data[idx + 2] = 152;
-            data[idx + 3] = Math.round(255 * Math.sqrt(a));
+      function quinticSmooth(e0, e1, x) {
+        if (e1 <= e0) return x >= e1 ? 1 : 0;
+        const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+        return t * t * t * (t * (t * 6 - 15) + 10);
+      }
+
+      function cubicSmooth(e0, e1, x) {
+        if (e1 <= e0) return x >= e1 ? 1 : 0;
+        const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+        return t * t * (3 - 2 * t);
+      }
+
+      function initMaterials() {
+        const oakTex = createOakTexture('#784d2a', '#4c2d15');
+        matBody = new THREE.MeshStandardMaterial({ map: oakTex, roughness: 0.48, metalness: 0.06 });
+        matEdge = new THREE.MeshStandardMaterial({ color: 0x4c2d15, roughness: 0.52, metalness: 0.07 });
+        matBack = new THREE.MeshStandardMaterial({ color: 0x4c2d15, roughness: 0.58, metalness: 0.05 });
+        matChrome = new THREE.MeshStandardMaterial({ color: 0xbec2c7, roughness: 0.24, metalness: 0.88 });
+        matLedBar = new THREE.MeshBasicMaterial({ color: 0xffe4a3 });
+        matOutline = new THREE.LineBasicMaterial({
+          color: new THREE.Color('#2d1a0b').convertSRGBToLinear(),
+          transparent: true,
+          opacity: 0.40,
+          toneMapped: false
+        });
+
+        const warmGlowTex = makeCanvasTex(128, 256, (ctx) => {
+          const grad = ctx.createLinearGradient(0, 0, 0, 256);
+          grad.addColorStop(0.0, 'rgba(255, 240, 190, 0.95)');
+          grad.addColorStop(0.22, 'rgba(255, 224, 150, 0.58)');
+          grad.addColorStop(0.62, 'rgba(255, 212, 130, 0.18)');
+          grad.addColorStop(1.0, 'rgba(255, 212, 130, 0.0)');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, 128, 256);
+        });
+        matGlow = new THREE.MeshBasicMaterial({
+          map: warmGlowTex,
+          color: 0xffb84d,
+          transparent: true,
+          opacity: 0.88,
+          blending: THREE.AdditiveBlending,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        });
+
+        const softEdgeGlowTex = makeCanvasTex(128, 256, (ctx, w, h) => {
+          const img = ctx.createImageData(w, h);
+          const data = img.data;
+          for (let py = 0; py < h; py++) {
+            const vFade = Math.pow(Math.max(0, 1 - py / (h - 1)), 2.1);
+            for (let px = 0; px < w; px++) {
+              const tu = px / (w - 1);
+              const hFade = cubicSmooth(0, 0.20, tu) * cubicSmooth(0, 0.20, 1 - tu);
+              const a = vFade * hFade;
+              const idx = (py * w + px) * 4;
+              data[idx] = 255;
+              data[idx + 1] = Math.round(214 + 24 * a);
+              data[idx + 2] = Math.round(132 + 52 * a);
+              data[idx + 3] = Math.round(255 * a * 0.92);
+            }
           }
+          ctx.putImageData(img, 0, 0);
+        });
+        matSoftGlow = new THREE.MeshBasicMaterial({
+          map: softEdgeGlowTex,
+          color: 0xffc45e,
+          transparent: true,
+          opacity: 0.32,
+          blending: THREE.AdditiveBlending,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        });
+
+        const topBeamGlowTex = makeCanvasTex(256, 64, (ctx, w, h) => {
+          const img = ctx.createImageData(w, h);
+          const data = img.data;
+          for (let py = 0; py < h; py++) {
+            const vFade = 1 - quinticSmooth(0, 1, 1 - py / (h - 1));
+            for (let px = 0; px < w; px++) {
+              const tu = px / (w - 1);
+              const hFade = quinticSmooth(0, 0.12, tu) * quinticSmooth(0, 0.12, 1 - tu);
+              const a = Math.max(0, Math.min(1, vFade * vFade * hFade));
+              const idx = (py * w + px) * 4;
+              data[idx] = 255;
+              data[idx + 1] = 224;
+              data[idx + 2] = 152;
+              data[idx + 3] = Math.round(255 * Math.sqrt(a));
+            }
+          }
+          ctx.putImageData(img, 0, 0);
+        });
+        matTopBeamGlow = new THREE.MeshBasicMaterial({
+          map: topBeamGlowTex,
+          transparent: true,
+          opacity: 0.22,
+          blending: THREE.AdditiveBlending,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        });
+
+        const washTex = makeCanvasTex(256, 128, (ctx, w, h) => {
+          const grad = ctx.createLinearGradient(0, h, 0, 0);
+          grad.addColorStop(0.0, 'rgba(255, 224, 150, 0.85)');
+          grad.addColorStop(0.35, 'rgba(255, 212, 130, 0.40)');
+          grad.addColorStop(1.0, 'rgba(255, 212, 130, 0.0)');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, w, h);
+        });
+        matTopWallWash = new THREE.MeshBasicMaterial({
+          map: washTex,
+          transparent: true,
+          opacity: 0.65,
+          blending: THREE.AdditiveBlending,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        });
+
+        // 14-color fabric bolt palette
+        VIVID_MATS = [
+          0xd9483b, 0xe88b2e, 0xe5b82e, 0x2f7d57, 0x2a699c, 0x784c9e, 0xd65b84,
+          0x3b9a8e, 0xc9633e, 0x5c8a38, 0x465896, 0xbf3e56, 0xd99b26, 0x265c4b
+        ].map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.74, metalness: 0.03 }));
+      }
+
+      // =====================================================================
+      // 3. GEOMETRY HELPERS
+      // =====================================================================
+      function addBox(parent, w, h, d, mat, x, y, z, noShadow) {
+        const geo = new THREE.BoxGeometry(w, h, d);
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.set(x, y, z);
+        if (!noShadow) {
+          mesh.castShadow = true;
+          mesh.receiveShadow = true;
         }
-        ctx.putImageData(img, 0, 0);
-      });
-      matTopBeamGlow = new THREE.MeshBasicMaterial({
-        map: topBeamGlowTex,
-        transparent: true,
-        opacity: 0.22,
-        blending: THREE.AdditiveBlending,
-        side: THREE.DoubleSide,
-        depthWrite: false
-      });
+        if (mat !== matLedBar && mat !== matGlow && mat !== matSoftGlow && mat !== matTopBeamGlow && mat !== matTopWallWash) {
+          const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo), matOutline);
+          edges.raycast = NOOP;
+          mesh.add(edges);
+        }
+        if (mat === matLedBar) indirectLightObjects.push(mesh);
+        parent.add(mesh);
+        return mesh;
+      }
 
-      const washTex = makeCanvasTex(256, 128, (ctx, w, h) => {
-        const grad = ctx.createLinearGradient(0, h, 0, 0);
-        grad.addColorStop(0.0, 'rgba(255, 224, 150, 0.85)');
-        grad.addColorStop(0.35, 'rgba(255, 212, 130, 0.40)');
-        grad.addColorStop(1.0, 'rgba(255, 212, 130, 0.0)');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, w, h);
-      });
-      matTopWallWash = new THREE.MeshBasicMaterial({
-        map: washTex,
-        transparent: true,
-        opacity: 0.65,
-        blending: THREE.AdditiveBlending,
-        side: THREE.DoubleSide,
-        depthWrite: false
-      });
-
-      // 14-color VIVID_MATS palette for fabric bolts
-      VIVID_MATS = [
-        0xd9483b, 0xe88b2e, 0xe5b82e, 0x2f7d57, 0x2a699c, 0x784c9e, 0xd65b84,
-        0x3b9a8e, 0xc9633e, 0x5c8a38, 0x465896, 0xbf3e56, 0xd99b26, 0x265c4b
-      ].map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.74, metalness: 0.03 }));
-    }
-
-    // =========================================================================
-    // 3. GEOMETRY HELPERS
-    // =========================================================================
-    function addBox(parent, w, h, d, mat, x, y, z, noShadow) {
-      const geo = new THREE.BoxGeometry(w, h, d);
-      const mesh = new THREE.Mesh(geo, mat);
-      mesh.position.set(x, y, z);
-      if (!noShadow) {
+      function addCyl(parent, rt, rb, h, seg, mat, x, y, z, rx = 0, ry = 0, rz = 0) {
+        const mesh = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat);
+        mesh.position.set(x, y, z);
+        if (rx || ry || rz) mesh.rotation.set(rx, ry, rz);
         mesh.castShadow = true;
-        mesh.receiveShadow = true;
+        parent.add(mesh);
+        return mesh;
       }
-      if (mat !== matLedBar && mat !== matGlow && mat !== matSoftGlow && mat !== matTopBeamGlow && mat !== matTopWallWash) {
-        const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo), matOutline);
-        edges.raycast = NOOP;
-        mesh.add(edges);
+
+      function addGlowWash(parent, w, h, x, y, z, rotY = 0, soft = false) {
+        const plane = new THREE.Mesh(new THREE.PlaneGeometry(w, h), soft ? matSoftGlow : matGlow);
+        plane.position.set(x, y, z);
+        plane.rotation.y = rotY;
+        plane.raycast = NOOP;
+        plane.visible = isIndirectLightOn;
+        indirectLightObjects.push(plane);
+        parent.add(plane);
+        return plane;
       }
-      if (mat === matLedBar) indirectLightObjects.push(mesh);
-      parent.add(mesh);
-      return mesh;
-    }
 
-    function addCyl(parent, rt, rb, h, seg, mat, x, y, z, rx = 0, ry = 0, rz = 0) {
-      const mesh = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat);
-      mesh.position.set(x, y, z);
-      if (rx || ry || rz) mesh.rotation.set(rx, ry, rz);
-      mesh.castShadow = true;
-      parent.add(mesh);
-      return mesh;
-    }
+      function addTopIndirectBar(parent, len, x, y, z, axis = 'X') {
+        const g = new THREE.Group();
+        const pivot = new THREE.Group();
+        pivot.rotation.x = -THREE.MathUtils.degToRad(15);
+        addBox(pivot, len + 0.012, 0.022, 0.034, matEdge, 0, 0, 0.004);
+        addBox(pivot, len, 0.012, 0.022, matLedBar, 0, 0.008, -0.003, true);
+        const beam = new THREE.Mesh(new THREE.PlaneGeometry(len + 0.04, 0.055), matTopBeamGlow);
+        beam.position.set(0, 0.038, -0.003);
+        beam.raycast = NOOP;
+        beam.visible = isIndirectLightOn;
+        indirectLightObjects.push(beam);
+        pivot.add(beam);
+        g.add(pivot);
 
-    function addGlowWash(parent, w, h, x, y, z, rotY = 0, soft = false) {
-      const plane = new THREE.Mesh(new THREE.PlaneGeometry(w, h), soft ? matSoftGlow : matGlow);
-      plane.position.set(x, y, z);
-      plane.rotation.y = rotY;
-      plane.raycast = NOOP;
-      indirectLightObjects.push(plane);
-      parent.add(plane);
-      return plane;
-    }
+        const wash = new THREE.Mesh(new THREE.PlaneGeometry(len + 0.08, 0.56), matTopWallWash);
+        wash.position.set(0, 0.24, -0.14);
+        wash.raycast = NOOP;
+        wash.visible = isIndirectLightOn;
+        indirectLightObjects.push(wash);
+        g.add(wash);
 
-    function addTopIndirectBar(parent, len, x, y, z, axis = 'X') {
-      const g = new THREE.Group();
-      const pivot = new THREE.Group();
-      pivot.rotation.x = -THREE.MathUtils.degToRad(15);
-      addBox(pivot, len + 0.012, 0.022, 0.034, matEdge, 0, 0, 0.004);
-      addBox(pivot, len, 0.012, 0.022, matLedBar, 0, 0.008, -0.003, true);
-      const beam = new THREE.Mesh(new THREE.PlaneGeometry(len + 0.04, 0.055), matTopBeamGlow);
-      beam.position.set(0, 0.038, -0.003);
-      beam.raycast = NOOP;
-      indirectLightObjects.push(beam);
-      pivot.add(beam);
-      g.add(pivot);
+        g.position.set(x, y, z);
+        if (axis === 'Z') g.rotation.y = Math.PI / 2;
+        parent.add(g);
+      }
 
-      const wash = new THREE.Mesh(new THREE.PlaneGeometry(len + 0.08, 0.56), matTopWallWash);
-      wash.position.set(0, 0.24, -0.14);
-      wash.raycast = NOOP;
-      indirectLightObjects.push(wash);
-      g.add(wash);
+      function updateTopLabel(unitKey) {
+        const meta = UNIT_META[unitKey] || UNIT_META.all;
+        const titleEl = document.getElementById('label-title');
+        const dimEl = document.getElementById('label-dim');
+        titleEl.textContent = meta.title;
+        dimEl.textContent = meta.dim;
+        dimEl.style.fontSize = '9px';
+        requestAnimationFrame(() => {
+          const tw = titleEl.getBoundingClientRect().width;
+          const sw = dimEl.getBoundingClientRect().width;
+          if (tw > 0 && sw > 0) {
+            dimEl.style.fontSize = Math.max(6.4, 9 * (tw / sw)).toFixed(2) + 'px';
+          }
+        });
+      }
 
-      g.position.set(x, y, z);
-      if (axis === 'Z') g.rotation.y = Math.PI / 2;
-      parent.add(g);
-    }
+      // =====================================================================
+      // 4. CABINET BUILDERS
+      // =====================================================================
+      function addCabinetShell(g, uw) {
+        const innerW = uw - 0.048;
+        addBox(g, uw, H, 0.02, matBack, 0, H / 2, -D / 2 + 0.01);
+        [-uw / 2 + 0.012, uw / 2 - 0.012].forEach((x) => addBox(g, 0.024, H, D, matBody, x, H / 2, 0));
+        addBox(g, innerW, 0.036, 0.02, matBody, 0, 0.018, D / 2 - 0.018);
+        addBox(g, innerW, 0.024, D - 0.02, matBody, 0, 0.036, 0.01);
+        addBox(g, innerW, 0.024, D, matBody, 0, H - 0.012, 0);
+        // 150mm recessed indirect lighting fascia box
+        addBox(g, innerW, FASCIA_H, 0.020, matBody, 0, H - FASCIA_H / 2, D / 2 - 0.010);
+        addBox(g, innerW, 0.018, D - 0.04, matBody, 0, H - FASCIA_H + 0.024, -0.010);
+        addBox(g, innerW - 0.04, 0.012, 0.034, matEdge, 0, H - FASCIA_H + 0.013, 0.075);
+        addBox(g, innerW - 0.052, 0.012, 0.024, matLedBar, 0, H - FASCIA_H + 0.006, 0.075, true);
+        return innerW;
+      }
 
-    // 좌측 상단 라벨 텍스트 및 윗줄 너비 자동 맞춤 (치수 잘림 방지)
-    function updateTopLabel(unitKey) {
-      const meta = UNIT_META[unitKey] || UNIT_META.all;
-      const titleEl = document.getElementById('label-title');
-      const dimEl = document.getElementById('label-dim');
-      titleEl.textContent = meta.title;
-      dimEl.textContent = meta.dim;
-      dimEl.style.fontSize = '11px';
-      requestAnimationFrame(() => {
-        const tw = titleEl.getBoundingClientRect().width;
-        const sw = dimEl.getBoundingClientRect().width;
-        if (tw > 0 && sw > 0) {
-          dimEl.style.fontSize = Math.max(8.2, Math.min(11.5, 11 * (tw / sw))).toFixed(2) + 'px';
-        }
-      });
-    }
+      function buildCounterUnit() {
+        const g = new THREE.Group();
+        const fw = 0.60;
+        const innerW = addCabinetShell(g, fw);
+        [0.468, 0.900, 1.2375, 1.575, 1.9125].forEach((sy) => addBox(g, innerW, 0.024, D - 0.02, matBody, 0, sy, 0.01));
+        addGlowWash(g, innerW - 0.01, 0.32, 0, 2.09, -D / 2 + 0.024, 0, false);
+        addGlowWash(g, D - 0.04, 0.31, -fw / 2 + 0.026, 2.095, 0.005, Math.PI / 2, true);
+        addGlowWash(g, D - 0.04, 0.31, fw / 2 - 0.026, 2.095, 0.005, -Math.PI / 2, true);
+        return g;
+      }
 
-    // =========================================================================
-    // 4. FURNITURE BUILDERS
-    // =========================================================================
-    function buildCounterUnit() {
-      const g = new THREE.Group();
-      const fw = 0.60, innerW = fw - 0.048;
-      addBox(g, fw, H, 0.02, matBack, 0, H / 2, -D / 2 + 0.01);
-      [-fw / 2 + 0.012, fw / 2 - 0.012].forEach((x) => addBox(g, 0.024, H, D, matBody, x, H / 2, 0));
-      addBox(g, innerW, 0.036, 0.02, matBody, 0, 0.018, D / 2 - 0.018);
-      addBox(g, innerW, 0.024, D - 0.02, matBody, 0, 0.036, 0.01);
-      addBox(g, innerW, 0.024, D, matBody, 0, H - 0.012, 0);
-      [0.468, 0.900, 1.2375, 1.575, 1.9125].forEach((sy) => addBox(g, innerW, 0.024, D - 0.02, matBody, 0, sy, 0.01));
+      function buildFabricUnitA(i) {
+        const g = new THREE.Group();
+        const fw = 0.60;
+        const innerW = addCabinetShell(g, fw);
+        [0.900, 1.575].forEach((sy) => addBox(g, innerW, 0.024, D - 0.02, matBody, 0, sy, 0.01));
+        addGlowWash(g, innerW - 0.01, 0.62, 0, 1.94, -D / 2 + 0.024, 0, false);
+        addGlowWash(g, innerW - 0.01, 0.42, 0, 2.04, D / 2 - 0.038, 0, true);
+        addGlowWash(g, D - 0.04, 0.52, -fw / 2 + 0.026, 1.99, 0.005, Math.PI / 2, true);
+        addGlowWash(g, D - 0.04, 0.52, fw / 2 - 0.026, 1.99, 0.005, -Math.PI / 2, true);
 
-      // 150mm 최상단 간접등 박스
-      addBox(g, innerW, FASCIA_H, 0.020, matBody, 0, H - FASCIA_H / 2, D / 2 - 0.010);
-      addBox(g, innerW, 0.018, D - 0.04, matBody, 0, H - FASCIA_H + 0.024, -0.010);
-      addBox(g, innerW - 0.04, 0.012, 0.034, matEdge, 0, H - FASCIA_H + 0.013, 0.075);
-      addBox(g, innerW - 0.052, 0.012, 0.024, matLedBar, 0, H - FASCIA_H + 0.006, 0.075, true);
-      addGlowWash(g, innerW - 0.01, 0.32, 0, 2.09, -D / 2 + 0.024, 0, false);
-      addGlowWash(g, D - 0.04, 0.31, -fw / 2 + 0.026, 2.095, 0.005, Math.PI / 2, true);
-      addGlowWash(g, D - 0.04, 0.31, fw / 2 - 0.026, 2.095, 0.005, -Math.PI / 2, true);
-      return g;
-    }
+        const bolts = 7;
+        const stepX = (fw - 0.12) / (bolts - 1);
+        [
+          { botY: 0.048, boltH: 0.75 },
+          { botY: 0.912, boltH: 0.56 },
+          { botY: 1.587, boltH: 0.56 }
+        ].forEach((tier, tIdx) => {
+          for (let b = 0; b < bolts; b++) {
+            propObjects.push(
+              addBox(
+                g,
+                0.054,
+                tier.boltH,
+                0.21,
+                VIVID_MATS[(i * 5 + tIdx * 3 + b) % VIVID_MATS.length],
+                -fw / 2 + 0.06 + b * stepX,
+                tier.botY + tier.boltH / 2,
+                0.005
+              )
+            );
+          }
+        });
+        return g;
+      }
 
-    function buildFabricUnitA(i) {
-      const g = new THREE.Group();
-      const fw = 0.60, innerW = fw - 0.048;
-      addBox(g, fw, H, 0.02, matBack, 0, H / 2, -D / 2 + 0.01);
-      [-fw / 2 + 0.012, fw / 2 - 0.012].forEach((x) => addBox(g, 0.024, H, D, matBody, x, H / 2, 0));
-      addBox(g, innerW, 0.036, 0.02, matBody, 0, 0.018, D / 2 - 0.018);
-      addBox(g, innerW, 0.024, D - 0.02, matBody, 0, 0.036, 0.01);
-      addBox(g, innerW, 0.024, D, matBody, 0, H - 0.012, 0);
-      [0.900, 1.575].forEach((sy) => addBox(g, innerW, 0.024, D - 0.02, matBody, 0, sy, 0.01));
+      function buildFabricUnitC() {
+        const g = new THREE.Group();
+        const innerW = addCabinetShell(g, 0.50);
+        [0.900, 1.575].forEach((sy) => addBox(g, innerW, 0.024, D - 0.02, matBody, 0, sy, 0.01));
+        addGlowWash(g, innerW - 0.01, 0.62, 0, 1.94, -D / 2 + 0.024, 0, false);
+        addGlowWash(g, innerW - 0.01, 0.42, 0, 2.04, D / 2 - 0.038, 0, true);
 
-      // 150mm 최상단 간접등 박스
-      addBox(g, innerW, FASCIA_H, 0.020, matBody, 0, H - FASCIA_H / 2, D / 2 - 0.010);
-      addBox(g, innerW, 0.018, D - 0.04, matBody, 0, H - FASCIA_H + 0.024, -0.010);
-      addBox(g, innerW - 0.04, 0.012, 0.034, matEdge, 0, H - FASCIA_H + 0.013, 0.075);
-      addBox(g, innerW - 0.052, 0.012, 0.024, matLedBar, 0, H - FASCIA_H + 0.006, 0.075, true);
-      addGlowWash(g, innerW - 0.01, 0.62, 0, 1.94, -D / 2 + 0.024, 0, false);
-      addGlowWash(g, innerW - 0.01, 0.42, 0, 2.04, D / 2 - 0.038, 0, true);
-      addGlowWash(g, D - 0.04, 0.52, -fw / 2 + 0.026, 1.99, 0.005, Math.PI / 2, true);
-      addGlowWash(g, D - 0.04, 0.52, fw / 2 - 0.026, 1.99, 0.005, -Math.PI / 2, true);
+        [
+          { botY: 0.048, boltH: 0.75 },
+          { botY: 0.912, boltH: 0.56 },
+          { botY: 1.587, boltH: 0.56 }
+        ].forEach((tier, tIdx) => {
+          for (let b = 0; b < 5; b++) {
+            propObjects.push(
+              addBox(
+                g,
+                0.056,
+                tier.boltH,
+                0.21,
+                VIVID_MATS[(tIdx * 4 + b + 2) % VIVID_MATS.length],
+                -0.17 + b * 0.082,
+                tier.botY + tier.boltH / 2,
+                0.005
+              )
+            );
+          }
+        });
+        return g;
+      }
 
-      const bolts = 7;
-      const stepX = (fw - 0.12) / (bolts - 1);
-      [
-        { botY: 0.048, boltH: 0.75 },
-        { botY: 0.912, boltH: 0.56 },
-        { botY: 1.587, boltH: 0.56 }
-      ].forEach((tier, tIdx) => {
-        for (let b = 0; b < bolts; b++) {
-          const bolt = addBox(
-            g, 0.054, tier.boltH, 0.21,
-            VIVID_MATS[(i * 5 + tIdx * 3 + b) % VIVID_MATS.length],
-            -fw / 2 + 0.06 + b * stepX, tier.botY + tier.boltH / 2, 0.005
-          );
-          bolt.visible = isPropsVisible;
-          propObjects.push(bolt);
-        }
-      });
-      return g;
-    }
+      function buildSampleUnitB() {
+        const g = new THREE.Group();
+        const innerW = addCabinetShell(g, 0.50);
+        addBox(g, innerW, 0.024, D - 0.02, matBody, 0, 1.575, 0.01);
+        addGlowWash(g, innerW - 0.01, 0.62, 0, 1.94, -D / 2 + 0.024, 0, false);
+        addGlowWash(g, innerW - 0.01, 0.42, 0, 2.04, D / 2 - 0.038, 0, true);
 
-    function buildFabricUnitC() {
-      const g = new THREE.Group();
-      const uw = 0.50, innerW = uw - 0.048;
-      addBox(g, uw, H, 0.02, matBack, 0, H / 2, -D / 2 + 0.01);
-      [-uw / 2 + 0.012, uw / 2 - 0.012].forEach((x) => addBox(g, 0.024, H, D, matBody, x, H / 2, 0));
-      addBox(g, innerW, 0.036, 0.02, matBody, 0, 0.018, D / 2 - 0.018);
-      addBox(g, innerW, 0.024, D - 0.02, matBody, 0, 0.036, 0.01);
-      addBox(g, innerW, 0.024, D, matBody, 0, H - 0.012, 0);
-      [0.900, 1.575].forEach((sy) => addBox(g, innerW, 0.024, D - 0.02, matBody, 0, sy, 0.01));
-
-      addBox(g, innerW, FASCIA_H, 0.020, matBody, 0, H - FASCIA_H / 2, D / 2 - 0.010);
-      addBox(g, innerW, 0.018, D - 0.04, matBody, 0, H - FASCIA_H + 0.024, -0.010);
-      addBox(g, innerW - 0.04, 0.012, 0.034, matEdge, 0, H - FASCIA_H + 0.013, 0.075);
-      addBox(g, innerW - 0.052, 0.012, 0.024, matLedBar, 0, H - FASCIA_H + 0.006, 0.075, true);
-      addGlowWash(g, innerW - 0.01, 0.62, 0, 1.94, -D / 2 + 0.024, 0, false);
-      addGlowWash(g, innerW - 0.01, 0.42, 0, 2.04, D / 2 - 0.038, 0, true);
-
-      [
-        { botY: 0.048, boltH: 0.75 },
-        { botY: 0.912, boltH: 0.56 },
-        { botY: 1.587, boltH: 0.56 }
-      ].forEach((tier, tIdx) => {
         for (let b = 0; b < 5; b++) {
-          const bolt = addBox(
-            g, 0.056, tier.boltH, 0.21,
-            VIVID_MATS[(tIdx * 4 + b + 2) % VIVID_MATS.length],
-            -0.17 + b * 0.082, tier.botY + tier.boltH / 2, 0.005
+          propObjects.push(
+            addBox(
+              g,
+              0.056,
+              0.56,
+              0.21,
+              VIVID_MATS[(b * 2 + 5) % VIVID_MATS.length],
+              -0.17 + b * 0.082,
+              1.587 + 0.28,
+              0.005
+            )
           );
-          bolt.visible = isPropsVisible;
-          propObjects.push(bolt);
-        }
-      });
-      return g;
-    }
-
-    function buildSampleUnitB() {
-      const g = new THREE.Group();
-      const uw = 0.50, innerW = uw - 0.048, hangerH = 1.575;
-      addBox(g, uw, H, 0.02, matBack, 0, H / 2, -D / 2 + 0.01);
-      [-uw / 2 + 0.012, uw / 2 - 0.012].forEach((x) => addBox(g, 0.024, H, D, matBody, x, H / 2, 0));
-      addBox(g, innerW, 0.036, 0.02, matBody, 0, 0.018, D / 2 - 0.018);
-      addBox(g, innerW, 0.024, D - 0.02, matBody, 0, 0.036, 0.01);
-      addBox(g, innerW, 0.024, D, matBody, 0, H - 0.012, 0);
-      addBox(g, innerW, 0.024, D - 0.02, matBody, 0, hangerH, 0.01);
-
-      addBox(g, innerW, FASCIA_H, 0.020, matBody, 0, H - FASCIA_H / 2, D / 2 - 0.010);
-      addBox(g, innerW, 0.018, D - 0.04, matBody, 0, H - FASCIA_H + 0.024, -0.010);
-      addBox(g, innerW - 0.04, 0.012, 0.034, matEdge, 0, H - FASCIA_H + 0.013, 0.075);
-      addBox(g, innerW - 0.052, 0.012, 0.024, matLedBar, 0, H - FASCIA_H + 0.006, 0.075, true);
-      addGlowWash(g, innerW - 0.01, 0.62, 0, 1.94, -D / 2 + 0.024, 0, false);
-      addGlowWash(g, innerW - 0.01, 0.42, 0, 2.04, D / 2 - 0.038, 0, true);
-
-      // 상단 675 원단 볼트 5개
-      for (let b = 0; b < 5; b++) {
-        const bolt = addBox(
-          g, 0.056, 0.56, 0.21,
-          VIVID_MATS[(b * 2 + 5) % VIVID_MATS.length],
-          -0.17 + b * 0.082, 1.587 + 0.28, 0.005
-        );
-        bolt.visible = isPropsVisible;
-        propObjects.push(bolt);
-      }
-
-      // 하단 크롬 행거봉 & 샘플 의류 5벌
-      const barY = 1.465;
-      addCyl(g, 0.011, 0.011, 0.45, 12, matChrome, 0, barY, 0.02, 0, 0, Math.PI / 2);
-      [0xd9483b, 0x2f7d57, 0xe5b82e, 0x2a699c, 0x784c9e].forEach((color, idx) => {
-        const gx = -0.18 + idx * 0.09;
-        const hook = addCyl(g, 0.003, 0.003, 0.09, 6, matChrome, gx, barY - 0.045, 0.02);
-        const garment = addBox(
-          g, 0.048, 0.72 + (idx % 2) * 0.08, 0.21,
-          new THREE.MeshStandardMaterial({ color, roughness: 0.78 }),
-          gx, barY - 0.45 - (idx % 2) * 0.04, 0.02
-        );
-        hook.visible = isPropsVisible;
-        garment.visible = isPropsVisible;
-        propObjects.push(hook, garment);
-      });
-      return g;
-    }
-
-    function buildMirrorUnit() {
-      const g = new THREE.Group();
-      addBox(g, 0.028, H, 0.30, matBody, 0, H / 2, 0);
-      addBox(g, 0.012, H - 0.08, 0.24, new THREE.MeshStandardMaterial({ color: 0xe6edf2, roughness: 0.06, metalness: 0.94 }), 0.018, H / 2, 0, true);
-      return g;
-    }
-
-    // =========================================================================
-    // 5. SCENE ASSEMBLY & CAMERA PRESETS
-    // =========================================================================
-    function rebuildScene() {
-      while (rootGroup.children.length) rootGroup.remove(rootGroup.children[0]);
-      unitGroups = [];
-      propObjects = [];
-      indirectLightObjects = [];
-
-      if (selectedUnit === 'all') {
-        const startX = -2.10; // 본벽 4,200mm 중앙 정렬
-        const c = buildCounterUnit();
-        c.userData = { unitType: 'counter', baseX: startX + 0.30, baseZ: 0, ex: -0.55, ez: 0 };
-        c.position.set(c.userData.baseX, 0, 0);
-        rootGroup.add(c);
-        unitGroups.push(c);
-
-        for (let i = 0; i < 6; i++) {
-          const a = buildFabricUnitA(i);
-          const uKey = 'a' + (i + 1);
-          a.userData = { unitType: uKey, baseX: startX + 0.60 + i * 0.60 + 0.30, baseZ: 0, ex: (i - 2.5) * 0.16, ez: 0 };
-          a.position.set(a.userData.baseX, 0, 0);
-          rootGroup.add(a);
-          unitGroups.push(a);
         }
 
-        // 본벽 상단 15도 각도 간접등
-        addTopIndirectBar(rootGroup, 3.82, startX + 2.00, 2.416, -0.015, 'X');
-
-        // 우측 코너: 전면거울 + 원단장 B + 원단장 C
-        const rightX = startX + 4.20;
-        const m = buildMirrorUnit();
-        m.userData = { unitType: 'mirror', baseX: rightX + 0.014, baseZ: 0, ex: 0.25, ez: 0 };
-        m.position.set(m.userData.baseX, 0, 0);
-        rootGroup.add(m);
-        unitGroups.push(m);
-
-        const b = buildSampleUnitB();
-        b.rotation.y = Math.PI / 2;
-        b.userData = { unitType: 'typeB', baseX: rightX - D / 2, baseZ: -0.40, ex: 0.28, ez: -0.18 };
-        b.position.set(b.userData.baseX, 0, b.userData.baseZ);
-        rootGroup.add(b);
-        unitGroups.push(b);
-
-        const tc = buildFabricUnitC();
-        tc.rotation.y = Math.PI / 2;
-        tc.userData = { unitType: 'typeC', baseX: rightX - D / 2, baseZ: -0.90, ex: 0.28, ez: -0.36 };
-        tc.position.set(tc.userData.baseX, 0, tc.userData.baseZ);
-        rootGroup.add(tc);
-        unitGroups.push(tc);
-
-        addTopIndirectBar(rootGroup, 0.92, rightX - 0.165, 2.416, -0.65, 'Z');
-      } else {
-        let single;
-        if (selectedUnit === 'counter') single = buildCounterUnit();
-        else if (selectedUnit.startsWith('a')) single = buildFabricUnitA(parseInt(selectedUnit.slice(1), 10) - 1);
-        else if (selectedUnit === 'typeC') single = buildFabricUnitC();
-        else if (selectedUnit === 'typeB') single = buildSampleUnitB();
-        else if (selectedUnit === 'mirror') single = buildMirrorUnit();
-        if (single) rootGroup.add(single);
+        const barY = 1.465;
+        addCyl(g, 0.011, 0.011, 0.45, 12, matChrome, 0, barY, 0.02, 0, 0, Math.PI / 2);
+        [0xd9483b, 0x2f7d57, 0xe5b82e, 0x2a699c, 0x784c9e].forEach((color, idx) => {
+          const gx = -0.18 + idx * 0.09;
+          propObjects.push(addCyl(g, 0.003, 0.003, 0.09, 6, matChrome, gx, barY - 0.045, 0.02));
+          propObjects.push(
+            addBox(
+              g,
+              0.048,
+              0.72 + (idx % 2) * 0.08,
+              0.21,
+              new THREE.MeshStandardMaterial({ color, roughness: 0.78 }),
+              gx,
+              barY - 0.45 - (idx % 2) * 0.04,
+              0.02
+            )
+          );
+        });
+        return g;
       }
 
-      updateTopLabel(selectedUnit);
-    }
-
-    function applyCameraPreset(presetKey, immediate = false) {
-      const isAll = selectedUnit === 'all';
-      let pos, look;
-      if (presetKey === 'front') {
-        pos = new THREE.Vector3(0, 1.25, isAll ? 6.8 : 3.6);
-        look = new THREE.Vector3(0, 1.18, isAll ? -0.15 : 0);
-      } else if (presetKey === 'side') {
-        pos = new THREE.Vector3(isAll ? 5.6 : 3.2, 1.25, isAll ? -0.45 : 0.1);
-        look = new THREE.Vector3(isAll ? 1.8 : 0, 1.18, isAll ? -0.45 : 0);
-      } else if (presetKey === 'top') {
-        pos = new THREE.Vector3(0, isAll ? 7.2 : 4.2, isAll ? 1.2 : 0.8);
-        look = new THREE.Vector3(0, 0.8, isAll ? -0.35 : 0);
-      } else {
-        // '45'
-        pos = new THREE.Vector3(isAll ? 4.4 : 1.75, isAll ? 2.45 : 1.75, isAll ? 5.3 : 3.45);
-        look = new THREE.Vector3(isAll ? 0.25 : 0, 1.18, isAll ? -0.30 : 0);
+      function buildMirrorUnit() {
+        const g = new THREE.Group();
+        addBox(g, 0.028, H, 0.30, matBody, 0, H / 2, 0);
+        addBox(
+          g,
+          0.012,
+          H - 0.08,
+          0.24,
+          new THREE.MeshStandardMaterial({ color: 0xe6edf2, roughness: 0.06, metalness: 0.94 }),
+          0.018,
+          H / 2,
+          0,
+          true
+        );
+        return g;
       }
 
-      if (immediate) {
-        camera.position.copy(pos);
-        controls.target.copy(look);
-        controls.update();
-        isAnimatingCam = false;
-      } else {
-        camTargetPos = pos;
-        camTargetLookAt = look;
-        isAnimatingCam = true;
+      // =====================================================================
+      // 5. 3D DIMENSION LINES & FLOATING LABELS
+      // =====================================================================
+      function addDimLine(p1, p2, labelText, style = 'sub') {
+        const mat = new THREE.LineBasicMaterial({ color: style === 'accent' ? 0x2e4438 : 0x5c554c });
+        dimLinesGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([p1, p2]), mat));
+        const tick = 0.022;
+        const dir = new THREE.Vector3().subVectors(p2, p1).normalize();
+        const perp = Math.abs(dir.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
+        [p1, p2].forEach((pt) => {
+          dimLinesGroup.add(
+            new THREE.Line(
+              new THREE.BufferGeometry().setFromPoints([
+                pt.clone().addScaledVector(perp, -tick),
+                pt.clone().addScaledVector(perp, tick)
+              ]),
+              mat
+            )
+          );
+        });
+        const el = document.createElement('div');
+        el.className = 'dim-label ' + (style === 'accent' ? 'accent' : 'sub');
+        el.textContent = labelText;
+        document.getElementById('dim-labels-layer').appendChild(el);
+        dimLabelSpecs.push({ pos: new THREE.Vector3().addVectors(p1, p2).multiplyScalar(0.5), el });
       }
-    }
 
-    function selectUnit(u) {
-      selectedUnit = u;
-      if (u !== 'all' && isExploded) {
-        isExploded = false;
-        explodeFactor = 0;
-        document.getElementById('btn-explode').classList.remove('active');
+      function rebuildDimensions() {
+        while (dimLinesGroup.children.length) dimLinesGroup.remove(dimLinesGroup.children[0]);
+        document.getElementById('dim-labels-layer').innerHTML = '';
+        dimLabelSpecs = [];
+
+        const zF = D / 2 + 0.14;
+        if (selectedUnit === 'all') {
+          const leftX = -2.10;
+          const rightX = 2.10;
+          // Top total width & 7x 600mm unit widths
+          addDimLine(new THREE.Vector3(leftX, 2.74, zF), new THREE.Vector3(rightX, 2.74, zF), '4,200 mm', 'accent');
+          for (let i = 0; i < 7; i++) {
+            addDimLine(
+              new THREE.Vector3(leftX + i * 0.60, 2.57, zF),
+              new THREE.Vector3(leftX + (i + 1) * 0.60, 2.57, zF),
+              '600',
+              'sub'
+            );
+          }
+
+          // Left overall height (2,400 mm) & horizontal shelf/divider tier heights (non-overlapping)
+          addDimLine(new THREE.Vector3(leftX - 0.30, 0, zF * 0.5), new THREE.Vector3(leftX - 0.30, H, zF * 0.5), '2,400 mm', 'accent');
+          [
+            { y0: 0,            y1: 0.900,        label: '900' },
+            { y0: 0.900,        y1: 1.575,        label: '675' },
+            { y0: 1.575,        y1: H - FASCIA_H, label: '675' },
+            { y0: H - FASCIA_H, y1: H,            label: '150' }
+          ].forEach((seg) => {
+            addDimLine(new THREE.Vector3(leftX - 0.10, seg.y0, zF * 0.5), new THREE.Vector3(leftX - 0.10, seg.y1, zF * 0.5), seg.label, 'sub');
+          });
+          addDimLine(new THREE.Vector3(leftX - 0.08, 0.02, -D / 2), new THREE.Vector3(leftX - 0.08, 0.02, D / 2), '300 mm', 'sub');
+
+          // Right corner width (1,000 mm), unit splits (500 / 500), height (2,400 mm), and depth (300 mm)
+          const rxDim = rightX + 0.20;
+          addDimLine(new THREE.Vector3(rxDim, 2.74, -0.15), new THREE.Vector3(rxDim, 2.74, -1.15), '1,000 mm', 'accent');
+          addDimLine(new THREE.Vector3(rxDim, 2.57, -0.15), new THREE.Vector3(rxDim, 2.57, -0.65), '500', 'sub');
+          addDimLine(new THREE.Vector3(rxDim, 2.57, -0.65), new THREE.Vector3(rxDim, 2.57, -1.15), '500', 'sub');
+          addDimLine(new THREE.Vector3(rxDim, 0, -1.28), new THREE.Vector3(rxDim, H, -1.28), '2,400 mm', 'accent');
+          addDimLine(new THREE.Vector3(rightX - D, 0.02, -1.28), new THREE.Vector3(rightX, 0.02, -1.28), '300 mm', 'sub');
+        } else if (selectedUnit === 'mirror') {
+          addDimLine(new THREE.Vector3(-0.014, 0.02, 0.28), new THREE.Vector3(0.014, 0.02, 0.28), '28 mm', 'accent');
+          addDimLine(new THREE.Vector3(0.18, 0.02, -D / 2), new THREE.Vector3(0.18, 0.02, D / 2), '300 mm', 'accent');
+          addDimLine(new THREE.Vector3(-0.22, 0, zF * 0.4), new THREE.Vector3(-0.22, H, zF * 0.4), '2,400 mm', 'accent');
+        } else {
+          const isNarrow = selectedUnit === 'typeB' || selectedUnit === 'typeC';
+          const w = isNarrow ? 0.50 : 0.60;
+          addDimLine(new THREE.Vector3(-w / 2, 0.02, zF), new THREE.Vector3(w / 2, 0.02, zF), isNarrow ? '500 mm' : '600 mm', 'accent');
+          addDimLine(new THREE.Vector3(w / 2 + 0.14, 0.02, -D / 2), new THREE.Vector3(w / 2 + 0.14, 0.02, D / 2), '300 mm', 'accent');
+
+          // Overall height (2,400 mm) & horizontal shelf/divider tier heights (non-overlapping)
+          const dimXTotal = -w / 2 - (selectedUnit === 'counter' ? 0.26 : 0.22);
+          const dimXShelf = -w / 2 - 0.08;
+          addDimLine(new THREE.Vector3(dimXTotal, 0, zF * 0.4), new THREE.Vector3(dimXTotal, H, zF * 0.4), '2,400 mm', 'accent');
+
+          let shelfSegs = [];
+          if (selectedUnit === 'counter') {
+            shelfSegs = [
+              { y0: 0,            y1: 0.468,        label: '468' },
+              { y0: 0.468,        y1: 0.900,        label: '432' },
+              { y0: 0.900,        y1: 1.2375,       label: '338' },
+              { y0: 1.2375,       y1: 1.575,        label: '338' },
+              { y0: 1.575,        y1: 1.9125,       label: '338' },
+              { y0: 1.9125,       y1: H - FASCIA_H, label: '338' },
+              { y0: H - FASCIA_H, y1: H,            label: '150' }
+            ];
+          } else if (selectedUnit === 'typeB') {
+            shelfSegs = [
+              { y0: 0,            y1: 1.575,        label: '1,575' },
+              { y0: 1.575,        y1: H - FASCIA_H, label: '675' },
+              { y0: H - FASCIA_H, y1: H,            label: '150' }
+            ];
+          } else {
+            shelfSegs = [
+              { y0: 0,            y1: 0.900,        label: '900' },
+              { y0: 0.900,        y1: 1.575,        label: '675' },
+              { y0: 1.575,        y1: H - FASCIA_H, label: '675' },
+              { y0: H - FASCIA_H, y1: H,            label: '150' }
+            ];
+          }
+          shelfSegs.forEach((seg) => {
+            addDimLine(new THREE.Vector3(dimXShelf, seg.y0, zF * 0.4), new THREE.Vector3(dimXShelf, seg.y1, zF * 0.4), seg.label, 'sub');
+          });
+        }
+
+        dimLinesGroup.visible = isLabelVisible;
+        updateDimensionLabels();
       }
-      rebuildScene();
-      applyCameraPreset(ANGLE_PRESETS[angleIdx].key, false);
-    }
 
-    // =========================================================================
-    // 6. INITIALIZATION & EVENTS
-    // =========================================================================
-    function init() {
+      function updateDimensionLabels() {
+        const layer = document.getElementById('dim-labels-layer');
+        layer.style.display = isLabelVisible ? 'block' : 'none';
+        if (!isLabelVisible || !renderer) return;
+        const w = renderer.domElement.clientWidth;
+        const h = renderer.domElement.clientHeight;
+        const v = new THREE.Vector3();
+        dimLabelSpecs.forEach((item) => {
+          v.copy(item.pos).project(camera);
+          if (v.z > 1) {
+            item.el.style.opacity = '0';
+            return;
+          }
+          item.el.style.opacity = '1';
+          item.el.style.left = `${(v.x * 0.5 + 0.5) * w}px`;
+          item.el.style.top = `${(v.y * -0.5 + 0.5) * h}px`;
+        });
+      }
+
+      // =====================================================================
+      // 6. SCENE ASSEMBLY & CAMERA
+      // =====================================================================
+      function rebuildScene() {
+        while (rootGroup.children.length) rootGroup.remove(rootGroup.children[0]);
+        unitGroups = [];
+        indirectLightObjects = [];
+        propObjects = [];
+
+        if (selectedUnit === 'all') {
+          const startX = -2.10;
+          const c = buildCounterUnit();
+          c.userData = { unitType: 'counter', baseX: startX + 0.30, baseZ: 0, ex: -0.55, ez: 0 };
+          c.position.set(c.userData.baseX, 0, 0);
+          rootGroup.add(c);
+          unitGroups.push(c);
+
+          for (let i = 0; i < 6; i++) {
+            const a = buildFabricUnitA(i);
+            a.userData = {
+              unitType: 'a' + (i + 1),
+              baseX: startX + 0.60 + i * 0.60 + 0.30,
+              baseZ: 0,
+              ex: (i - 2.5) * 0.16,
+              ez: 0
+            };
+            a.position.set(a.userData.baseX, 0, 0);
+            rootGroup.add(a);
+            unitGroups.push(a);
+          }
+
+          addTopIndirectBar(rootGroup, 3.82, startX + 2.00, 2.416, -0.015, 'X');
+
+          const rightX = startX + 4.20;
+          const m = buildMirrorUnit();
+          m.userData = { unitType: 'mirror', baseX: rightX + 0.014, baseZ: 0, ex: 0.25, ez: 0 };
+          m.position.set(m.userData.baseX, 0, 0);
+          rootGroup.add(m);
+          unitGroups.push(m);
+
+          const b = buildSampleUnitB();
+          b.rotation.y = Math.PI / 2;
+          b.userData = { unitType: 'typeB', baseX: rightX - D / 2, baseZ: -0.40, ex: 0.28, ez: -0.18 };
+          b.position.set(b.userData.baseX, 0, b.userData.baseZ);
+          rootGroup.add(b);
+          unitGroups.push(b);
+
+          const tc = buildFabricUnitC();
+          tc.rotation.y = Math.PI / 2;
+          tc.userData = { unitType: 'typeC', baseX: rightX - D / 2, baseZ: -0.90, ex: 0.28, ez: -0.36 };
+          tc.position.set(tc.userData.baseX, 0, tc.userData.baseZ);
+          rootGroup.add(tc);
+          unitGroups.push(tc);
+
+          addTopIndirectBar(rootGroup, 0.92, rightX - 0.165, 2.416, -0.65, 'Z');
+        } else {
+          let single = null;
+          if (selectedUnit === 'counter') single = buildCounterUnit();
+          else if (selectedUnit.startsWith('a')) single = buildFabricUnitA(parseInt(selectedUnit.slice(1), 10) - 1);
+          else if (selectedUnit === 'typeC') single = buildFabricUnitC();
+          else if (selectedUnit === 'typeB') single = buildSampleUnitB();
+          else if (selectedUnit === 'mirror') single = buildMirrorUnit();
+          if (single) rootGroup.add(single);
+        }
+
+        indirectLightObjects.forEach((o) => { o.visible = isIndirectLightOn; });
+        propObjects.forEach((o) => { o.visible = propsVisible; });
+        updateTopLabel(selectedUnit);
+        rebuildDimensions();
+      }
+
+      function setCameraToView(immediate = false) {
+        const isAll = selectedUnit === 'all';
+        const pos = new THREE.Vector3(isAll ? 4.4 : 1.75, isAll ? 2.45 : 1.75, isAll ? 5.4 : 3.45);
+        const look = new THREE.Vector3(isAll ? 0.25 : 0, 1.18, isAll ? -0.30 : 0);
+        if (immediate) {
+          camera.position.copy(pos);
+          controls.target.copy(look);
+          controls.update();
+          isAnimatingCam = false;
+        } else {
+          camTargetPos = pos;
+          camTargetLookAt = look;
+          isAnimatingCam = true;
+        }
+      }
+
+      function selectUnit(u) {
+        selectedUnit = u;
+        document.getElementById('btn-back-all').classList.toggle('visible', u !== 'all');
+        if (u !== 'all' && isExploded) {
+          isExploded = false;
+          explodeFactor = 0;
+          const btnExplode = document.getElementById('btn-explode');
+          btnExplode.textContent = '⛓️‍💥';
+          btnExplode.classList.remove('active');
+        }
+        rebuildScene();
+        setCameraToView(false);
+      }
+
+      // =====================================================================
+      // 7. SCENE INITIALIZATION & CONTROLS
+      // =====================================================================
       const container = document.getElementById('canvas-container');
-      scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x9c826e);
-      scene.fog = new THREE.Fog(0x9c826e, 14, 34);
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(LIGHT_BG);
 
-      camera = new THREE.PerspectiveCamera(36, container.clientWidth / container.clientHeight, 0.05, 60);
-      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      const camera = new THREE.PerspectiveCamera(36, container.clientWidth / container.clientHeight, 0.05, 60);
+      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       renderer.setSize(container.clientWidth, container.clientHeight);
       renderer.shadowMap.enabled = true;
@@ -755,55 +981,40 @@
       renderer.toneMappingExposure = 1.02;
       container.appendChild(renderer.domElement);
 
-      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      const controls = new THREE.OrbitControls(camera, renderer.domElement);
       controls.enableDamping = true;
       controls.dampingFactor = 0.06;
       controls.screenSpacePanning = true;
       controls.minDistance = 0.8;
       controls.maxDistance = 15;
       controls.maxPolarAngle = Math.PI / 2 - 0.015;
-      controls.mouseButtons = {
-        LEFT: THREE.MOUSE.ROTATE,
-        MIDDLE: null,
-        RIGHT: THREE.MOUSE.PAN
-      };
-      controls.touches = {
-        ONE: THREE.TOUCH.ROTATE,
-        TWO: THREE.TOUCH.DOLLY_PAN
-      };
+      controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: null, RIGHT: THREE.MOUSE.PAN };
+      controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
       controls.addEventListener('start', () => { isAnimatingCam = false; });
 
-      scene.add(new THREE.HemisphereLight(0xffffff, 0xcab9a7, 0.78));
-      const key = new THREE.DirectionalLight(0xffeed6, 0.85);
+      scene.add(new THREE.HemisphereLight(0xffffff, 0xcab9a7, 0.84));
+      const key = new THREE.DirectionalLight(0xffeed6, 0.88);
       key.position.set(4.5, 6.5, 5.5);
       key.castShadow = true;
       key.shadow.mapSize.set(2048, 2048);
       scene.add(key);
 
-      floorMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(36, 36),
-        new THREE.MeshStandardMaterial({ color: 0x9c826e, roughness: 0.96 })
-      );
-      floorMesh.rotation.x = -Math.PI / 2;
-      floorMesh.receiveShadow = true;
-      scene.add(floorMesh);
+      const fill = new THREE.DirectionalLight(0xdbeaf0, 0.34);
+      fill.position.set(-4.5, 3.0, 2.0);
+      scene.add(fill);
 
-      backWallMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(36, 16),
-        new THREE.MeshStandardMaterial({ color: 0x9c826e, roughness: 0.96 })
-      );
-      backWallMesh.position.set(0, 8, -1.16);
-      backWallMesh.receiveShadow = true;
-      scene.add(backWallMesh);
-
-      rootGroup = new THREE.Group();
+      const rootGroup = new THREE.Group();
+      const dimLinesGroup = new THREE.Group();
       scene.add(rootGroup);
+      scene.add(dimLinesGroup);
 
       initMaterials();
       rebuildScene();
-      applyCameraPreset('45', true);
+      setCameraToView(true);
 
-      // 포인터 클릭(10px 이내) 단독 확대 / 빈 배경 더블탭(350ms) 전체 보기 복귀
+      // =====================================================================
+      // 8. EVENTS & TOOLBAR INTERACTIONS
+      // =====================================================================
       const dom = renderer.domElement;
       dom.addEventListener('contextmenu', (e) => e.preventDefault());
       dom.addEventListener('pointerdown', (e) => {
@@ -822,9 +1033,7 @@
           if (hits.length > 0) {
             let obj = hits[0].object;
             while (obj && !obj.userData?.unitType) obj = obj.parent;
-            if (obj && obj.userData && obj.userData.unitType) {
-              selectUnit(obj.userData.unitType);
-            }
+            if (obj?.userData?.unitType) selectUnit(obj.userData.unitType);
           }
         } else {
           const hits = raycaster.intersectObjects(rootGroup.children, true);
@@ -840,7 +1049,6 @@
         }
       });
 
-      // PC: ESC 키로 전체 보기 복귀
       window.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && selectedUnit !== 'all') {
           e.preventDefault();
@@ -855,87 +1063,105 @@
         updateTopLabel(selectedUnit);
       });
 
-      // 하단 도구모음 6버튼 이벤트 (캔버스 전파 차단)
       const tb = document.getElementById('bottom-toolbar');
       tb.addEventListener('pointerdown', (e) => e.stopPropagation());
       tb.addEventListener('pointerup', (e) => e.stopPropagation());
 
-      // 1. 접기/펴기 ('🛠️')
       const btnCollapse = document.getElementById('btn-collapse');
       btnCollapse.addEventListener('click', () => {
         tb.classList.toggle('collapsed');
+        const isCollapsed = tb.classList.contains('collapsed');
+        btnCollapse.textContent = isCollapsed ? '>' : '<';
+        btnCollapse.classList.toggle('active', isCollapsed);
       });
 
-      // 2. 배경 밝게/어둡게 ('🌙' / '☀️')
       const btnBg = document.getElementById('btn-bg');
       btnBg.addEventListener('click', () => {
-        isLightBg = !isLightBg;
-        const hex = isLightBg ? 0xd8c8b8 : 0x9c826e;
-        scene.background.setHex(hex);
-        scene.fog.color.setHex(hex);
-        floorMesh.material.color.setHex(hex);
-        backWallMesh.material.color.setHex(hex);
-        document.body.style.backgroundColor = isLightBg ? '#d8c8b8' : '#9c826e';
-        btnBg.textContent = isLightBg ? '☀️' : '🌙';
-        btnBg.classList.toggle('active', isLightBg);
+        isDarkBg = !isDarkBg;
+        scene.background.setHex(isDarkBg ? DARK_BG : LIGHT_BG);
+        document.body.style.backgroundColor = isDarkBg ? '#2a231e' : '#ebe6de';
+        btnBg.textContent = isDarkBg ? '☀️' : '🌙';
+        btnBg.classList.toggle('active', isDarkBg);
       });
 
-      // 3. 카메라 프리셋 순환 ('45°' -> '정면' -> '측면' -> '상단')
-      const btnAngle = document.getElementById('btn-angle');
-      btnAngle.addEventListener('click', () => {
-        angleIdx = (angleIdx + 1) % ANGLE_PRESETS.length;
-        const preset = ANGLE_PRESETS[angleIdx];
-        btnAngle.textContent = preset.label;
-        applyCameraPreset(preset.key, false);
-      });
-
-      // 4. 라벨 보이기/가리기 ('라벨')
-      const btnLabel = document.getElementById('btn-label');
-      btnLabel.addEventListener('click', () => {
-        isLabelVisible = !isLabelVisible;
-        document.getElementById('top-label-box').classList.toggle('hidden-label', !isLabelVisible);
-        btnLabel.classList.toggle('active', isLabelVisible);
-      });
-
-      // 5. 소품 보이기/가리기 ('소품')
-      const btnProps = document.getElementById('btn-props');
-      btnProps.addEventListener('click', () => {
-        isPropsVisible = !isPropsVisible;
-        propObjects.forEach((o) => { o.visible = isPropsVisible; });
-        btnProps.classList.toggle('active', isPropsVisible);
-      });
-
-      // 6. 분리보기 ('분리보기')
       const btnExplode = document.getElementById('btn-explode');
       btnExplode.addEventListener('click', () => {
         if (selectedUnit !== 'all') return;
         isExploded = !isExploded;
+        btnExplode.textContent = isExploded ? '🔗' : '⛓️‍💥';
         btnExplode.classList.toggle('active', isExploded);
       });
 
-      animate();
-    }
-
-    function animate() {
-      requestAnimationFrame(animate);
-      const tExplode = isExploded ? 1 : 0;
-      if (Math.abs(explodeFactor - tExplode) > 0.002) {
-        explodeFactor += (tExplode - explodeFactor) * 0.1;
-        unitGroups.forEach((u) => {
-          u.position.x = u.userData.baseX + (u.userData.ex || 0) * explodeFactor;
-          u.position.z = (u.userData.baseZ || 0) + (u.userData.ez || 0) * explodeFactor;
+      const btnXray = document.getElementById('btn-xray');
+      btnXray.addEventListener('click', () => {
+        isTransparent = !isTransparent;
+        [matBody, matEdge, matBack].forEach((m) => {
+          m.transparent = isTransparent;
+          m.opacity = isTransparent ? 0.30 : 1.0;
+          m.depthWrite = !isTransparent;
+          m.needsUpdate = true;
         });
-      }
-      if (isAnimatingCam && camTargetPos && camTargetLookAt) {
-        camera.position.lerp(camTargetPos, 0.09);
-        controls.target.lerp(camTargetLookAt, 0.09);
-        if (camera.position.distanceTo(camTargetPos) < 0.02) isAnimatingCam = false;
-      }
-      controls.update();
-      renderer.render(scene, camera);
-    }
+        btnXray.classList.toggle('active', isTransparent);
+      });
 
-    window.onload = init;
+      const btnLabel = document.getElementById('btn-label');
+      btnLabel.addEventListener('click', () => {
+        isLabelVisible = !isLabelVisible;
+        document.getElementById('top-label-box').classList.toggle('hidden-label', !isLabelVisible);
+        dimLinesGroup.visible = isLabelVisible;
+        updateDimensionLabels();
+        btnLabel.classList.toggle('active', isLabelVisible);
+      });
+
+      const btnLight = document.getElementById('btn-light');
+      btnLight.addEventListener('click', () => {
+        isIndirectLightOn = !isIndirectLightOn;
+        indirectLightObjects.forEach((o) => { o.visible = isIndirectLightOn; });
+        btnLight.classList.toggle('active', isIndirectLightOn);
+      });
+
+      const btnProps = document.getElementById('btn-props');
+      btnProps.addEventListener('click', () => {
+        propsVisible = !propsVisible;
+        propObjects.forEach((o) => { o.visible = propsVisible; });
+        btnProps.classList.toggle('active', propsVisible);
+      });
+
+      const btnBackAll = document.getElementById('btn-back-all');
+      btnBackAll.addEventListener('pointerdown', (e) => e.stopPropagation());
+      btnBackAll.addEventListener('pointerup', (e) => e.stopPropagation());
+      btnBackAll.addEventListener('click', () => {
+        selectUnit('all');
+      });
+
+      // =====================================================================
+      // 9. ANIMATION LOOP
+      // =====================================================================
+      function animate() {
+        requestAnimationFrame(animate);
+
+        if (selectedUnit === 'all') {
+          const targetFactor = isExploded ? 1 : 0;
+          explodeFactor += (targetFactor - explodeFactor) * 0.1;
+          unitGroups.forEach((g) => {
+            g.position.x = g.userData.baseX + (g.userData.ex || 0) * explodeFactor;
+            g.position.z = g.userData.baseZ + (g.userData.ez || 0) * explodeFactor;
+          });
+        }
+
+        if (isAnimatingCam && camTargetPos && camTargetLookAt) {
+          camera.position.lerp(camTargetPos, 0.09);
+          controls.target.lerp(camTargetLookAt, 0.09);
+          if (camera.position.distanceTo(camTargetPos) < 0.02) isAnimatingCam = false;
+        }
+
+        controls.update();
+        renderer.render(scene, camera);
+        updateDimensionLabels();
+      }
+
+      animate();
+    };
   </script>
 </body>
 </html>
