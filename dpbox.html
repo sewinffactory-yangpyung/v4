@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -22,16 +23,18 @@
       height: 100%;
       overflow: hidden;
       font-family: 'Noto Sans KR', 'Inter', sans-serif;
-      background-color: #9c826e;
-      color: #ffffff;
+      background-color: #ebe6de;
+      color: #1f2421;
       touch-action: none;
     }
     #canvas-container {
       width: 100%;
       height: 100%;
-      position: relative;
+      position: fixed;
+      inset: 0;
       display: block;
       touch-action: none;
+      z-index: 1;
     }
     canvas {
       display: block;
@@ -41,780 +44,856 @@
       touch-action: none;
     }
 
-    /* 3D 치수 라벨 */
+    /* 3D 치수선 라벨 */
+    #dim-labels-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 10;
+    }
     .dim-label {
       position: absolute;
       pointer-events: none;
       transform: translate(-50%, -50%);
       background: rgba(255, 255, 255, 0.94);
       color: #1f2421;
-      border: 1px solid rgba(36, 71, 62, 0.25);
+      border: 1px solid rgba(46, 68, 56, 0.25);
       font-family: 'Inter', 'Noto Sans KR', sans-serif;
-      font-size: 10.5px;
+      font-size: 9.5px;
       font-weight: 700;
-      padding: 2px 6.5px;
-      border-radius: 6px;
+      padding: 1.5px 5.5px;
+      border-radius: 5px;
       white-space: nowrap;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
-      z-index: 10;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
       letter-spacing: -0.01em;
     }
     .dim-label.accent {
-      background: #24473e;
+      background: #2e4438;
       color: #ffffff;
       border-color: rgba(255, 255, 255, 0.18);
-      font-size: 11px;
-      padding: 2.5px 7.5px;
+      font-size: 10px;
+      padding: 2px 6px;
     }
     .dim-label.sub {
       background: rgba(255, 255, 255, 0.92);
-      color: #24473e;
-      border-color: rgba(36, 71, 62, 0.22);
-      font-size: 10px;
+      color: #2e4438;
+      border-color: rgba(46, 68, 56, 0.22);
+      font-size: 9px;
     }
 
-    /* 좌측 상단 라벨 박스 (첨부 사진 스타일) */
+    /* 좌측 상단 라벨 박스 (30% 축소 컴팩트 사이즈) */
     #top-label-badge {
-      background-color: #24473e;
-      padding: 12px 18px;
-      border-radius: 16px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.22);
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 30;
+      background-color: #2e4438;
+      padding: 8px 12px;
+      border-radius: 11px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
       border: 1px solid rgba(255, 255, 255, 0.08);
-      transition: opacity 0.2s ease;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      pointer-events: none;
+      width: fit-content;
+      max-width: calc(100vw - 24px);
     }
-
-    /* 하단 도구모음 바 (첨부 사진과 동일한 디자인) */
-    #bottom-toolbar {
-      background-color: rgba(38, 74, 64, 0.94);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-radius: 18px;
-      padding: 6px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.26);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    /* 도구모음 버튼 공통 및 활성/비활성 상태 */
-    .tb-btn {
-      height: 38px;
-      border-radius: 12px;
-      font-size: 12.5px;
-      font-weight: 600;
+    #label-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.2;
       letter-spacing: -0.01em;
       white-space: nowrap;
+    }
+    #label-dims {
+      font-size: 8.5px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.80);
+      line-height: 1.25;
+      margin-top: 2px;
+      white-space: nowrap;
+      width: 100%;
+    }
+
+    /* 하단 좌측 도구모음 바 (7버튼, 30% 축소) */
+    #bottom-toolbar {
+      position: fixed;
+      bottom: 14px;
+      left: 12px;
+      z-index: 30;
+      background-color: rgba(46, 68, 56, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 13px;
+      padding: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      max-width: calc(100vw - 24px);
+      overflow-x: auto;
+    }
+    #tb-collapsible-items {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    #tb-collapsible-items.collapsed {
+      display: none;
+    }
+
+    /* 정사각형 스쿼클 버튼 (31px × 31px, border-radius: 9px, font-size: 15px) */
+    .tb-btn {
+      width: 31px;
+      height: 31px;
+      border-radius: 9px;
+      font-size: 15px;
+      line-height: 1;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
       border: none;
       cursor: pointer;
-      transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.12s ease;
-      /* 비활성 상태 */
+      padding: 0;
       background-color: rgba(255, 255, 255, 0.12);
       color: #ffffff;
+      transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease, transform 0.1s ease;
     }
     .tb-btn:hover {
-      background-color: rgba(255, 255, 255, 0.20);
+      background-color: rgba(255, 255, 255, 0.22);
     }
     .tb-btn:active {
-      transform: scale(0.95);
+      transform: scale(0.92);
     }
-    /* 활성(켜짐) 상태: 흰색 배경 + 진한 다크 포레스트 그린 굵은 텍스트/아이콘 */
     .tb-btn.active {
       background-color: #ffffff;
       color: #1f4239;
-      font-weight: 700;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
     }
     .tb-btn.active:hover {
-      background-color: #f4f7f6;
+      background-color: #f3f7f5;
     }
 
-    .tb-icon-btn {
-      width: 38px;
-      padding: 0;
+    /* 우측 하단 돌아가기 버튼 (단독 확대 상태에서만 표시, 좌측 도구모음과 동일 규격) */
+    #btn-back-full {
+      position: fixed;
+      bottom: 14px;
+      right: 12px;
+      z-index: 30;
+      background-color: rgba(46, 68, 56, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 13px;
+      padding: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
+      display: none;
+      align-items: center;
+      justify-content: center;
     }
-    .tb-text-btn {
-      padding: 0 13px;
+    #btn-back-full.visible {
+      display: inline-flex;
     }
   </style>
 </head>
 <body class="select-none">
   <!-- 3D Viewport -->
-  <div id="canvas-container">
-    <div id="dim-labels-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+  <div id="canvas-container"></div>
+  <div id="dim-labels-layer"></div>
+
+  <!-- 좌측 상단 라벨 박스 (30% 축소 컴팩트) -->
+  <div id="top-label-badge">
+    <div id="label-title">DP박스 3종 + 파티션</div>
+    <div id="label-dims">(900 X 700 X 1,950)</div>
   </div>
 
-  <!-- 5. 좌측 상단 라벨 박스 -->
-  <div id="top-label-badge" class="fixed top-4 left-4 z-20 inline-flex flex-col items-start pointer-events-none">
-    <div id="label-title" class="text-[16px] font-bold text-white leading-tight tracking-tight whitespace-nowrap">
-      DP박스 3종 + 파티션
-    </div>
-    <div id="label-dims" class="text-[11.5px] font-medium leading-snug mt-0.5 whitespace-nowrap" style="color: rgba(255, 255, 255, 0.78);">
-      (900 × 700 × 1,950)
-    </div>
-  </div>
-
-  <!-- 6. 하단 도구모음 바 (첨부 사진과 동일한 디자인, 정확히 6개 버튼) -->
-  <nav id="bottom-toolbar" aria-label="도구모음" class="fixed bottom-5 left-1/2 -translate-x-1/2 sm:left-4 sm:translate-x-0 z-20 flex items-center gap-1.5 max-w-[calc(100vw-2rem)] overflow-x-auto">
-    <!-- 1. 도구모음 접기/펴기 (< / > 아이콘) -->
-    <button id="btn-tb-collapse" type="button" title="도구모음 접기/펴기" class="tb-btn tb-icon-btn">
-      <svg id="icon-collapse" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+  <!-- 하단 좌측 도구모음 바 (7버튼 고정, 30% 축소) -->
+  <nav id="bottom-toolbar" aria-label="도구모음">
+    <!-- 1) 도구모음 접기/펴기 (< / >) -->
+    <button id="btn-tb-collapse" type="button" title="도구모음 접기/펴기" class="tb-btn">
+      <svg id="icon-collapse" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
       </svg>
     </button>
 
-    <!-- 접기/펴기 대상 버튼 그룹 (2~6번) -->
-    <div id="tb-collapsible-items" class="flex items-center gap-1.5">
-      <!-- 2. 배경 밝게/어둡게 (달/해 아이콘) -->
-      <button id="btn-tb-bg" type="button" title="배경 밝게/어둡게" class="tb-btn tb-icon-btn">
-        <!-- 기본(가벽톤)에서는 달 아이콘 -->
-        <svg id="icon-bg-moon" class="w-[18px] h-[18px] text-[#f5b942]" fill="currentColor" viewBox="0 0 24 24">
-          <path d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z" />
-        </svg>
-        <svg id="icon-bg-sun" class="w-[18px] h-[18px] hidden" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="4" />
-          <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
-        </svg>
-      </button>
-
-      <!-- 3. 라벨 보이기/가리기 -->
-      <button id="btn-tb-label" type="button" title="라벨 보이기/가리기" class="tb-btn tb-text-btn active">
-        라벨
-      </button>
-
-      <!-- 4. 분리해서 보기 -->
-      <button id="btn-tb-explode" type="button" title="분리해서 보기" class="tb-btn tb-text-btn">
-        분리
-      </button>
-
-      <!-- 5. 투시도 켜기/끄기 -->
-      <button id="btn-tb-transparent" type="button" title="투시도 켜기/끄기" class="tb-btn tb-text-btn">
-        투시도
-      </button>
-
-      <!-- 6. 간접등 켜기/끄기 -->
-      <button id="btn-tb-light" type="button" title="간접등 켜기/끄기" class="tb-btn tb-text-btn active">
-        간접등
-      </button>
+    <div id="tb-collapsible-items">
+      <!-- 2) 다크/라이트 배경 전환 -->
+      <button id="btn-tb-bg" type="button" title="다크/라이트 모드 전환" class="tb-btn">🌙</button>
+      <!-- 3) 구성물 분리/합치기 -->
+      <button id="btn-tb-explode" type="button" title="구성물 분리/합치기" class="tb-btn">⛓️‍💥</button>
+      <!-- 4) 투명도(30% / 100%) -->
+      <button id="btn-tb-transparent" type="button" title="투명도(30%/100%)" class="tb-btn">💧</button>
+      <!-- 5) 3D 치수선 및 라벨 ON/OFF -->
+      <button id="btn-tb-dims" type="button" title="3D 치수선 및 라벨 ON/OFF" class="tb-btn active">📐</button>
+      <!-- 6) 간접등 ON/OFF -->
+      <button id="btn-tb-light" type="button" title="간접등 ON/OFF" class="tb-btn active">💡</button>
+      <!-- 7) 소품(미싱 3대) ON/OFF -->
+      <button id="btn-tb-props" type="button" title="소품(미싱 3대) ON/OFF" class="tb-btn active">🛍</button>
     </div>
   </nav>
 
+  <!-- 우측 하단 돌아가기 버튼 (단독 확대 상태에서만 표시) -->
+  <div id="btn-back-full" aria-label="전체 보기로 돌아가기">
+    <button id="btn-back-full-inner" type="button" title="전체 보기로 돌아가기 (ESC)" class="tb-btn">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 14L4 9l5-5" />
+        <path d="M20 20v-7a4 4 0 0 0-4-4H4" />
+      </svg>
+    </button>
+  </div>
+
   <script>
-    // =========================================================================
-    // 1. CONSTANTS & STATE (원본 형상·구조·치수 절대 변경 금지, 1 unit = 1m)
-    // =========================================================================
-    const MM = 0.001;
-    const PANEL_T = 18 * MM;
-    const BACK_T = 9 * MM;
+    (function () {
+      'use strict';
 
-    // 하우스 파티션
-    const PART_W = 900 * MM;
-    const PART_H = 1950 * MM;
-    const PART_D = 18 * MM;
-    const PART_BASE_D = 700 * MM;
-    const PART_BASE_T = 18 * MM;
+      // =========================================================================
+      // 1. CONSTANTS & STATE (1 unit = 1000mm = 1m)
+      // =========================================================================
+      const MM = 0.001;
 
-    // DP박스 3종
-    const BOX_D = 400 * MM;
-    const BOX_A = { w: 400 * MM, d: BOX_D, h: 1200 * MM };
-    const BOX_B = { w: 500 * MM, d: BOX_D, h: 900 * MM };
-    const BOX_C = { w: 900 * MM, d: 300 * MM, h: 600 * MM };
+      // 하우스 L자 파티션
+      const PART_W = 900 * MM;
+      const PART_H = 1950 * MM;
+      const PART_D = 18 * MM;
+      const PART_BASE_D = 700 * MM;
+      const PART_BASE_T = 18 * MM;
 
-    // 구성물 메타데이터 (좌측 상단 라벨 자동 변경용)
-    const COMPONENT_INFO = {
-      all:  { name: 'DP박스 3종 + 파티션', dims: '(900 × 700 × 1,950)' },
-      part: { name: '하우스 파티션',       dims: '(900 × 700 × 1,950)' },
-      boxA: { name: 'DP박스 A',            dims: '(400 × 400 × 1,200)' },
-      boxB: { name: 'DP박스 B',            dims: '(500 × 400 × 900)' },
-      boxC: { name: 'DP박스 C',            dims: '(900 × 300 × 600)' }
-    };
+      // DP박스 3종
+      const BOX_D = 400 * MM;
+      const BOX_A = { w: 400 * MM, d: BOX_D, h: 1200 * MM };
+      const BOX_B = { w: 500 * MM, d: BOX_D, h: 900 * MM };
+      const BOX_C = { w: 900 * MM, d: 300 * MM, h: 600 * MM };
 
-    // 색상 설정
-    const COLOR_OAK_BASE = '#784d2a';
-    const COLOR_OAK_GRAIN = '#4c2d15';
-    const COLOR_OUTLINE = '#2d1a0b';
-    const COLOR_BG_WALL = 0x9c826e;  // 기본 가벽 톤
-    const COLOR_BG_DARK = 0x323236;  // 어둡게 (다크 모드)
-    const COLOR_BG_LIGHT = 0xd6cfc2; // 밝게 모드
+      // 좌측 상단 라벨 정보
+      const COMPONENT_INFO = {
+        all:  { name: 'DP박스 3종 + 파티션', dims: '(900 X 700 X 1,950)' },
+        part: { name: '하우스 파티션',       dims: '(900 X 700 X 1,950)' },
+        boxA: { name: 'DP박스 A',            dims: '(400 X 400 X 1,200)' },
+        boxB: { name: 'DP박스 B',            dims: '(500 X 400 X 900)' },
+        boxC: { name: 'DP박스 C',            dims: '(900 X 300 X 600)' }
+      };
 
-    // 상태 변수
-    let isTransparent = false;
-    let showLabels = true;
-    let bgThemeIndex = 0; // 0: 가벽(#9c826e), 1: 어둡게(#323236), 2: 밝게(#d6cfc2)
-    let isExploded = false;
-    let isIndirectLightOn = true;
-    let isToolbarCollapsed = false;
-    let activeComponent = 'all';
+      // 색상 상수
+      const COLOR_OAK_BASE = '#784d2a';
+      const COLOR_OAK_GRAIN = '#4c2d15';
+      const COLOR_OUTLINE = '#2d1a0b';
+      const COLOR_BG_LIGHT = 0xebe6de;
+      const COLOR_BG_DARK = 0x2a231e;
 
-    let scene, camera, renderer, controls;
-    let rootGroup, dimLinesGroup, floorMesh, backWallMesh;
-    let indirectLights = [];
-    let unitGroups = {};
-    let unitTargetPositions = {};
-    let outlineLines = [];
-    let matBody, matEdge, matBack, matOutline;
-    let dimLabelSpecs = [];
-    let camTargetPos = null, camTargetLookAt = null, isAnimatingCam = false;
+      // 상태 변수
+      let isDarkMode = false;
+      let isExploded = false;
+      let isTransparent = false;
+      let showDims = true;
+      let isIndirectLightOn = true;
+      let showProps = true;
+      let isToolbarCollapsed = false;
+      let activeComponent = 'all';
 
-    // Raycaster & 클릭/탭/더블탭 판별
-    const raycaster = new THREE.Raycaster();
-    const pointerNDC = new THREE.Vector2();
-    let pointerDownInfo = null;
-    let lastEmptyTapTime = 0;
+      let scene, camera, renderer, controls;
+      let rootGroup, dimLinesGroup;
+      let indirectLights = [];
+      let propsGroups = [];
+      let unitGroups = {};
+      let unitTargetPositions = {};
+      let matBody, matEdge, matBack, matOutline;
+      let dimLabelSpecs = [];
+      let camTargetPos = null, camTargetLookAt = null, isAnimatingCam = false;
+      let isInitialized = false;
 
-    // =========================================================================
-    // 2. PROCEDURAL OAK WOOD TEXTURE (#784d2a / #4c2d15) & MATERIALS
-    // =========================================================================
-    function createWoodTexture(baseHex, grainHex, contrast = 0.24) {
-      const canvas = document.createElement('canvas');
-      canvas.width = 512;
-      canvas.height = 512;
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = baseHex;
-      ctx.fillRect(0, 0, 512, 512);
-      ctx.globalAlpha = contrast * 0.35;
-      for (let i = 0; i < 160; i++) {
-        ctx.fillStyle = i % 3 === 0 ? '#a1744d' : grainHex;
-        ctx.fillRect(Math.random() * 512, 0, 1 + Math.random() * 1.2, 512);
+      // Raycaster & 클릭/탭/더블탭 판별
+      let raycaster, pointerNDC;
+      let pointerDownInfo = null;
+      let lastEmptyTapTime = 0;
+
+      // =========================================================================
+      // 2. PROCEDURAL OAK WOOD TEXTURE & MATERIALS
+      // =========================================================================
+      function createWoodTexture(baseHex, grainHex, contrast = 0.24) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = baseHex;
+        ctx.fillRect(0, 0, 512, 512);
+        ctx.globalAlpha = contrast * 0.35;
+        for (let i = 0; i < 160; i++) {
+          ctx.fillStyle = i % 3 === 0 ? '#a1744d' : grainHex;
+          ctx.fillRect(Math.random() * 512, 0, 1 + Math.random() * 1.2, 512);
+        }
+        ctx.globalAlpha = 1;
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(1, 2);
+        tex.encoding = THREE.sRGBEncoding;
+        return tex;
       }
-      ctx.globalAlpha = 1;
-      const tex = new THREE.CanvasTexture(canvas);
-      tex.wrapS = THREE.RepeatWrapping;
-      tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(1, 2);
-      tex.encoding = THREE.sRGBEncoding;
-      return tex;
-    }
 
-    function initMaterials() {
-      matBody = new THREE.MeshStandardMaterial({
-        map: createWoodTexture(COLOR_OAK_BASE, COLOR_OAK_GRAIN, 0.26),
-        color: 0xffffff,
-        roughness: 0.68,
-        metalness: 0.03,
-        transparent: isTransparent,
-        opacity: isTransparent ? 0.30 : 1.0,
-        depthWrite: !isTransparent
-      });
-      matEdge = new THREE.MeshStandardMaterial({
-        color: 0x5c391e,
-        roughness: 0.62,
-        metalness: 0.04,
-        transparent: isTransparent,
-        opacity: isTransparent ? 0.30 : 1.0,
-        depthWrite: !isTransparent
-      });
-      matBack = new THREE.MeshStandardMaterial({
-        color: 0x4c2d15,
-        roughness: 0.85,
-        metalness: 0,
-        transparent: isTransparent,
-        opacity: isTransparent ? 0.30 : 1.0,
-        depthWrite: !isTransparent
-      });
-      matOutline = new THREE.LineBasicMaterial({
-        color: new THREE.Color(COLOR_OUTLINE).convertSRGBToLinear(),
-        transparent: true,
-        opacity: 0.5,
-        toneMapped: false
-      });
-    }
+      function initMaterials() {
+        matBody = new THREE.MeshStandardMaterial({
+          map: createWoodTexture(COLOR_OAK_BASE, COLOR_OAK_GRAIN, 0.26),
+          color: 0xffffff,
+          roughness: 0.68,
+          metalness: 0.03,
+          transparent: isTransparent,
+          opacity: isTransparent ? 0.30 : 1.0,
+          depthWrite: !isTransparent
+        });
+        matEdge = new THREE.MeshStandardMaterial({
+          color: 0x5c391e,
+          roughness: 0.62,
+          metalness: 0.04,
+          transparent: isTransparent,
+          opacity: isTransparent ? 0.30 : 1.0,
+          depthWrite: !isTransparent
+        });
+        matBack = new THREE.MeshStandardMaterial({
+          color: 0x4c2d15,
+          roughness: 0.85,
+          metalness: 0,
+          transparent: isTransparent,
+          opacity: isTransparent ? 0.30 : 1.0,
+          depthWrite: !isTransparent
+        });
+        matOutline = new THREE.LineBasicMaterial({
+          color: new THREE.Color(COLOR_OUTLINE).convertSRGBToLinear(),
+          transparent: true,
+          opacity: 0.5,
+          toneMapped: false
+        });
+      }
 
-    // =========================================================================
-    // 3. SCENE & CONTROLS INIT
-    // =========================================================================
-    function init() {
-      const container = document.getElementById('canvas-container');
-      scene = new THREE.Scene();
-      scene.background = new THREE.Color(COLOR_BG_WALL);
-      scene.fog = new THREE.Fog(COLOR_BG_WALL, 12, 30);
+      // =========================================================================
+      // 3. SAFE VIEWPORT SIZE HELPER & SCENE INIT
+      // =========================================================================
+      function getViewportSize(container) {
+        const w = (container && container.clientWidth) ? container.clientWidth : (window.innerWidth || 360);
+        const h = (container && container.clientHeight) ? container.clientHeight : (window.innerHeight || 640);
+        return { w: Math.max(w, 1), h: Math.max(h, 1) };
+      }
 
-      camera = new THREE.PerspectiveCamera(35, container.clientWidth / container.clientHeight, 0.05, 60);
-      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      renderer.setSize(container.clientWidth, container.clientHeight);
-      renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-      renderer.outputEncoding = THREE.sRGBEncoding;
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.04;
-      container.appendChild(renderer.domElement);
+      function init() {
+        if (isInitialized) return;
+        try {
+          if (typeof THREE === 'undefined' || typeof THREE.OrbitControls === 'undefined') {
+            console.error('Three.js or OrbitControls not loaded yet.');
+            return;
+          }
 
-      // OrbitControls: PC(좌 회전 / 우 이동 / 휠 줌), 모바일(한 손가락 회전 / 두 손가락 이동·줌)
-      controls = new THREE.OrbitControls(camera, renderer.domElement);
-      controls.enableDamping = true;
-      controls.dampingFactor = 0.06;
-      controls.screenSpacePanning = true;
-      controls.minDistance = 0.55;
-      controls.maxDistance = 14;
-      controls.maxPolarAngle = Math.PI / 2 - 0.015;
-      controls.mouseButtons = {
-        LEFT: THREE.MOUSE.ROTATE,
-        MIDDLE: null,
-        RIGHT: THREE.MOUSE.PAN
-      };
-      controls.touches = {
-        ONE: THREE.TOUCH.ROTATE,
-        TWO: THREE.TOUCH.DOLLY_PAN
-      };
-      controls.addEventListener('start', () => { isAnimatingCam = false; });
+          const container = document.getElementById('canvas-container');
+          if (!container) return;
 
-      // 기본 조명
-      scene.add(new THREE.HemisphereLight(0xffffff, 0xcab8a7, 0.80));
-      const key = new THREE.DirectionalLight(0xfff8ed, 0.85);
-      key.position.set(4.0, 6.2, 5.0);
-      key.castShadow = true;
-      key.shadow.mapSize.set(2048, 2048);
-      const sd = 3.5;
-      key.shadow.camera.left = -sd;
-      key.shadow.camera.right = sd;
-      key.shadow.camera.top = sd;
-      key.shadow.camera.bottom = -sd;
-      key.shadow.bias = -0.0005;
-      scene.add(key);
+          const { w, h } = getViewportSize(container);
 
-      const fill = new THREE.DirectionalLight(0xdbeaf0, 0.34);
-      fill.position.set(-4.0, 3.0, 2.5);
-      scene.add(fill);
+          raycaster = new THREE.Raycaster();
+          pointerNDC = new THREE.Vector2();
 
-      // 간접등 (Warm PointLights)
-      const warmGlowTop = new THREE.PointLight(0xffdfb0, 0.65, 5.0, 1.4);
-      warmGlowTop.position.set(0, 1.98, 0.28);
-      scene.add(warmGlowTop);
-      indirectLights.push(warmGlowTop);
+          scene = new THREE.Scene();
+          scene.background = new THREE.Color(COLOR_BG_LIGHT);
 
-      const warmGlowBack = new THREE.PointLight(0xffd59c, 0.45, 4.5, 1.5);
-      warmGlowBack.position.set(0, 1.15, -0.25);
-      scene.add(warmGlowBack);
-      indirectLights.push(warmGlowBack);
+          camera = new THREE.PerspectiveCamera(35, w / h, 0.05, 60);
 
-      // 바닥 & 뒷벽 (#9c826e 가벽 톤, 그리드 헬퍼 없음)
-      floorMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(30, 30),
-        new THREE.MeshStandardMaterial({ color: COLOR_BG_WALL, roughness: 0.96 })
-      );
-      floorMesh.rotation.x = -Math.PI / 2;
-      floorMesh.receiveShadow = true;
-      scene.add(floorMesh);
+          renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          renderer.setSize(w, h);
+          renderer.shadowMap.enabled = true;
+          renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+          renderer.outputEncoding = THREE.sRGBEncoding;
+          renderer.toneMapping = THREE.ACESFilmicToneMapping;
+          renderer.toneMappingExposure = 1.04;
+          container.appendChild(renderer.domElement);
 
-      backWallMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(30, 14),
-        new THREE.MeshStandardMaterial({ color: COLOR_BG_WALL, roughness: 0.96 })
-      );
-      backWallMesh.position.set(0, 7, -0.65);
-      backWallMesh.receiveShadow = true;
-      scene.add(backWallMesh);
+          // OrbitControls: PC(좌드래그 회전 / 우드래그 이동 / 휠 줌), 모바일(한 손가락 회전 / 두 손가락 이동·핀치 줌)
+          controls = new THREE.OrbitControls(camera, renderer.domElement);
+          controls.enableDamping = true;
+          controls.dampingFactor = 0.06;
+          controls.screenSpacePanning = true;
+          controls.minDistance = 0.55;
+          controls.maxDistance = 14;
+          controls.mouseButtons = {
+            LEFT: THREE.MOUSE.ROTATE,
+            MIDDLE: null,
+            RIGHT: THREE.MOUSE.PAN
+          };
+          controls.touches = {
+            ONE: THREE.TOUCH.ROTATE,
+            TWO: THREE.TOUCH.DOLLY_PAN
+          };
+          controls.addEventListener('start', function () {
+            isAnimatingCam = false;
+          });
 
-      rootGroup = new THREE.Group();
-      dimLinesGroup = new THREE.Group();
-      scene.add(rootGroup);
-      scene.add(dimLinesGroup);
+          // 기본 조명
+          scene.add(new THREE.HemisphereLight(0xffffff, 0xcab8a7, 0.85));
+          const key = new THREE.DirectionalLight(0xfff8ed, 0.90);
+          key.position.set(4.0, 6.2, 5.0);
+          key.castShadow = true;
+          key.shadow.mapSize.set(2048, 2048);
+          const sd = 3.5;
+          key.shadow.camera.left = -sd;
+          key.shadow.camera.right = sd;
+          key.shadow.camera.top = sd;
+          key.shadow.camera.bottom = -sd;
+          key.shadow.bias = -0.0005;
+          scene.add(key);
 
-      initMaterials();
-      rebuildScene();
-      setFullCameraView();
-      bindEvents();
+          const fill = new THREE.DirectionalLight(0xdbeaf0, 0.36);
+          fill.position.set(-4.0, 3.0, 2.5);
+          scene.add(fill);
 
-      window.addEventListener('resize', () => {
-        camera.aspect = container.clientWidth / container.clientHeight;
-        camera.updateProjectionMatrix();
-        renderer.setSize(container.clientWidth, container.clientHeight);
-      });
+          // 간접등 (하우스 파티션 뒷면/상단 및 DP박스 하부 은은한 웜톤 조명)
+          const warmTop = new THREE.PointLight(0xffdfb0, 0.72, 5.5, 1.35);
+          warmTop.position.set(0, 2.02, 0.30);
+          scene.add(warmTop);
+          indirectLights.push(warmTop);
 
-      animate();
-    }
+          const warmBottom = new THREE.PointLight(0xffd296, 0.52, 4.5, 1.45);
+          warmBottom.position.set(0, -0.18, 0.35);
+          scene.add(warmBottom);
+          indirectLights.push(warmBottom);
 
-    // =========================================================================
-    // 4. BUILDING HELPERS (원본 형상·구조·치수 100% 보존)
-    // =========================================================================
-    function createPanel(w, h, d, x, y, z, mat = matBody) {
-      const geo = new THREE.BoxGeometry(w, h, d);
-      const mesh = new THREE.Mesh(geo, mat);
-      mesh.position.set(x, y, z);
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-      const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo), matOutline);
-      mesh.add(edges);
-      outlineLines.push(edges);
-      return mesh;
-    }
+          const warmBack = new THREE.PointLight(0xffd8a8, 0.48, 4.5, 1.45);
+          warmBack.position.set(0, 1.05, -0.32);
+          scene.add(warmBack);
+          indirectLights.push(warmBack);
 
-    function createHollowBox(w, d, h) {
-      const g = new THREE.Group();
-      // 사방이 막혀있는 밀폐형 DP박스 구조
-      g.add(createPanel(w, h, d, 0, h / 2, 0));
-      return g;
-    }
+          rootGroup = new THREE.Group();
+          dimLinesGroup = new THREE.Group();
+          scene.add(rootGroup);
+          scene.add(dimLinesGroup);
 
-    function createSewingMachine(x, yBottom, z) {
-      const g = new THREE.Group();
-      const bodyMat = new THREE.MeshStandardMaterial({ color: 0xf7f6f2, roughness: 0.35, metalness: 0.08 });
-      const accentMat = new THREE.MeshStandardMaterial({ color: 0x0f4c4c, roughness: 0.4, metalness: 0.15 });
-      const metalMat = new THREE.MeshStandardMaterial({ color: 0x9ca3af, roughness: 0.3, metalness: 0.78 });
-      const outlineMat = new THREE.LineBasicMaterial({
-        color: new THREE.Color('#9ca3af').convertSRGBToLinear(),
-        transparent: true,
-        opacity: 0.45,
-        toneMapped: false
-      });
+          initMaterials();
+          rebuildScene();
 
-      const addPart = (geo, mat, px, py, pz, rx = 0, ry = 0, rz = 0, castShadow = true) => {
-        const mesh = new THREE.Mesh(geo, mat);
-        mesh.position.set(px, py, pz);
-        if (rx || ry || rz) mesh.rotation.set(rx, ry, rz);
-        mesh.castShadow = castShadow;
-        const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo), outlineMat);
+          // 초기 카메라 위치 즉시 적용 후 부드러운 애니메이션 루프 시작
+          camera.position.set(2.15, 1.85, 3.25);
+          controls.target.set(0, 0.95, 0.28);
+          controls.update();
+
+          bindEvents();
+
+          window.addEventListener('resize', function () {
+            const sz = getViewportSize(container);
+            camera.aspect = sz.w / sz.h;
+            camera.updateProjectionMatrix();
+            renderer.setSize(sz.w, sz.h);
+          });
+
+          isInitialized = true;
+          animate();
+        } catch (err) {
+          console.error('3D CAD 뷰어 초기화 오류:', err);
+        }
+      }
+
+      // =========================================================================
+      // 4. BUILDING HELPERS
+      // =========================================================================
+      function createPanel(w, h, d, x, y, z, mat) {
+        const geo = new THREE.BoxGeometry(w, h, d);
+        const mesh = new THREE.Mesh(geo, mat || matBody);
+        mesh.position.set(x, y, z);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo), matOutline);
+        mesh.add(edges);
+        return mesh;
+      }
+
+      function createHollowBox(w, d, h) {
+        const g = new THREE.Group();
+        g.add(createPanel(w, h, d, 0, h / 2, 0));
+        return g;
+      }
+
+      function createSewingMachine(x, yBottom, z) {
+        const g = new THREE.Group();
+        const bodyMat = new THREE.MeshStandardMaterial({ color: 0xf7f6f2, roughness: 0.35, metalness: 0.08 });
+        const accentMat = new THREE.MeshStandardMaterial({ color: 0x0f4c4c, roughness: 0.4, metalness: 0.15 });
+        const metalMat = new THREE.MeshStandardMaterial({ color: 0x9ca3af, roughness: 0.3, metalness: 0.78 });
+        const outlineMat = new THREE.LineBasicMaterial({
+          color: new THREE.Color('#9ca3af').convertSRGBToLinear(),
+          transparent: true,
+          opacity: 0.45,
+          toneMapped: false
+        });
+
+        const addPart = function (geo, mat, px, py, pz, rx, ry, rz, castShadow) {
+          const mesh = new THREE.Mesh(geo, mat);
+          mesh.position.set(px, py, pz);
+          if (rx || ry || rz) mesh.rotation.set(rx, ry, rz);
+          mesh.castShadow = (castShadow !== false);
+          const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo), outlineMat);
+          mesh.add(edges);
+          g.add(mesh);
+          return mesh;
+        };
+
+        addPart(new THREE.BoxGeometry(0.32, 0.05, 0.15), bodyMat, 0, 0.025, 0, 0, 0, 0, true);
+        addPart(new THREE.BoxGeometry(0.085, 0.20, 0.12), bodyMat, 0.11, 0.145, 0, 0, 0, 0, true);
+        addPart(new THREE.BoxGeometry(0.24, 0.075, 0.105), bodyMat, 0.02, 0.215, 0, 0, 0, 0, true);
+        addPart(new THREE.BoxGeometry(0.06, 0.09, 0.012), accentMat, 0.11, 0.14, 0.062, 0, 0, 0, false);
+        addPart(new THREE.CylinderGeometry(0.004, 0.004, 0.09, 8), metalMat, -0.085, 0.135, 0, 0, 0, 0, false);
+        addPart(new THREE.CylinderGeometry(0.038, 0.038, 0.025, 16), bodyMat, 0.16, 0.185, 0, 0, 0, Math.PI / 2, false);
+
+        g.position.set(x, yBottom, z);
+        g.visible = showProps;
+        propsGroups.push(g);
+        return g;
+      }
+
+      function buildHousePartition() {
+        const g = new THREE.Group();
+        const wallH = 1500 * MM;
+        const shape = new THREE.Shape();
+        shape.moveTo(-PART_W / 2, 0);
+        shape.lineTo( PART_W / 2, 0);
+        shape.lineTo( PART_W / 2, wallH);
+        shape.lineTo(0, PART_H);
+        shape.lineTo(-PART_W / 2, wallH);
+        shape.closePath();
+
+        const extrudeGeo = new THREE.ExtrudeGeometry(shape, { depth: PART_D, bevelEnabled: false });
+        extrudeGeo.translate(0, 0, -PART_D / 2);
+        const mesh = new THREE.Mesh(extrudeGeo, matBody);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        const edges = new THREE.LineSegments(new THREE.EdgesGeometry(extrudeGeo), matOutline);
         mesh.add(edges);
         g.add(mesh);
-        return mesh;
-      };
 
-      addPart(new THREE.BoxGeometry(0.32, 0.05, 0.15), bodyMat, 0, 0.025, 0);
-      addPart(new THREE.BoxGeometry(0.085, 0.20, 0.12), bodyMat, 0.11, 0.145, 0);
-      addPart(new THREE.BoxGeometry(0.24, 0.075, 0.105), bodyMat, 0.02, 0.215, 0);
-      addPart(new THREE.BoxGeometry(0.06, 0.09, 0.012), accentMat, 0.11, 0.14, 0.062, 0, 0, 0, false);
-      addPart(new THREE.CylinderGeometry(0.004, 0.004, 0.09, 8), metalMat, -0.085, 0.135, 0, 0, 0, 0, false);
-      addPart(new THREE.CylinderGeometry(0.038, 0.038, 0.025, 16), bodyMat, 0.16, 0.185, 0, 0, 0, Math.PI / 2, false);
+        // 바닥판 (가로 900 × 깊이 700 × 두께 18 mm, z: 0 ~ 700mm)
+        const basePanel = createPanel(
+          PART_W,
+          PART_BASE_T,
+          PART_BASE_D,
+          0,
+          PART_BASE_T / 2,
+          PART_D / 2 + PART_BASE_D / 2
+        );
+        g.add(basePanel);
 
-      g.position.set(x, yBottom, z);
-      return g;
-    }
+        return g;
+      }
 
-    function buildHousePartition() {
-      const g = new THREE.Group();
-      const wallH = 1500 * MM;
-      const shape = new THREE.Shape();
-      shape.moveTo(-PART_W / 2, 0);
-      shape.lineTo( PART_W / 2, 0);
-      shape.lineTo( PART_W / 2, wallH);
-      shape.lineTo(0, PART_H);
-      shape.lineTo(-PART_W / 2, wallH);
-      shape.closePath();
+      function assignCompKeyRecursively(group, key) {
+        group.userData.compKey = key;
+        group.traverse(function (child) {
+          if (child.isMesh) {
+            child.userData.compKey = key;
+          }
+        });
+      }
 
-      const extrudeGeo = new THREE.ExtrudeGeometry(shape, { depth: PART_D, bevelEnabled: false });
-      extrudeGeo.translate(0, 0, -PART_D / 2);
-      const mesh = new THREE.Mesh(extrudeGeo, matBody);
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-      const edges = new THREE.LineSegments(new THREE.EdgesGeometry(extrudeGeo), matOutline);
-      mesh.add(edges);
-      outlineLines.push(edges);
-      g.add(mesh);
+      function rebuildScene() {
+        clearGroup(rootGroup);
+        propsGroups = [];
+        unitGroups = {};
 
-      // 파티션 바닥판 (900 × 700 × 18 mm) — 벽 앞면(z = PART_D/2)에서 앞으로 700mm 돌출
-      const basePanel = createPanel(
-        PART_W,
-        PART_BASE_T,
-        PART_BASE_D,
-        0,
-        PART_BASE_T / 2,
-        PART_D / 2 + PART_BASE_D / 2
-      );
-      g.add(basePanel);
+        // 하우스 파티션 ('part')
+        const partGroup = new THREE.Group();
+        partGroup.add(buildHousePartition());
+        assignCompKeyRecursively(partGroup, 'part');
+        rootGroup.add(partGroup);
+        unitGroups.part = partGroup;
 
-      return g;
-    }
+        // DP박스 A ('boxA') + 미싱 A
+        const boxAGroup = new THREE.Group();
+        boxAGroup.add(createHollowBox(BOX_A.w, BOX_A.d, BOX_A.h));
+        boxAGroup.add(createSewingMachine(0, BOX_A.h, 0));
+        assignCompKeyRecursively(boxAGroup, 'boxA');
+        rootGroup.add(boxAGroup);
+        unitGroups.boxA = boxAGroup;
 
-    // 그룹 및 내부의 모든 THREE.Mesh에 compKey를 재귀적으로 직접 할당
-    function assignCompKeyRecursively(group, key) {
-      group.userData.compKey = key;
-      group.traverse(child => {
-        if (child.isMesh) {
-          child.userData.compKey = key;
+        // DP박스 B ('boxB') + 미싱 B
+        const boxBGroup = new THREE.Group();
+        boxBGroup.add(createHollowBox(BOX_B.w, BOX_B.d, BOX_B.h));
+        boxBGroup.add(createSewingMachine(0, BOX_B.h, 0));
+        assignCompKeyRecursively(boxBGroup, 'boxB');
+        rootGroup.add(boxBGroup);
+        unitGroups.boxB = boxBGroup;
+
+        // DP박스 C ('boxC') + 미싱 C
+        const boxCGroup = new THREE.Group();
+        boxCGroup.add(createHollowBox(BOX_C.w, BOX_C.d, BOX_C.h));
+        boxCGroup.add(createSewingMachine(0, BOX_C.h, 0));
+        assignCompKeyRecursively(boxCGroup, 'boxC');
+        rootGroup.add(boxCGroup);
+        unitGroups.boxC = boxCGroup;
+
+        updateUnitTargets(true);
+        applyComponentVisibility();
+        updateTopLabel();
+        rebuildDimensions();
+      }
+
+      function getAssembledPositions() {
+        return {
+          part: new THREE.Vector3(0, 0, -PART_D / 2),
+          boxA: new THREE.Vector3(-PART_W / 2 + BOX_A.w / 2, PART_BASE_T, BOX_A.d / 2),
+          boxB: new THREE.Vector3(PART_W / 2 - BOX_B.w / 2, PART_BASE_T, BOX_B.d / 2),
+          boxC: new THREE.Vector3(0, PART_BASE_T, PART_BASE_D - BOX_C.d / 2)
+        };
+      }
+
+      function getExplodedPositions() {
+        return {
+          part: new THREE.Vector3(0, 0, -PART_D / 2 - 0.35),
+          boxA: new THREE.Vector3(-PART_W / 2 + BOX_A.w / 2 - 0.32, PART_BASE_T, BOX_A.d / 2 + 0.08),
+          boxB: new THREE.Vector3(PART_W / 2 - BOX_B.w / 2 + 0.32, PART_BASE_T, BOX_B.d / 2 + 0.08),
+          boxC: new THREE.Vector3(0, PART_BASE_T, PART_BASE_D - BOX_C.d / 2 + 0.45)
+        };
+      }
+
+      function updateUnitTargets(snapImmediately) {
+        const targetMap = (activeComponent === 'all' && isExploded)
+          ? getExplodedPositions()
+          : getAssembledPositions();
+        unitTargetPositions = targetMap;
+        if (snapImmediately) {
+          Object.keys(unitGroups).forEach(function (key) {
+            if (unitGroups[key] && targetMap[key]) {
+              unitGroups[key].position.copy(targetMap[key]);
+            }
+          });
         }
-      });
-    }
+      }
 
-    function rebuildScene() {
-      clearGroup(rootGroup);
-      outlineLines = [];
-      unitGroups = {};
-
-      // 하우스 파티션 ('part')
-      const partGroup = new THREE.Group();
-      partGroup.add(buildHousePartition());
-      assignCompKeyRecursively(partGroup, 'part');
-      rootGroup.add(partGroup);
-      unitGroups.part = partGroup;
-
-      // DP박스 A ('boxA')
-      const boxAGroup = new THREE.Group();
-      boxAGroup.add(createHollowBox(BOX_A.w, BOX_A.d, BOX_A.h));
-      boxAGroup.add(createSewingMachine(0, BOX_A.h, 0));
-      assignCompKeyRecursively(boxAGroup, 'boxA');
-      rootGroup.add(boxAGroup);
-      unitGroups.boxA = boxAGroup;
-
-      // DP박스 B ('boxB')
-      const boxBGroup = new THREE.Group();
-      boxBGroup.add(createHollowBox(BOX_B.w, BOX_B.d, BOX_B.h));
-      boxBGroup.add(createSewingMachine(0, BOX_B.h, 0));
-      assignCompKeyRecursively(boxBGroup, 'boxB');
-      rootGroup.add(boxBGroup);
-      unitGroups.boxB = boxBGroup;
-
-      // DP박스 C ('boxC')
-      const boxCGroup = new THREE.Group();
-      boxCGroup.add(createHollowBox(BOX_C.w, BOX_C.d, BOX_C.h));
-      boxCGroup.add(createSewingMachine(0, BOX_C.h, 0));
-      assignCompKeyRecursively(boxCGroup, 'boxC');
-      rootGroup.add(boxCGroup);
-      unitGroups.boxC = boxCGroup;
-
-      updateUnitTargets(true);
-      applyComponentVisibility();
-      updateTopLabel();
-      rebuildDimensions();
-    }
-
-    function getAssembledPositions() {
-      return {
-        part: new THREE.Vector3(0, 0, -PART_D / 2),
-        boxA: new THREE.Vector3(-PART_W / 2 + BOX_A.w / 2, PART_BASE_T, BOX_A.d / 2),
-        boxB: new THREE.Vector3(PART_W / 2 - BOX_B.w / 2, PART_BASE_T, BOX_B.d / 2),
-        boxC: new THREE.Vector3(0, PART_BASE_T, PART_BASE_D - BOX_C.d / 2)
-      };
-    }
-
-    function getExplodedPositions() {
-      return {
-        part: new THREE.Vector3(0, 0, -PART_D / 2 - 0.35),
-        boxA: new THREE.Vector3(-PART_W / 2 + BOX_A.w / 2 - 0.32, PART_BASE_T, BOX_A.d / 2 + 0.08),
-        boxB: new THREE.Vector3(PART_W / 2 - BOX_B.w / 2 + 0.32, PART_BASE_T, BOX_B.d / 2 + 0.08),
-        boxC: new THREE.Vector3(0, PART_BASE_T, PART_BASE_D - BOX_C.d / 2 + 0.45)
-      };
-    }
-
-    function updateUnitTargets(snapImmediately = false) {
-      const targetMap = (activeComponent === 'all' && isExploded)
-        ? getExplodedPositions()
-        : getAssembledPositions();
-      unitTargetPositions = targetMap;
-      if (snapImmediately) {
-        Object.keys(unitGroups).forEach(key => {
-          if (unitGroups[key] && targetMap[key]) {
-            unitGroups[key].position.copy(targetMap[key]);
-          }
+      function applyComponentVisibility() {
+        Object.keys(unitGroups).forEach(function (key) {
+          if (!unitGroups[key]) return;
+          unitGroups[key].visible = (activeComponent === 'all' || activeComponent === key);
         });
-      }
-    }
-
-    function applyComponentVisibility() {
-      Object.keys(unitGroups).forEach(key => {
-        if (!unitGroups[key]) return;
-        unitGroups[key].visible = (activeComponent === 'all' || activeComponent === key);
-      });
-    }
-
-    function updateTopLabel() {
-      const info = COMPONENT_INFO[activeComponent] || COMPONENT_INFO.all;
-      document.getElementById('label-title').textContent = info.name;
-      document.getElementById('label-dims').textContent = info.dims;
-    }
-
-    function setFullCameraView() {
-      if (isExploded) {
-        camTargetPos = new THREE.Vector3(2.8, 2.25, 4.1);
-        camTargetLookAt = new THREE.Vector3(0, 0.9, 0.25);
-      } else {
-        camTargetPos = new THREE.Vector3(2.1, 1.85, 3.2);
-        camTargetLookAt = new THREE.Vector3(0, 0.95, 0.25);
-      }
-      isAnimatingCam = true;
-    }
-
-    function selectComponent(comp) {
-      activeComponent = comp;
-      if (comp !== 'all' && isExploded) {
-        isExploded = false;
-        document.getElementById('btn-tb-explode').classList.remove('active');
-      }
-      applyComponentVisibility();
-      updateUnitTargets(false);
-      updateTopLabel();
-      rebuildDimensions();
-
-      if (comp === 'all') {
-        setFullCameraView();
-      } else if (comp === 'part') {
-        camTargetPos = new THREE.Vector3(1.85, 1.45, 2.85);
-        camTargetLookAt = new THREE.Vector3(0, 0.95, 0.2);
-        isAnimatingCam = true;
-      } else if (comp === 'boxA') {
-        camTargetPos = new THREE.Vector3(1.05, 1.12, 1.95);
-        camTargetLookAt = new THREE.Vector3(-PART_W / 2 + BOX_A.w / 2, PART_BASE_T + BOX_A.h / 2, BOX_A.d / 2);
-        isAnimatingCam = true;
-      } else if (comp === 'boxB') {
-        camTargetPos = new THREE.Vector3(1.55, 1.02, 1.85);
-        camTargetLookAt = new THREE.Vector3(PART_W / 2 - BOX_B.w / 2, PART_BASE_T + BOX_B.h / 2, BOX_B.d / 2);
-        isAnimatingCam = true;
-      } else if (comp === 'boxC') {
-        camTargetPos = new THREE.Vector3(1.35, 0.92, 2.15);
-        camTargetLookAt = new THREE.Vector3(0, PART_BASE_T + BOX_C.h / 2, PART_BASE_D - BOX_C.d / 2);
-        isAnimatingCam = true;
-      }
-    }
-
-    // =========================================================================
-    // 5. DIMENSIONS
-    // =========================================================================
-    function clearGroup(g) { while (g.children.length) g.remove(g.children[0]); }
-
-    function addDimLine(p1, p2, labelText, style = 'normal') {
-      const color = style === 'accent' ? 0x24473e : 0x52525b;
-      const mat = new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.78 });
-      dimLinesGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([p1, p2]), mat));
-      const tick = 0.022;
-      const dir = new THREE.Vector3().subVectors(p2, p1).normalize();
-      const perp = Math.abs(dir.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
-      [p1, p2].forEach(pt => {
-        dimLinesGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([
-          pt.clone().addScaledVector(perp, -tick),
-          pt.clone().addScaledVector(perp, tick)
-        ]), mat));
-      });
-      const el = document.createElement('div');
-      el.className = 'dim-label' + (style === 'accent' ? ' accent' : (style === 'sub' ? ' sub' : ''));
-      el.textContent = labelText;
-      document.getElementById('dim-labels-layer').appendChild(el);
-      dimLabelSpecs.push({ pos: new THREE.Vector3().addVectors(p1, p2).multiplyScalar(0.5), el });
-    }
-
-    function rebuildDimensions() {
-      clearGroup(dimLinesGroup);
-      document.getElementById('dim-labels-layer').innerHTML = '';
-      dimLabelSpecs = [];
-
-      if (activeComponent === 'part') {
-        const zBase = PART_D / 2 + PART_BASE_D + 0.08;
-        addDimLine(new THREE.Vector3(-PART_W / 2, 0.02, zBase), new THREE.Vector3(PART_W / 2, 0.02, zBase), '가로폭 900 mm', 'accent');
-        addDimLine(new THREE.Vector3(PART_W / 2 + 0.08, 0.02, PART_D / 2), new THREE.Vector3(PART_W / 2 + 0.08, 0.02, PART_D / 2 + PART_BASE_D), '700', 'sub');
-        addDimLine(new THREE.Vector3(PART_W / 2 + 0.08, 0, -PART_D / 2), new THREE.Vector3(PART_W / 2 + 0.08, 300 * MM, -PART_D / 2), '300', 'sub');
-        addDimLine(new THREE.Vector3(PART_W / 2 + 0.08, 300 * MM, -PART_D / 2), new THREE.Vector3(PART_W / 2 + 0.08, 1500 * MM, -PART_D / 2), '1,200', 'sub');
-        addDimLine(new THREE.Vector3(PART_W / 2 + 0.08, 1500 * MM, -PART_D / 2), new THREE.Vector3(PART_W / 2 + 0.08, 1950 * MM, -PART_D / 2), '450', 'sub');
-        addDimLine(new THREE.Vector3(PART_W / 2 + 0.22, 0, -PART_D / 2), new THREE.Vector3(PART_W / 2 + 0.22, PART_H, -PART_D / 2), '1,950 mm', 'accent');
-      } else if (activeComponent === 'boxA') {
-        const cx = -PART_W / 2 + BOX_A.w / 2;
-        const cz = BOX_A.d / 2;
-        const y0 = PART_BASE_T;
-        addDimLine(new THREE.Vector3(cx - BOX_A.w / 2, y0 + 0.02, cz + BOX_A.d / 2 + 0.08), new THREE.Vector3(cx + BOX_A.w / 2, y0 + 0.02, cz + BOX_A.d / 2 + 0.08), '가로폭 400 mm', 'accent');
-        addDimLine(new THREE.Vector3(cx + BOX_A.w / 2 + 0.08, y0 + 0.02, cz - BOX_A.d / 2), new THREE.Vector3(cx + BOX_A.w / 2 + 0.08, y0 + 0.02, cz + BOX_A.d / 2), '깊이 400 mm', 'sub');
-        addDimLine(new THREE.Vector3(cx - BOX_A.w / 2 - 0.08, y0, cz), new THREE.Vector3(cx - BOX_A.w / 2 - 0.08, y0 + BOX_A.h, cz), '1,200 mm', 'accent');
-      } else if (activeComponent === 'boxB') {
-        const cx = PART_W / 2 - BOX_B.w / 2;
-        const cz = BOX_B.d / 2;
-        const y0 = PART_BASE_T;
-        addDimLine(new THREE.Vector3(cx - BOX_B.w / 2, y0 + 0.02, cz + BOX_B.d / 2 + 0.08), new THREE.Vector3(cx + BOX_B.w / 2, y0 + 0.02, cz + BOX_B.d / 2 + 0.08), '가로폭 500 mm', 'accent');
-        addDimLine(new THREE.Vector3(cx + BOX_B.w / 2 + 0.08, y0 + 0.02, cz - BOX_B.d / 2), new THREE.Vector3(cx + BOX_B.w / 2 + 0.08, y0 + 0.02, cz + BOX_B.d / 2), '깊이 400 mm', 'sub');
-        addDimLine(new THREE.Vector3(cx + BOX_B.w / 2 + 0.08, y0, cz), new THREE.Vector3(cx + BOX_B.w / 2 + 0.08, y0 + BOX_B.h, cz), '900 mm', 'accent');
-      } else if (activeComponent === 'boxC') {
-        const cx = 0;
-        const cz = PART_BASE_D - BOX_C.d / 2;
-        const y0 = PART_BASE_T;
-        addDimLine(new THREE.Vector3(cx - BOX_C.w / 2, y0 + 0.02, cz + BOX_C.d / 2 + 0.08), new THREE.Vector3(cx + BOX_C.w / 2, y0 + 0.02, cz + BOX_C.d / 2 + 0.08), '가로폭 900 mm', 'accent');
-        addDimLine(new THREE.Vector3(cx + BOX_C.w / 2 + 0.08, y0 + 0.02, cz - BOX_C.d / 2), new THREE.Vector3(cx + BOX_C.w / 2 + 0.08, y0 + 0.02, cz + BOX_C.d / 2), '깊이 300 mm', 'sub');
-        addDimLine(new THREE.Vector3(cx + BOX_C.w / 2 + 0.08, y0, cz), new THREE.Vector3(cx + BOX_C.w / 2 + 0.08, y0 + BOX_C.h, cz), '600 mm', 'accent');
-      } else {
-        const zF = PART_BASE_D + 0.14;
-        addDimLine(new THREE.Vector3(-PART_W / 2, 0.02, zF), new THREE.Vector3(PART_W / 2, 0.02, zF), '가로폭 900 mm', 'accent');
-        addDimLine(new THREE.Vector3(-PART_W / 2 - 0.16, 0, 0), new THREE.Vector3(-PART_W / 2 - 0.16, PART_H, 0), '1,950 mm', 'accent');
-        addDimLine(new THREE.Vector3(PART_W / 2 + 0.14, 0.02, 0), new THREE.Vector3(PART_W / 2 + 0.14, 0.02, PART_BASE_D), '깊이 700 mm', 'accent');
-        // 측면 DP박스 깊이 세부 치수선 (전체 깊이 700mm와 겹치지 않게 위쪽/바깥쪽에 배치)
-        addDimLine(new THREE.Vector3(PART_W / 2 + 0.06, PART_BASE_T + 0.08, 0), new THREE.Vector3(PART_W / 2 + 0.06, PART_BASE_T + 0.08, BOX_D), '400', 'sub');
-        addDimLine(new THREE.Vector3(PART_W / 2 + 0.06, PART_BASE_T + 0.08, BOX_D), new THREE.Vector3(PART_W / 2 + 0.06, PART_BASE_T + 0.08, PART_BASE_D), '300', 'sub');
-        addDimLine(new THREE.Vector3(-PART_W / 2 - 0.06, 0, BOX_A.d / 2), new THREE.Vector3(-PART_W / 2 - 0.06, BOX_A.h, BOX_A.d / 2), '1,200', 'sub');
-        addDimLine(new THREE.Vector3(PART_W / 2 + 0.06, 0, BOX_B.d / 2), new THREE.Vector3(PART_W / 2 + 0.06, BOX_B.h, BOX_B.d / 2), '900', 'sub');
-        addDimLine(new THREE.Vector3(PART_W / 2 + 0.06, 0, PART_BASE_D - BOX_C.d / 2), new THREE.Vector3(PART_W / 2 + 0.06, BOX_C.h, PART_BASE_D - BOX_C.d / 2), '600', 'sub');
+        const backBtnWrap = document.getElementById('btn-back-full');
+        if (backBtnWrap) {
+          backBtnWrap.classList.toggle('visible', activeComponent !== 'all');
+        }
       }
 
-      dimLinesGroup.visible = showLabels;
-      updateDimensionLabels();
-    }
+      function updateTopLabel() {
+        const info = COMPONENT_INFO[activeComponent] || COMPONENT_INFO.all;
+        const t = document.getElementById('label-title');
+        const d = document.getElementById('label-dims');
+        if (t) t.textContent = info.name;
+        if (d) d.textContent = info.dims;
+      }
 
-    function updateDimensionLabels() {
-      const layer = document.getElementById('dim-labels-layer');
-      layer.style.display = showLabels ? 'block' : 'none';
-      if (!showLabels) return;
-      const w = renderer.domElement.clientWidth;
-      const h = renderer.domElement.clientHeight;
-      const v = new THREE.Vector3();
-      dimLabelSpecs.forEach(item => {
-        v.copy(item.pos).project(camera);
-        if (v.z > 1) { item.el.style.opacity = '0'; return; }
-        item.el.style.opacity = '1';
-        item.el.style.left = `${(v.x * 0.5 + 0.5) * w}px`;
-        item.el.style.top = `${(v.y * -0.5 + 0.5) * h}px`;
-      });
-    }
-
-    // =========================================================================
-    // 6. RAYCASTER HELPER (ONLY visible unitGroups' THREE.Mesh, NO LineSegments/floor/wall)
-    // =========================================================================
-    function getClickableMeshes() {
-      const meshes = [];
-      Object.values(unitGroups).forEach(group => {
-        if (!group || !group.visible) return;
-        group.traverse(child => {
-          if (child.isMesh && child.userData && child.userData.compKey) {
-            meshes.push(child);
-          }
-        });
-      });
-      return meshes;
-    }
-
-    function raycastComponents(clientX, clientY) {
-      const rect = renderer.domElement.getBoundingClientRect();
-      pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
-      pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
-      raycaster.setFromCamera(pointerNDC, camera);
-      const clickableMeshes = getClickableMeshes();
-      return raycaster.intersectObjects(clickableMeshes, false);
-    }
-
-    // =========================================================================
-    // 7. EVENTS (클릭/탭 10px, hover pointer, ESC, 더블탭 350ms, 6개 버튼)
-    // =========================================================================
-    function bindEvents() {
-      const canvas = renderer.domElement;
-
-      // 우클릭 컨텍스트 메뉴 비활성화
-      canvas.addEventListener('contextmenu', e => e.preventDefault());
-
-      // pointerdown 좌표 및 시간 저장
-      canvas.addEventListener('pointerdown', e => {
-        if (e.button === 1) return; // 가운데 버튼 무시
-        pointerDownInfo = { x: e.clientX, y: e.clientY, time: performance.now(), button: e.button };
-      });
-
-      // pointermove: 구성물 위에서 커서를 pointer로 변경
-      canvas.addEventListener('pointermove', e => {
-        if (e.pointerType === 'touch') return;
-        const intersects = raycastComponents(e.clientX, e.clientY);
-        canvas.style.cursor = (activeComponent === 'all' && intersects.length > 0) ? 'pointer' : 'default';
-      });
-
-      // pointerup: 이동 거리 10px 이내일 때만 짧은 클릭/탭으로 판정
-      canvas.addEventListener('pointerup', e => {
-        if (!pointerDownInfo) return;
-        const dx = e.clientX - pointerDownInfo.x;
-        const dy = e.clientY - pointerDownInfo.y;
-        const dist = Math.hypot(dx, dy);
-        const btn = pointerDownInfo.button;
-        pointerDownInfo = null;
-
-        if (dist > 10 || btn !== 0) return;
-
-        const intersects = raycastComponents(e.clientX, e.clientY);
-        if (intersects.length > 0) {
-          const compKey = intersects[0].object.userData.compKey;
-          if (activeComponent === 'all' && compKey) {
-            selectComponent(compKey);
-          }
+      function setFullCameraView() {
+        if (isExploded) {
+          camTargetPos = new THREE.Vector3(2.8, 2.25, 4.1);
+          camTargetLookAt = new THREE.Vector3(0, 0.9, 0.25);
         } else {
-          // 빈 배경 공간 더블탭 (350ms 이내) → 전체 보기로 복귀
-          if (activeComponent !== 'all') {
+          camTargetPos = new THREE.Vector3(2.15, 1.85, 3.25);
+          camTargetLookAt = new THREE.Vector3(0, 0.95, 0.28);
+        }
+        isAnimatingCam = true;
+      }
+
+      function selectComponent(comp) {
+        activeComponent = comp;
+        if (comp !== 'all' && isExploded) {
+          isExploded = false;
+          const expBtn = document.getElementById('btn-tb-explode');
+          if (expBtn) {
+            expBtn.classList.remove('active');
+            expBtn.textContent = '⛓️‍💥';
+          }
+        }
+        applyComponentVisibility();
+        updateUnitTargets(false);
+        updateTopLabel();
+        rebuildDimensions();
+
+        if (comp === 'all') {
+          setFullCameraView();
+        } else if (comp === 'part') {
+          camTargetPos = new THREE.Vector3(1.85, 1.45, 2.85);
+          camTargetLookAt = new THREE.Vector3(0, 0.95, 0.2);
+          isAnimatingCam = true;
+        } else if (comp === 'boxA') {
+          camTargetPos = new THREE.Vector3(1.05, 1.12, 1.95);
+          camTargetLookAt = new THREE.Vector3(-PART_W / 2 + BOX_A.w / 2, PART_BASE_T + BOX_A.h / 2, BOX_A.d / 2);
+          isAnimatingCam = true;
+        } else if (comp === 'boxB') {
+          camTargetPos = new THREE.Vector3(1.55, 1.02, 1.85);
+          camTargetLookAt = new THREE.Vector3(PART_W / 2 - BOX_B.w / 2, PART_BASE_T + BOX_B.h / 2, BOX_B.d / 2);
+          isAnimatingCam = true;
+        } else if (comp === 'boxC') {
+          camTargetPos = new THREE.Vector3(1.35, 0.92, 2.15);
+          camTargetLookAt = new THREE.Vector3(0, PART_BASE_T + BOX_C.h / 2, PART_BASE_D - BOX_C.d / 2);
+          isAnimatingCam = true;
+        }
+      }
+
+      // =========================================================================
+      // 5. DIMENSIONS
+      // =========================================================================
+      function clearGroup(g) {
+        while (g.children.length) g.remove(g.children[0]);
+      }
+
+      function addDimLine(p1, p2, labelText, style) {
+        const color = style === 'accent' ? 0x2e4438 : 0x52525b;
+        const mat = new THREE.LineBasicMaterial({ color: color, transparent: true, opacity: 0.78 });
+        dimLinesGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([p1, p2]), mat));
+        const tick = 0.022;
+        const dir = new THREE.Vector3().subVectors(p2, p1).normalize();
+        const perp = Math.abs(dir.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
+        [p1, p2].forEach(function (pt) {
+          dimLinesGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([
+            pt.clone().addScaledVector(perp, -tick),
+            pt.clone().addScaledVector(perp, tick)
+          ]), mat));
+        });
+        const el = document.createElement('div');
+        el.className = 'dim-label' + (style === 'accent' ? ' accent' : (style === 'sub' ? ' sub' : ''));
+        el.textContent = labelText;
+        document.getElementById('dim-labels-layer').appendChild(el);
+        dimLabelSpecs.push({ pos: new THREE.Vector3().addVectors(p1, p2).multiplyScalar(0.5), el: el });
+      }
+
+      function rebuildDimensions() {
+        clearGroup(dimLinesGroup);
+        const layer = document.getElementById('dim-labels-layer');
+        if (layer) layer.innerHTML = '';
+        dimLabelSpecs = [];
+
+        if (activeComponent === 'part') {
+          const zBase = PART_D / 2 + PART_BASE_D + 0.08;
+          addDimLine(new THREE.Vector3(-PART_W / 2, 0.02, zBase), new THREE.Vector3(PART_W / 2, 0.02, zBase), '가로폭 900 mm', 'accent');
+          addDimLine(new THREE.Vector3(PART_W / 2 + 0.08, 0.02, PART_D / 2), new THREE.Vector3(PART_W / 2 + 0.08, 0.02, PART_D / 2 + PART_BASE_D), '700', 'sub');
+          addDimLine(new THREE.Vector3(PART_W / 2 + 0.08, 0, -PART_D / 2), new THREE.Vector3(PART_W / 2 + 0.08, 300 * MM, -PART_D / 2), '300', 'sub');
+          addDimLine(new THREE.Vector3(PART_W / 2 + 0.08, 300 * MM, -PART_D / 2), new THREE.Vector3(PART_W / 2 + 0.08, 1500 * MM, -PART_D / 2), '1,200', 'sub');
+          addDimLine(new THREE.Vector3(PART_W / 2 + 0.08, 1500 * MM, -PART_D / 2), new THREE.Vector3(PART_W / 2 + 0.08, 1950 * MM, -PART_D / 2), '450', 'sub');
+          addDimLine(new THREE.Vector3(PART_W / 2 + 0.22, 0, -PART_D / 2), new THREE.Vector3(PART_W / 2 + 0.22, PART_H, -PART_D / 2), '1,950 mm', 'accent');
+        } else if (activeComponent === 'boxA') {
+          const cx = -PART_W / 2 + BOX_A.w / 2;
+          const cz = BOX_A.d / 2;
+          const y0 = PART_BASE_T;
+          addDimLine(new THREE.Vector3(cx - BOX_A.w / 2, y0 + 0.02, cz + BOX_A.d / 2 + 0.08), new THREE.Vector3(cx + BOX_A.w / 2, y0 + 0.02, cz + BOX_A.d / 2 + 0.08), '가로폭 400 mm', 'accent');
+          addDimLine(new THREE.Vector3(cx + BOX_A.w / 2 + 0.08, y0 + 0.02, cz - BOX_A.d / 2), new THREE.Vector3(cx + BOX_A.w / 2 + 0.08, y0 + 0.02, cz + BOX_A.d / 2), '깊이 400 mm', 'sub');
+          addDimLine(new THREE.Vector3(cx - BOX_A.w / 2 - 0.08, y0, cz), new THREE.Vector3(cx - BOX_A.w / 2 - 0.08, y0 + BOX_A.h, cz), '1,200 mm', 'accent');
+        } else if (activeComponent === 'boxB') {
+          const cx = PART_W / 2 - BOX_B.w / 2;
+          const cz = BOX_B.d / 2;
+          const y0 = PART_BASE_T;
+          addDimLine(new THREE.Vector3(cx - BOX_B.w / 2, y0 + 0.02, cz + BOX_B.d / 2 + 0.08), new THREE.Vector3(cx + BOX_B.w / 2, y0 + 0.02, cz + BOX_B.d / 2 + 0.08), '가로폭 500 mm', 'accent');
+          addDimLine(new THREE.Vector3(cx + BOX_B.w / 2 + 0.08, y0 + 0.02, cz - BOX_B.d / 2), new THREE.Vector3(cx + BOX_B.w / 2 + 0.08, y0 + 0.02, cz + BOX_B.d / 2), '깊이 400 mm', 'sub');
+          addDimLine(new THREE.Vector3(cx + BOX_B.w / 2 + 0.08, y0, cz), new THREE.Vector3(cx + BOX_B.w / 2 + 0.08, y0 + BOX_B.h, cz), '900 mm', 'accent');
+        } else if (activeComponent === 'boxC') {
+          const cx = 0;
+          const cz = PART_BASE_D - BOX_C.d / 2;
+          const y0 = PART_BASE_T;
+          addDimLine(new THREE.Vector3(cx - BOX_C.w / 2, y0 + 0.02, cz + BOX_C.d / 2 + 0.08), new THREE.Vector3(cx + BOX_C.w / 2, y0 + 0.02, cz + BOX_C.d / 2 + 0.08), '가로폭 900 mm', 'accent');
+          addDimLine(new THREE.Vector3(cx + BOX_C.w / 2 + 0.08, y0 + 0.02, cz - BOX_C.d / 2), new THREE.Vector3(cx + BOX_C.w / 2 + 0.08, y0 + 0.02, cz + BOX_C.d / 2), '깊이 300 mm', 'sub');
+          addDimLine(new THREE.Vector3(cx + BOX_C.w / 2 + 0.08, y0, cz), new THREE.Vector3(cx + BOX_C.w / 2 + 0.08, y0 + BOX_C.h, cz), '600 mm', 'accent');
+        } else {
+          const zF = PART_BASE_D + 0.14;
+          addDimLine(new THREE.Vector3(-PART_W / 2, 0.02, zF), new THREE.Vector3(PART_W / 2, 0.02, zF), '가로폭 900 mm', 'accent');
+          addDimLine(new THREE.Vector3(-PART_W / 2 - 0.16, 0, 0), new THREE.Vector3(-PART_W / 2 - 0.16, PART_H, 0), '1,950 mm', 'accent');
+          addDimLine(new THREE.Vector3(PART_W / 2 + 0.14, 0.02, 0), new THREE.Vector3(PART_W / 2 + 0.14, 0.02, PART_BASE_D), '깊이 700 mm', 'accent');
+          // DP박스 깊이 세부 치수선 (400 / 300)
+          addDimLine(new THREE.Vector3(PART_W / 2 + 0.06, PART_BASE_T + 0.08, 0), new THREE.Vector3(PART_W / 2 + 0.06, PART_BASE_T + 0.08, BOX_D), '400', 'sub');
+          addDimLine(new THREE.Vector3(PART_W / 2 + 0.06, PART_BASE_T + 0.08, BOX_D), new THREE.Vector3(PART_W / 2 + 0.06, PART_BASE_T + 0.08, PART_BASE_D), '300', 'sub');
+          // 각 높이 치수선 (1,200 / 900 / 600)
+          addDimLine(new THREE.Vector3(-PART_W / 2 - 0.06, 0, BOX_A.d / 2), new THREE.Vector3(-PART_W / 2 - 0.06, BOX_A.h, BOX_A.d / 2), '1,200', 'sub');
+          addDimLine(new THREE.Vector3(PART_W / 2 + 0.06, 0, BOX_B.d / 2), new THREE.Vector3(PART_W / 2 + 0.06, BOX_B.h, BOX_B.d / 2), '900', 'sub');
+          addDimLine(new THREE.Vector3(PART_W / 2 + 0.06, 0, PART_BASE_D - BOX_C.d / 2), new THREE.Vector3(PART_W / 2 + 0.06, BOX_C.h, PART_BASE_D - BOX_C.d / 2), '600', 'sub');
+          // 파티션 수직 구간 치수 (300 / 1,200 / 450)
+          addDimLine(new THREE.Vector3(PART_W / 2 + 0.22, 0, -PART_D / 2), new THREE.Vector3(PART_W / 2 + 0.22, 300 * MM, -PART_D / 2), '300', 'sub');
+          addDimLine(new THREE.Vector3(PART_W / 2 + 0.22, 300 * MM, -PART_D / 2), new THREE.Vector3(PART_W / 2 + 0.22, 1500 * MM, -PART_D / 2), '1,200', 'sub');
+          addDimLine(new THREE.Vector3(PART_W / 2 + 0.22, 1500 * MM, -PART_D / 2), new THREE.Vector3(PART_W / 2 + 0.22, 1950 * MM, -PART_D / 2), '450', 'sub');
+        }
+
+        dimLinesGroup.visible = showDims;
+        updateDimensionLabels();
+      }
+
+      function updateDimensionLabels() {
+        const layer = document.getElementById('dim-labels-layer');
+        if (!layer || !renderer) return;
+        layer.style.display = showDims ? 'block' : 'none';
+        if (!showDims) return;
+        const w = renderer.domElement.clientWidth || window.innerWidth;
+        const h = renderer.domElement.clientHeight || window.innerHeight;
+        const v = new THREE.Vector3();
+        dimLabelSpecs.forEach(function (item) {
+          v.copy(item.pos).project(camera);
+          if (v.z > 1) {
+            item.el.style.opacity = '0';
+            return;
+          }
+          item.el.style.opacity = '1';
+          item.el.style.left = ((v.x * 0.5 + 0.5) * w) + 'px';
+          item.el.style.top = ((v.y * -0.5 + 0.5) * h) + 'px';
+        });
+      }
+
+      // =========================================================================
+      // 6. RAYCASTER
+      // =========================================================================
+      function getClickableMeshes() {
+        const meshes = [];
+        Object.keys(unitGroups).forEach(function (k) {
+          const group = unitGroups[k];
+          if (!group || !group.visible) return;
+          group.traverse(function (child) {
+            if (child.isMesh && child.visible && child.userData && child.userData.compKey) {
+              meshes.push(child);
+            }
+          });
+        });
+        return meshes;
+      }
+
+      function raycastComponents(clientX, clientY) {
+        const rect = renderer.domElement.getBoundingClientRect();
+        pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+        pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointerNDC, camera);
+        return raycaster.intersectObjects(getClickableMeshes(), false);
+      }
+
+      // =========================================================================
+      // 7. EVENTS
+      // =========================================================================
+      function bindEvents() {
+        const canvas = renderer.domElement;
+
+        canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+        canvas.addEventListener('pointerdown', function (e) {
+          if (e.button === 1) return;
+          pointerDownInfo = { x: e.clientX, y: e.clientY, button: e.button };
+        });
+
+        canvas.addEventListener('pointermove', function (e) {
+          if (e.pointerType === 'touch') return;
+          const intersects = raycastComponents(e.clientX, e.clientY);
+          canvas.style.cursor = (activeComponent === 'all' && intersects.length > 0) ? 'pointer' : 'default';
+        });
+
+        canvas.addEventListener('pointerup', function (e) {
+          if (!pointerDownInfo) return;
+          const dist = Math.hypot(e.clientX - pointerDownInfo.x, e.clientY - pointerDownInfo.y);
+          const btn = pointerDownInfo.button;
+          pointerDownInfo = null;
+
+          if (dist > 10 || btn !== 0) return;
+
+          const intersects = raycastComponents(e.clientX, e.clientY);
+          if (intersects.length > 0) {
+            const compKey = intersects[0].object.userData.compKey;
+            if (activeComponent === 'all' && compKey) {
+              selectComponent(compKey);
+            }
+          } else if (activeComponent !== 'all') {
             const now = performance.now();
             if (now - lastEmptyTapTime <= 350) {
               lastEmptyTapTime = 0;
@@ -823,128 +902,141 @@
               lastEmptyTapTime = now;
             }
           }
-        }
-      });
-
-      // PC: ESC 키로 전체 보기 복귀
-      window.addEventListener('keydown', e => {
-        if (e.key === 'Escape' && activeComponent !== 'all') {
-          selectComponent('all');
-        }
-      });
-
-      // 도구모음 이벤트 전파 차단
-      const toolbar = document.getElementById('bottom-toolbar');
-      ['pointerdown', 'pointerup', 'click', 'touchstart', 'touchend'].forEach(evt => {
-        toolbar.addEventListener(evt, e => e.stopPropagation());
-      });
-
-      // 1. 도구모음 접기/펴기 (< / >)
-      document.getElementById('btn-tb-collapse').addEventListener('click', () => {
-        isToolbarCollapsed = !isToolbarCollapsed;
-        const items = document.getElementById('tb-collapsible-items');
-        const icon = document.getElementById('icon-collapse');
-        if (isToolbarCollapsed) {
-          items.classList.add('hidden');
-          icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />';
-        } else {
-          items.classList.remove('hidden');
-          icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />';
-        }
-      });
-
-      // 2. 배경 밝게/어둡게 (#9c826e -> #323236 -> #d6cfc2 순환)
-      document.getElementById('btn-tb-bg').addEventListener('click', () => {
-        bgThemeIndex = (bgThemeIndex + 1) % 3;
-        const hexMap = [COLOR_BG_WALL, COLOR_BG_DARK, COLOR_BG_LIGHT];
-        const cssMap = ['#9c826e', '#323236', '#d6cfc2'];
-        const col = hexMap[bgThemeIndex];
-        scene.background.setHex(col);
-        scene.fog.color.setHex(col);
-        floorMesh.material.color.setHex(col);
-        backWallMesh.material.color.setHex(col);
-        document.body.style.backgroundColor = cssMap[bgThemeIndex];
-
-        const btn = document.getElementById('btn-tb-bg');
-        const moon = document.getElementById('icon-bg-moon');
-        const sun = document.getElementById('icon-bg-sun');
-        if (bgThemeIndex === 1) {
-          // 어둡게
-          btn.classList.add('active');
-          moon.classList.add('hidden');
-          sun.classList.remove('hidden');
-        } else {
-          // 가벽 / 밝게
-          btn.classList.toggle('active', bgThemeIndex === 2);
-          moon.classList.remove('hidden');
-          sun.classList.add('hidden');
-        }
-      });
-
-      // 3. 라벨 보이기/가리기
-      document.getElementById('btn-tb-label').addEventListener('click', () => {
-        showLabels = !showLabels;
-        document.getElementById('top-label-badge').style.opacity = showLabels ? '1' : '0';
-        dimLinesGroup.visible = showLabels;
-        updateDimensionLabels();
-        document.getElementById('btn-tb-label').classList.toggle('active', showLabels);
-      });
-
-      // 4. 분리해서 보기
-      document.getElementById('btn-tb-explode').addEventListener('click', () => {
-        isExploded = !isExploded;
-        document.getElementById('btn-tb-explode').classList.toggle('active', isExploded);
-        if (activeComponent !== 'all') {
-          activeComponent = 'all';
-          applyComponentVisibility();
-          updateTopLabel();
-          rebuildDimensions();
-        }
-        updateUnitTargets(false);
-        setFullCameraView();
-      });
-
-      // 5. 투시도 켜기/끄기
-      document.getElementById('btn-tb-transparent').addEventListener('click', () => {
-        isTransparent = !isTransparent;
-        [matBody, matEdge, matBack].forEach(m => {
-          m.transparent = isTransparent;
-          m.opacity = isTransparent ? 0.30 : 1.0;
-          m.depthWrite = !isTransparent;
-          m.needsUpdate = true;
         });
-        document.getElementById('btn-tb-transparent').classList.toggle('active', isTransparent);
-      });
 
-      // 6. 간접등 켜기/끄기
-      document.getElementById('btn-tb-light').addEventListener('click', () => {
-        isIndirectLightOn = !isIndirectLightOn;
-        indirectLights.forEach(l => l.visible = isIndirectLightOn);
-        document.getElementById('btn-tb-light').classList.toggle('active', isIndirectLightOn);
-      });
-    }
+        // PC ESC 키로 전체 보기 복귀
+        window.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && activeComponent !== 'all') {
+            selectComponent('all');
+          }
+        });
 
-    // =========================================================================
-    // 8. ANIMATION LOOP
-    // =========================================================================
-    function animate() {
-      requestAnimationFrame(animate);
-      Object.keys(unitGroups).forEach(key => {
-        if (unitGroups[key] && unitTargetPositions[key]) {
-          unitGroups[key].position.lerp(unitTargetPositions[key], 0.09);
-        }
-      });
-      if (isAnimatingCam && camTargetPos && camTargetLookAt) {
-        camera.position.lerp(camTargetPos, 0.08);
-        controls.target.lerp(camTargetLookAt, 0.08);
-        if (camera.position.distanceTo(camTargetPos) < 0.02) isAnimatingCam = false;
+        // 모든 UI 버튼/바 이벤트 전파 차단
+        ['bottom-toolbar', 'btn-back-full'].forEach(function (id) {
+          const el = document.getElementById(id);
+          if (!el) return;
+          ['pointerdown', 'pointerup', 'click', 'touchstart', 'touchend'].forEach(function (evt) {
+            el.addEventListener(evt, function (e) { e.stopPropagation(); });
+          });
+        });
+
+        // 우측 하단 돌아가기 버튼
+        document.getElementById('btn-back-full-inner').addEventListener('click', function () {
+          selectComponent('all');
+        });
+
+        // 1) 도구모음 접기/펴기 (< / >)
+        document.getElementById('btn-tb-collapse').addEventListener('click', function () {
+          isToolbarCollapsed = !isToolbarCollapsed;
+          document.getElementById('tb-collapsible-items').classList.toggle('collapsed', isToolbarCollapsed);
+          document.getElementById('icon-collapse').innerHTML = isToolbarCollapsed
+            ? '<path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />'
+            : '<path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />';
+        });
+
+        // 2) 다크(#2a231e) / 라이트(#ebe6de) 배경 전환
+        document.getElementById('btn-tb-bg').addEventListener('click', function () {
+          isDarkMode = !isDarkMode;
+          const col = isDarkMode ? COLOR_BG_DARK : COLOR_BG_LIGHT;
+          const cssCol = isDarkMode ? '#2a231e' : '#ebe6de';
+          scene.background.setHex(col);
+          document.body.style.backgroundColor = cssCol;
+          const btn = document.getElementById('btn-tb-bg');
+          btn.textContent = isDarkMode ? '☀️' : '🌙';
+          btn.classList.toggle('active', isDarkMode);
+        });
+
+        // 3) 구성물 분리/합치기 (기본 합침 ⛓️‍💥, 분리 🔗)
+        document.getElementById('btn-tb-explode').addEventListener('click', function () {
+          isExploded = !isExploded;
+          const btn = document.getElementById('btn-tb-explode');
+          btn.textContent = isExploded ? '🔗' : '⛓️‍💥';
+          btn.classList.toggle('active', isExploded);
+          if (activeComponent !== 'all') {
+            activeComponent = 'all';
+            applyComponentVisibility();
+            updateTopLabel();
+            rebuildDimensions();
+          }
+          updateUnitTargets(false);
+          setFullCameraView();
+        });
+
+        // 4) 투명도(30% / 100%) ON/OFF
+        document.getElementById('btn-tb-transparent').addEventListener('click', function () {
+          isTransparent = !isTransparent;
+          [matBody, matEdge, matBack].forEach(function (m) {
+            m.transparent = isTransparent;
+            m.opacity = isTransparent ? 0.30 : 1.0;
+            m.depthWrite = !isTransparent;
+            m.needsUpdate = true;
+          });
+          document.getElementById('btn-tb-transparent').classList.toggle('active', isTransparent);
+        });
+
+        // 5) 3D 치수선 및 라벨 ON/OFF
+        document.getElementById('btn-tb-dims').addEventListener('click', function () {
+          showDims = !showDims;
+          dimLinesGroup.visible = showDims;
+          updateDimensionLabels();
+          document.getElementById('btn-tb-dims').classList.toggle('active', showDims);
+        });
+
+        // 6) 간접등 ON/OFF
+        document.getElementById('btn-tb-light').addEventListener('click', function () {
+          isIndirectLightOn = !isIndirectLightOn;
+          indirectLights.forEach(function (l) { l.visible = isIndirectLightOn; });
+          document.getElementById('btn-tb-light').classList.toggle('active', isIndirectLightOn);
+        });
+
+        // 7) 소품(미싱 3대) ON/OFF
+        document.getElementById('btn-tb-props').addEventListener('click', function () {
+          showProps = !showProps;
+          propsGroups.forEach(function (g) { g.visible = showProps; });
+          document.getElementById('btn-tb-props').classList.toggle('active', showProps);
+        });
       }
-      controls.update();
-      renderer.render(scene, camera);
-      updateDimensionLabels();
-    }
 
-    window.onload = function () { init(); };
+      // =========================================================================
+      // 8. ANIMATION LOOP
+      // =========================================================================
+      function animate() {
+        requestAnimationFrame(animate);
+        Object.keys(unitGroups).forEach(function (key) {
+          if (unitGroups[key] && unitTargetPositions[key]) {
+            unitGroups[key].position.lerp(unitTargetPositions[key], 0.09);
+          }
+        });
+        if (isAnimatingCam && camTargetPos && camTargetLookAt) {
+          camera.position.lerp(camTargetPos, 0.08);
+          controls.target.lerp(camTargetLookAt, 0.08);
+          if (camera.position.distanceTo(camTargetPos) < 0.02) {
+            isAnimatingCam = false;
+          }
+        }
+        controls.update();
+        renderer.render(scene, camera);
+        updateDimensionLabels();
+      }
+
+      // =========================================================================
+      // 9. ROBUST INITIALIZATION (DOMContentLoaded / readyState 폴백)
+      // =========================================================================
+      function safeBoot() {
+        if (isInitialized) return;
+        init();
+        if (!isInitialized) {
+          setTimeout(safeBoot, 150);
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', safeBoot);
+      } else {
+        safeBoot();
+      }
+      window.addEventListener('load', safeBoot);
+    })();
   </script>
 </body>
 </html>
