@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -36,22 +36,82 @@
   <div id="error-banner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 max-w-md w-[92%] bg-red-600 text-white text-xs sm:text-sm px-4 py-3 rounded-2xl shadow-xl"></div>
   <nav class="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 max-w-[96vw]">
     <div class="dock-bar rounded-2xl p-1.5 flex items-center">
-      <button id="btn-tool-toggle" type="button" title="도구모음 열기/닫기" class="dock-btn active w-9 h-9 rounded-xl flex items-center justify-center shrink-0 text-sm font-bold">🛠️</button>
+      <!-- 1. 도구 접기/펴기 (< / >) -->
+      <button id="btn-tool-toggle" type="button" title="도구모음 접기/펴기" class="dock-btn active w-9 h-9 rounded-xl flex items-center justify-center shrink-0 text-sm font-bold">&lt;</button>
       <div id="toolbar-items" class="ml-1.5 flex items-center gap-1 overflow-x-auto no-scrollbar">
-        <button id="btn-theme" type="button" title="낮/밤 전환" class="dock-btn px-2.5 h-9 rounded-xl flex items-center justify-center text-sm whitespace-nowrap shrink-0">☾</button>
-        <button id="btn-angle" type="button" title="각도 전환 (45°/평면/정면/측면/바닥면)" class="dock-btn px-2.5 h-9 rounded-xl flex items-center justify-center text-xs font-semibold whitespace-nowrap shrink-0"><span id="angle-label">45°</span></button>
-        <button id="btn-xray" type="button" title="투시도 (30% / 100%)" class="dock-btn px-2.5 h-9 rounded-xl flex items-center gap-1 text-xs font-semibold whitespace-nowrap shrink-0"><span>투시도</span><span id="xray-label" class="opacity-75">100%</span></button>
-        <button id="btn-light" type="button" title="조명 있음/없음" class="dock-btn active px-2.5 h-9 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0">조명</button>
-        <button id="btn-wall" type="button" title="바깥벽·통창·출입문 있음/없음" class="dock-btn active px-2.5 h-9 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0">벽</button>
-        <button id="btn-ceiling" type="button" title="천장 있음/없음" class="dock-btn active px-2.5 h-9 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0">천장</button>
-        <button id="btn-floor" type="button" title="바닥 있음/없음" class="dock-btn active px-2.5 h-9 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0">바닥</button>
-        <button id="btn-props" type="button" title="DP 소품 있음/없음" class="dock-btn active px-2.5 h-9 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0">소품</button>
-        <button id="btn-dim" type="button" title="치수 있음/없음" class="dock-btn active px-2.5 h-9 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0">치수</button>
+        <!-- 2. 배경 테마 (초기 기본값: 다크 🌙 #2a231e / 라이트 ☀️ #ebe6de) -->
+        <button id="btn-theme" type="button" title="배경 테마 전환 (다크/라이트)" class="dock-btn px-2.5 h-9 rounded-xl flex items-center justify-center text-sm whitespace-nowrap shrink-0">🌙</button>
+        <!-- 3. 시점 전환 (45° → 평면 → 정면 → 측면 → 바닥) -->
+        <button id="btn-angle" type="button" title="시점 전환: 45° (45°/평면/정면/측면/바닥)" class="dock-btn w-9 h-9 p-0 aspect-square shrink-0 rounded-xl flex items-center justify-center text-base whitespace-nowrap">📐</button>
+        <!-- 4. 투시도(투명도) -->
+        <button id="btn-xray" type="button" title="투시도 (30% / 100%)" class="dock-btn px-2.5 h-9 rounded-xl flex items-center justify-center text-sm whitespace-nowrap shrink-0">💧</button>
+        <!-- 5. 조명 -->
+        <button id="btn-light" type="button" title="조명 있음/없음" class="dock-btn active px-2.5 h-9 rounded-xl flex items-center justify-center text-sm whitespace-nowrap shrink-0">💡</button>
+        <!-- 6. 소품 -->
+        <button id="btn-props" type="button" title="DP 소품 있음/없음" class="dock-btn active px-2.5 h-9 rounded-xl flex items-center justify-center text-sm whitespace-nowrap shrink-0">🛍</button>
+        <!-- 7. 치수 -->
+        <button id="btn-dim" type="button" title="치수 있음/없음" class="dock-btn active w-9 h-9 p-0 aspect-square shrink-0 rounded-xl flex items-center justify-center text-base whitespace-nowrap">📏</button>
+        <!-- 8. 외벽 -->
+        <button id="btn-wall" type="button" title="외벽 있음/없음" class="dock-btn active px-2.5 h-9 rounded-xl flex items-center justify-center text-sm whitespace-nowrap shrink-0">🧱</button>
+        <!-- 9. 천장 (지붕 ON/OFF 입체 하우스 SVG · 1:1 정사각형 버튼 규격) -->
+        <button id="btn-ceiling" type="button" title="천장 있음/없음" class="dock-btn active w-9 h-9 p-0 aspect-square rounded-xl flex items-center justify-center shrink-0">
+          <!-- 천장 ON: 빨간 지붕 + 굴뚝 + 크림/피치 집 본체 -->
+          <svg id="icon-ceiling-on" class="w-[22px] h-[22px] block" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="houseBodyGradOn" x1="50" y1="25" x2="50" y2="89" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#ffe8d6" />
+                <stop offset="70%" stop-color="#fbd9c0" />
+                <stop offset="100%" stop-color="#f2bfa0" />
+              </linearGradient>
+              <linearGradient id="houseBodyShadeOn" x1="18.75" y1="56.25" x2="81.25" y2="56.25" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#e3a885" stop-opacity="0.55" />
+                <stop offset="18%" stop-color="#ffe8d6" stop-opacity="0" />
+                <stop offset="82%" stop-color="#ffe8d6" stop-opacity="0" />
+                <stop offset="100%" stop-color="#e3a885" stop-opacity="0.55" />
+              </linearGradient>
+              <linearGradient id="roofGradOn" x1="50" y1="11" x2="50" y2="54.7" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#ff3d4d" />
+                <stop offset="55%" stop-color="#f0192d" />
+                <stop offset="100%" stop-color="#c8102e" />
+              </linearGradient>
+              <linearGradient id="chimneyGradOn" x1="23.4" y1="26.5" x2="36" y2="26.5" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#ff4d5a" />
+                <stop offset="50%" stop-color="#f01e30" />
+                <stop offset="100%" stop-color="#c8102e" />
+              </linearGradient>
+            </defs>
+            <!-- 굴뚝 -->
+            <rect x="23.44" y="17.19" width="11.72" height="21.88" rx="3.12" fill="url(#chimneyGradOn)" />
+            <!-- 집 본체 -->
+            <path d="M18.75 46.09L47.66 22.66C49.03 21.53 50.97 21.53 52.34 22.66L81.25 46.09V82.03C81.25 85.92 78.11 89.06 74.22 89.06H25.78C21.89 89.06 18.75 85.92 18.75 82.03V46.09Z" fill="url(#houseBodyGradOn)" />
+            <path d="M18.75 46.09L47.66 22.66C49.03 21.53 50.97 21.53 52.34 22.66L81.25 46.09V82.03C81.25 85.92 78.11 89.06 74.22 89.06H25.78C21.89 89.06 18.75 85.92 18.75 82.03V46.09Z" fill="url(#houseBodyShadeOn)" />
+            <!-- 둥근 빨간 지붕 -->
+            <path d="M11.72 48.75L47.03 16.56C48.72 15.03 51.28 15.03 52.97 16.56L88.28 48.75" stroke="url(#roofGradOn)" stroke-width="8.75" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <!-- 천장 OFF: 지붕·굴뚝 없는 크림/피치 오각형 집 본체 -->
+          <svg id="icon-ceiling-off" class="w-[22px] h-[22px] block hidden" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="houseBodyGradOff" x1="50" y1="22" x2="50" y2="89" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#ffe8d6" />
+                <stop offset="70%" stop-color="#fbd9c0" />
+                <stop offset="100%" stop-color="#f2bfa0" />
+              </linearGradient>
+              <linearGradient id="houseBodyShadeOff" x1="18.75" y1="56.25" x2="81.25" y2="56.25" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#e3a885" stop-opacity="0.6" />
+                <stop offset="18%" stop-color="#ffe8d6" stop-opacity="0" />
+                <stop offset="82%" stop-color="#ffe8d6" stop-opacity="0" />
+                <stop offset="100%" stop-color="#e3a885" stop-opacity="0.6" />
+              </linearGradient>
+            </defs>
+            <path d="M18.75 46.09L47.66 22.66C49.03 21.53 50.97 21.53 52.34 22.66L81.25 46.09V82.03C81.25 85.92 78.11 89.06 74.22 89.06H25.78C21.89 89.06 18.75 85.92 18.75 82.03V46.09Z" fill="url(#houseBodyGradOff)" stroke="#e6b090" stroke-width="1.56" />
+            <path d="M18.75 46.09L47.66 22.66C49.03 21.53 50.97 21.53 52.34 22.66L81.25 46.09V82.03C81.25 85.92 78.11 89.06 74.22 89.06H25.78C21.89 89.06 18.75 85.92 18.75 82.03V46.09Z" fill="url(#houseBodyShadeOff)" />
+          </svg>
+        </button>
       </div>
     </div>
   </nav>
   <script>
-    window.onload = function () {
+    function initViewer() {
       const fitIndicatorWidth = () => {
         const titleEl = document.getElementById('view-indicator-title');
         const subEl = document.getElementById('view-indicator-sub');
@@ -721,9 +781,12 @@
           side: { target: [ROOM_W / 2, 1.25, ROOM_D / 2], radius: 11.5, phi: 1.48, theta: Math.PI / 2 },
           bottom: { target: [ROOM_W / 2, 0.2, ROOM_D / 2], radius: 14.2, phi: Math.PI - 0.05, theta: 0.0 }
         };
-        const btnAngle = document.getElementById('btn-angle'), angleLabel = document.getElementById('angle-label');
-        const angleSteps = [{ key: 'aerial', label: '45°' }, { key: 'top', label: '평면' }, { key: 'front', label: '정면' }, { key: 'side', label: '측면' }, { key: 'bottom', label: '바닥면' }];
+        const btnAngle = document.getElementById('btn-angle');
+        const angleSteps = [{ key: 'aerial', label: '45°' }, { key: 'top', label: '평면' }, { key: 'front', label: '정면' }, { key: 'side', label: '측면' }, { key: 'bottom', label: '바닥' }];
         let angleIdx = 0;
+        const updateAngleTitle = () => {
+          btnAngle.title = `시점 전환: ${angleSteps[angleIdx].label} (45°/평면/정면/측면/바닥)`;
+        };
         try { if (!history.state) history.replaceState({ view360: false }, ''); } catch (_) {}
         const camOffset = new THREE.Vector3();
         function updateCameraTransform() { camera.rotation.order = 'XYZ'; camOffset.setFromSpherical(camState.spherical); camera.position.copy(camState.target).add(camOffset); camera.lookAt(camState.target); }
@@ -742,7 +805,7 @@
           if (instant) { camState.target.copy(camState.desiredTarget); camState.spherical.copy(camState.desiredSpherical); camState.isAnimatingPreset = false; if (Math.abs(camera.fov - DEFAULT_FOV) > 0.01) { camera.fov = DEFAULT_FOV; camera.updateProjectionMatrix(); } updateCameraTransform(); }
           else camState.isAnimatingPreset = true;
         }
-        function returnToDefaultView(fromPopState = false) { angleIdx = 0; angleLabel.textContent = angleSteps[0].label; applyPreset('aerial', false, fromPopState); }
+        function returnToDefaultView(fromPopState = false) { angleIdx = 0; updateAngleTitle(); applyPreset('aerial', false, fromPopState); }
         window.addEventListener('popstate', (e) => { if (e.state && e.state.view360 && e.state.hs) { has360History = true; enter360Hotspot(e.state.hs, true); return; } if (is360Mode) { has360History = false; returnToDefaultView(true); } });
         window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && is360Mode) returnToDefaultView(false); });
         applyPreset('aerial', true);
@@ -812,19 +875,31 @@
         }
 
         const btnToolToggle = document.getElementById('btn-tool-toggle'), toolbarItems = document.getElementById('toolbar-items'); let toolbarOpen = true;
-        btnToolToggle.addEventListener('click', () => { toolbarOpen = !toolbarOpen; toolbarItems.classList.toggle('collapsed', !toolbarOpen); btnToolToggle.classList.toggle('active', toolbarOpen); });
+        btnToolToggle.addEventListener('click', () => {
+          toolbarOpen = !toolbarOpen;
+          toolbarItems.classList.toggle('collapsed', !toolbarOpen);
+          btnToolToggle.classList.toggle('active', toolbarOpen);
+          btnToolToggle.textContent = toolbarOpen ? '<' : '>';
+        });
         const btnTheme = document.getElementById('btn-theme'); let isDay = false;
         btnTheme.addEventListener('click', () => {
-          isDay = !isDay; btnTheme.textContent = isDay ? '☀' : '☾'; btnTheme.classList.toggle('active', isDay);
-          if (isDay) { scene.background.set(0xebe6de); scene.fog.color.set(0xebe6de); ambientLight.intensity = 0.65; sunLight.intensity = 1.05; hemiLight.intensity = 0.55; renderer.toneMappingExposure = 0.98; }
-          else { scene.background.set(0x2a231e); scene.fog.color.set(0x2a231e); ambientLight.intensity = 0.28; sunLight.intensity = 0.72; hemiLight.intensity = 0.28; renderer.toneMappingExposure = 0.78; }
+          isDay = !isDay;
+          btnTheme.textContent = isDay ? '☀️' : '🌙';
+          btnTheme.classList.toggle('active', isDay);
+          if (isDay) {
+            scene.background.set(0xebe6de); scene.fog.color.set(0xebe6de);
+            ambientLight.intensity = 0.65; sunLight.intensity = 1.05; hemiLight.intensity = 0.55; renderer.toneMappingExposure = 0.98;
+          } else {
+            scene.background.set(0x2a231e); scene.fog.color.set(0x2a231e);
+            ambientLight.intensity = 0.28; sunLight.intensity = 0.72; hemiLight.intensity = 0.28; renderer.toneMappingExposure = 0.78;
+          }
           updateMirror();
         });
-        btnAngle.addEventListener('click', () => { angleIdx = (angleIdx + 1) % angleSteps.length; angleLabel.textContent = angleSteps[angleIdx].label; applyPreset(angleSteps[angleIdx].key, false); });
+        btnAngle.addEventListener('click', () => { angleIdx = (angleIdx + 1) % angleSteps.length; updateAngleTitle(); applyPreset(angleSteps[angleIdx].key, false); });
         function isExcludedFromXray(obj) { let cur = obj; while (cur) { if (cur.userData && cur.userData.noXray) return true; cur = cur.parent; } return false; }
-        let xrayMode = false, xrayBuilt = false; const xrayEntries = [], btnXray = document.getElementById('btn-xray'), xrayLabel = document.getElementById('xray-label');
+        let xrayMode = false, xrayBuilt = false; const xrayEntries = [], btnXray = document.getElementById('btn-xray');
         btnXray.addEventListener('click', () => {
-          xrayMode = !xrayMode; btnXray.classList.toggle('active', xrayMode); xrayLabel.textContent = xrayMode ? '30%' : '100%';
+          xrayMode = !xrayMode; btnXray.classList.toggle('active', xrayMode);
           if (!xrayBuilt) {
             xrayBuilt = true; const transMatCache = new Map(), edgeGeoCache = new Map(), edgeMatCache = new Map();
             scene.traverse((obj) => {
@@ -843,10 +918,17 @@
         btnLight.addEventListener('click', () => { lightsVisible = !lightsVisible; indirectLightObjects.forEach((o) => { o.visible = lightsVisible; }); outerWallLinkedLights.forEach((o) => { o.visible = lightsVisible && wallVisible; }); btnLight.classList.toggle('active', lightsVisible); updateMirror(); });
         let wallVisible = true; const btnWall = document.getElementById('btn-wall');
         btnWall.addEventListener('click', () => { wallVisible = !wallVisible; wallWindowObjects.forEach((o) => { o.visible = wallVisible; }); outerWallLinkedLights.forEach((o) => { o.visible = lightsVisible && wallVisible; }); btnWall.classList.toggle('active', wallVisible); updateMirror(); });
-        let ceilingVisible = true; const btnCeiling = document.getElementById('btn-ceiling');
-        btnCeiling.addEventListener('click', () => { ceilingVisible = !ceilingVisible; ceilingGroup.visible = ceilingVisible; btnCeiling.classList.toggle('active', ceilingVisible); });
-        let floorVisible = true; const btnFloor = document.getElementById('btn-floor');
-        btnFloor.addEventListener('click', () => { floorVisible = !floorVisible; floorObjects.forEach((o) => { o.visible = floorVisible; }); btnFloor.classList.toggle('active', floorVisible); });
+        let ceilingVisible = true;
+        const btnCeiling = document.getElementById('btn-ceiling');
+        const iconCeilingOn = document.getElementById('icon-ceiling-on');
+        const iconCeilingOff = document.getElementById('icon-ceiling-off');
+        btnCeiling.addEventListener('click', () => {
+          ceilingVisible = !ceilingVisible;
+          ceilingGroup.visible = ceilingVisible;
+          btnCeiling.classList.toggle('active', ceilingVisible);
+          iconCeilingOn.classList.toggle('hidden', !ceilingVisible);
+          iconCeilingOff.classList.toggle('hidden', ceilingVisible);
+        });
         let propsVisible = true; const btnProps = document.getElementById('btn-props');
         btnProps.addEventListener('click', () => { propsVisible = !propsVisible; propObjects.forEach((o) => { o.visible = propsVisible; }); btnProps.classList.toggle('active', propsVisible); updateMirror(); });
         let dimVisible = true; const btnDim = document.getElementById('btn-dim');
@@ -874,9 +956,15 @@
           if (doorState.slide2) doorState.slide2.position.x = 4.10 + doorState.slide2Prog * 0.80;
           renderer.render(scene, camera);
         }
+        renderer.render(scene, camera);
         animate();
       } catch (err) { console.error(err); showError(err?.message || String(err)); }
-    };
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initViewer);
+    } else {
+      initViewer();
+    }
   </script>
 </body>
 </html>
