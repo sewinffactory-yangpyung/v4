@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -12,17 +12,18 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body, html {
+    html, body {
       margin: 0;
       padding: 0;
       width: 100%;
       height: 100%;
       overflow: hidden;
       font-family: 'Noto Sans KR', 'Inter', sans-serif;
-      background-color: #9c826e;
+      background-color: #ebe6de;
       user-select: none;
       -webkit-user-select: none;
       touch-action: none;
+      transition: background-color 0.25s ease;
     }
     #canvas-container {
       width: 100%;
@@ -37,94 +38,121 @@
       outline: none;
     }
 
-    /* Top-left label box */
-    #top-label {
+    /* 3D Dimension Labels Layer */
+    #dim-labels-layer {
       position: fixed;
-      top: 16px;
-      left: 16px;
-      z-index: 20;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 10;
+    }
+    .dim-label {
+      position: absolute;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      background: rgba(255, 255, 255, 0.94);
+      color: #1f2421;
+      border: 1px solid rgba(46, 68, 56, 0.35);
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1.5px 5px;
+      border-radius: 4px;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.10);
+      letter-spacing: -0.01em;
+    }
+    .dim-label.accent {
       background: #2e4438;
       color: #ffffff;
-      border-radius: 10px;
-      padding: 10px 14px;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+      border-color: #2e4438;
+      font-size: 10.5px;
+      padding: 2px 6px;
+    }
+    .dim-label.sub {
+      background: rgba(247, 245, 240, 0.92);
+      color: #374151;
+      border-color: rgba(55, 65, 81, 0.28);
+      font-size: 9.5px;
+    }
+
+    /* Top-left label box (30% reduced compact size) */
+    #top-label {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 30;
+      background: #2e4438;
+      color: #ffffff;
+      border-radius: 7px;
+      padding: 7px 10px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.20);
       pointer-events: none;
       display: inline-flex;
       flex-direction: column;
       align-items: flex-start;
-      gap: 2px;
+      gap: 1.5px;
       width: max-content;
-      transition: opacity 0.2s ease, visibility 0.2s ease;
-    }
-    #top-label.hidden-label {
-      opacity: 0;
-      visibility: hidden;
     }
     #label-title {
-      font-size: 18px;
+      font-size: 13px;
       font-weight: 700;
-      line-height: 1.25;
+      line-height: 1.2;
       color: #ffffff;
       white-space: nowrap;
       letter-spacing: -0.02em;
     }
     #label-dim {
-      font-size: 11px;
+      font-size: 9px;
       font-weight: 400;
-      line-height: 1.3;
-      color: rgba(255, 255, 255, 0.78);
+      line-height: 1.2;
+      color: rgba(255, 255, 255, 0.80);
       white-space: nowrap;
       font-family: 'Inter', 'Noto Sans KR', sans-serif;
     }
 
-    /* Bottom-left collapsible toolbar (scaled down 30%) */
+    /* Bottom-left collapsible toolbar (7 buttons, 30% reduced) */
     #bottom-toolbar {
       position: fixed;
-      bottom: 16px;
-      left: 16px;
-      z-index: 20;
+      bottom: 14px;
+      left: 14px;
+      z-index: 30;
       background: rgba(46, 68, 56, 0.94);
-      border-radius: 20px;
-      padding: 6px;
+      border-radius: 13px;
+      padding: 4px;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      gap: 4px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.26);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
-      transform: scale(0.7);
-      transform-origin: bottom left;
     }
     .tb-btn {
       appearance: none;
       border: none;
+      outline: none;
       background: rgba(255, 255, 255, 0.14);
       color: #ffffff;
       font-family: 'Noto Sans KR', 'Inter', sans-serif;
-      font-size: 13px;
+      font-size: 15px;
       font-weight: 700;
-      height: 44px;
-      min-width: 44px;
-      padding: 0 14px;
-      border-radius: 12px;
+      width: 31px;
+      height: 31px;
+      padding: 0;
+      border-radius: 9px;
       cursor: pointer;
-      white-space: nowrap;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      line-height: 1;
+      flex-shrink: 0;
       transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease;
     }
-    .tb-btn.icon-btn {
-      width: 44px;
-      padding: 0;
-      font-size: 19px;
-      line-height: 1;
-    }
     .tb-btn:hover {
-      background: rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.24);
     }
     .tb-btn:active {
-      transform: scale(0.95);
+      transform: scale(0.93);
     }
     .tb-btn.active {
       background: #ffffff;
@@ -136,11 +164,11 @@
     #toolbar-items {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       overflow: hidden;
-      transition: max-width 0.25s ease, opacity 0.2s ease;
-      max-width: 520px;
+      max-width: 300px;
       opacity: 1;
+      transition: max-width 0.22s ease, opacity 0.18s ease;
     }
     #bottom-toolbar.collapsed {
       gap: 0;
@@ -151,23 +179,15 @@
       pointer-events: none;
     }
 
-    /* Bottom-right U-turn return button (scaled down 30%, borderless solid forest green matching toolbar height) */
+    /* Bottom-right return button (only visible in focused view) */
     #bottom-return {
       position: fixed;
-      bottom: 16px;
-      right: 16px;
-      z-index: 20;
-      background: transparent;
-      border: none;
-      outline: none;
-      box-shadow: none;
-      padding: 0;
-      margin: 0;
+      bottom: 14px;
+      right: 14px;
+      z-index: 30;
       display: none;
       align-items: center;
       justify-content: center;
-      transform: scale(0.7);
-      transform-origin: bottom right;
     }
     #bottom-return.is-active {
       display: inline-flex;
@@ -176,52 +196,54 @@
       appearance: none;
       border: none;
       outline: none;
-      box-shadow: none;
-      background: #2e4438;
+      background: rgba(46, 68, 56, 0.94);
       color: #ffffff;
-      width: 56px;
-      height: 56px;
+      width: 39px;
+      height: 39px;
       padding: 0;
-      border-radius: 16px;
+      border-radius: 10px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.26);
       transition: opacity 0.16s ease, transform 0.12s ease;
     }
     #btn-return-full:hover {
-      opacity: 0.9;
+      opacity: 0.92;
     }
     #btn-return-full:active {
-      transform: scale(0.95);
+      transform: scale(0.93);
     }
   </style>
 </head>
 <body>
   <div id="canvas-container"></div>
+  <div id="dim-labels-layer"></div>
 
-  <!-- Top-left label box -->
+  <!-- Top-left compact label box -->
   <div id="top-label">
     <div id="label-title">1500 부자재장</div>
     <div id="label-dim">(1,500 X 900 X 1,500)</div>
   </div>
 
-  <!-- Bottom-left collapsible toolbar -->
+  <!-- Bottom-left collapsible toolbar (7 buttons, fixed order) -->
   <div id="bottom-toolbar">
-    <button id="btn-collapse" class="tb-btn icon-btn" title="도구모음 접기/펴기">🛠️</button>
+    <button id="btn-collapse" class="tb-btn" title="도구모음 접기/펴기">&lt;</button>
     <div id="toolbar-items">
-      <button id="btn-bg" class="tb-btn icon-btn" title="배경 밝게/어둡게">🌙</button>
-      <button id="btn-label" class="tb-btn icon-btn active" title="라벨 보이기/가리기">📐</button>
-      <button id="btn-explode" class="tb-btn" title="분리 보기">분리</button>
-      <button id="btn-transparent" class="tb-btn" title="투시도">투시</button>
-      <button id="btn-led" class="tb-btn active" title="간접등 켜기/끄기">간접등</button>
+      <button id="btn-bg" class="tb-btn" title="다크/라이트 모드 전환">🌙</button>
+      <button id="btn-explode" class="tb-btn" title="구성물 분리/합치기">⛓️‍💥</button>
+      <button id="btn-transparent" class="tb-btn" title="투명도(투시/X-ray)">💧</button>
+      <button id="btn-dims" class="tb-btn active" title="3D 치수선 및 라벨">📐</button>
+      <button id="btn-led" class="tb-btn active" title="간접등 ON/OFF">💡</button>
+      <button id="btn-props" class="tb-btn active" title="소품(DP 상품) ON/OFF">🛍</button>
     </div>
   </div>
 
-  <!-- Bottom-right U-turn return button -->
+  <!-- Bottom-right return button (focused view only) -->
   <div id="bottom-return">
     <button id="btn-return-full" title="전체 보기로 돌아가기" aria-label="전체 보기로 돌아가기">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
         <path d="M9 14L4 9l5-5" />
         <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11" />
       </svg>
@@ -245,26 +267,29 @@
     const COLOR_WOOD_BASE = '#784d2a';
     const COLOR_WOOD_GRAIN = '#4c2d15';
     const COLOR_EDGE_LINE = '#2d1a0b';
-    const COLOR_BG_DEFAULT = 0x9c826e;
-    const COLOR_BG_LIGHT = 0xd6cfc2;
+    const COLOR_BG_LIGHT = 0xebe6de;
+    const COLOR_BG_DARK = 0x2a231e;
 
-    let isLightBg = false;
-    let showLabel = true;
+    let isDarkBg = false;
     let isExploded = false;
     let explodeFactor = 0;
     let isTransparent = false;
+    let showDims = true;
     let ledOn = true;
+    let showProps = true;
     let toolbarCollapsed = false;
 
     // null | 'front' | 'back'
     let focusedPart = null;
 
     let scene, camera, renderer, controls;
-    let rootGroup, floorMesh, backWallMesh;
+    let rootGroup, dimLinesGroup;
     let unitGroups = [];
     let drawerRecords = [];
+    let propGroups = [];
     let ledMeshes = [];
     let ledLights = [];
+    let dimLabelSpecs = [];
     let matBody, matEdge, matBack, matHandle, matPegboard, matOutline, matPropOutline, matHit;
     let camTargetPos = null, camTargetLookAt = null, isAnimatingCam = false;
 
@@ -384,13 +409,12 @@
     }
 
     // =========================================================================
-    // 3. SCENE INIT
+    // 3. SCENE INIT (Floating: no floor, wall, grid, or fog)
     // =========================================================================
     function init() {
       const container = document.getElementById('canvas-container');
       scene = new THREE.Scene();
-      scene.background = new THREE.Color(COLOR_BG_DEFAULT);
-      scene.fog = new THREE.Fog(COLOR_BG_DEFAULT, 12, 30);
+      scene.background = new THREE.Color(COLOR_BG_LIGHT);
 
       camera = new THREE.PerspectiveCamera(35, container.clientWidth / container.clientHeight, 0.05, 60);
       renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -412,7 +436,7 @@
       controls.enableZoom = true;
       controls.minDistance = 0.8;
       controls.maxDistance = 14;
-      controls.maxPolarAngle = Math.PI / 2 - 0.015;
+      controls.maxPolarAngle = Math.PI - 0.05;
       controls.mouseButtons = {
         LEFT: THREE.MOUSE.ROTATE,
         MIDDLE: null,
@@ -426,6 +450,7 @@
 
       renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
 
+      // Preserved lighting
       scene.add(new THREE.HemisphereLight(0xffffff, 0xd9d3c7, 0.80));
       const key = new THREE.DirectionalLight(0xfff8ed, 0.85);
       key.position.set(4.0, 6.2, 5.0);
@@ -443,27 +468,14 @@
       fill.position.set(-4.0, 3.0, -3.5);
       scene.add(fill);
 
-      floorMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(30, 30),
-        new THREE.MeshStandardMaterial({ color: COLOR_BG_DEFAULT, roughness: 0.96 })
-      );
-      floorMesh.rotation.x = -Math.PI / 2;
-      floorMesh.receiveShadow = true;
-      scene.add(floorMesh);
-
-      backWallMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(30, 14),
-        new THREE.MeshStandardMaterial({ color: COLOR_BG_DEFAULT, roughness: 0.96 })
-      );
-      backWallMesh.position.set(0, 7, -1.6);
-      backWallMesh.receiveShadow = true;
-      scene.add(backWallMesh);
-
       rootGroup = new THREE.Group();
+      dimLinesGroup = new THREE.Group();
       scene.add(rootGroup);
+      scene.add(dimLinesGroup);
 
       initMaterials();
       buildFullCabinet();
+      rebuildDimensions();
       moveCameraToFull(true);
       bindEvents();
 
@@ -477,7 +489,7 @@
     }
 
     // =========================================================================
-    // 4. FURNITURE BUILDERS
+    // 4. FURNITURE BUILDERS (Exact geometry & dimensions preserved)
     // =========================================================================
     function createPanel(w, h, d, x, y, z, mat = matBody) {
       const geo = new THREE.BoxGeometry(w, h, d);
@@ -532,7 +544,9 @@
           pGroup.add(item);
         }
       }
+      pGroup.visible = showProps;
       parent.add(pGroup);
+      propGroups.push(pGroup);
     }
 
     function buildNotions1500(seed, unitId) {
@@ -656,7 +670,92 @@
     }
 
     // =========================================================================
-    // 5. LABEL & FOCUS / RETURN CONTROLS
+    // 5. 3D DIMENSION LINES & LABELS (Overall + Drawer Widths + Shelf Heights)
+    // =========================================================================
+    function clearGroup(g) { while (g.children.length) g.remove(g.children[0]); }
+
+    function addDimLine(p1, p2, labelText, style = 'normal') {
+      const color = style === 'accent' ? 0x2e4438 : 0x6b7280;
+      const mat = new THREE.LineBasicMaterial({ color });
+      dimLinesGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([p1, p2]), mat));
+      const tick = 0.022;
+      const dir = new THREE.Vector3().subVectors(p2, p1).normalize();
+      const perp = Math.abs(dir.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
+      [p1, p2].forEach(pt => {
+        dimLinesGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([
+          pt.clone().addScaledVector(perp, -tick),
+          pt.clone().addScaledVector(perp, tick)
+        ]), mat));
+      });
+      const el = document.createElement('div');
+      el.className = 'dim-label' + (style === 'accent' ? ' accent' : (style === 'sub' ? ' sub' : ''));
+      el.textContent = labelText;
+      document.getElementById('dim-labels-layer').appendChild(el);
+      dimLabelSpecs.push({ pos: new THREE.Vector3().addVectors(p1, p2).multiplyScalar(0.5), el });
+    }
+
+    function rebuildDimensions() {
+      clearGroup(dimLinesGroup);
+      document.getElementById('dim-labels-layer').innerHTML = '';
+      dimLabelSpecs = [];
+
+      const isSingle = focusedPart !== null;
+      const halfD = isSingle ? UNIT_D / 2 : UNIT_D;
+      const zFront = halfD + 0.14;
+      const lineStyle = isSingle ? 'normal' : 'accent';
+
+      // Overall width & height
+      addDimLine(new THREE.Vector3(-W / 2, H + 0.16, zFront), new THREE.Vector3(W / 2, H + 0.16, zFront), '1,500', lineStyle);
+      addDimLine(new THREE.Vector3(-W / 2 - 0.18, 0, 0), new THREE.Vector3(-W / 2 - 0.18, H, 0), '1,500', lineStyle);
+
+      // Overall depth
+      if (isSingle) {
+        addDimLine(new THREE.Vector3(W / 2 + 0.16, 0.02, -UNIT_D / 2), new THREE.Vector3(W / 2 + 0.16, 0.02, UNIT_D / 2), '450', 'normal');
+      } else {
+        addDimLine(new THREE.Vector3(W / 2 + 0.16, 0.02, -UNIT_D), new THREE.Vector3(W / 2 + 0.16, 0.02, UNIT_D), '900', 'accent');
+      }
+
+      // Horizontal partition / shelf heights (right side front edge)
+      const xRightH = W / 2 + 0.12;
+      const zRightH = halfD + 0.04;
+      addDimLine(new THREE.Vector3(xRightH, 0, zRightH), new THREE.Vector3(xRightH, DRAWER_H, zRightH), '300', 'sub');
+      addDimLine(new THREE.Vector3(xRightH, DRAWER_H, zRightH), new THREE.Vector3(xRightH, H - FASCIA_H, zRightH), '1,050', 'sub');
+      addDimLine(new THREE.Vector3(xRightH, H - FASCIA_H, zRightH), new THREE.Vector3(xRightH, H, zRightH), '150', 'sub');
+
+      // Drawer widths (2 equal drawers: 726mm each)
+      const innerW = W - 2 * PANEL_T;
+      const dGap = 4 * MM;
+      const dW = (innerW - dGap * 3) / 2;
+      const dY = -0.05;
+      const zDrawer = halfD + 0.05;
+      addDimLine(new THREE.Vector3(-dW - dGap / 2, dY, zDrawer), new THREE.Vector3(-dGap / 2, dY, zDrawer), '726', 'sub');
+      addDimLine(new THREE.Vector3(dGap / 2, dY, zDrawer), new THREE.Vector3(dW + dGap / 2, dY, zDrawer), '726', 'sub');
+
+      dimLinesGroup.visible = showDims;
+      updateDimensionLabels();
+    }
+
+    function updateDimensionLabels() {
+      const layer = document.getElementById('dim-labels-layer');
+      layer.style.display = showDims ? 'block' : 'none';
+      if (!showDims) return;
+      const cw = renderer.domElement.clientWidth;
+      const ch = renderer.domElement.clientHeight;
+      const v = new THREE.Vector3();
+      dimLabelSpecs.forEach(item => {
+        v.copy(item.pos).project(camera);
+        if (v.z > 1) {
+          item.el.style.opacity = '0';
+          return;
+        }
+        item.el.style.opacity = '1';
+        item.el.style.left = `${(v.x * 0.5 + 0.5) * cw}px`;
+        item.el.style.top = `${(v.y * -0.5 + 0.5) * ch}px`;
+      });
+    }
+
+    // =========================================================================
+    // 6. LABEL & FOCUS / RETURN CONTROLS
     // =========================================================================
     function updateTopLabel() {
       const titleEl = document.getElementById('label-title');
@@ -674,8 +773,8 @@
     }
 
     function moveCameraToFull(instant = false) {
-      const targetPos = new THREE.Vector3(2.1, 1.75, 3.2);
-      const targetLook = new THREE.Vector3(0.0, 0.78, 0.0);
+      const targetPos = new THREE.Vector3(2.2, 1.8, 3.4);
+      const targetLook = new THREE.Vector3(0.0, 0.75, 0.0);
       if (instant) {
         camera.position.copy(targetPos);
         controls.target.copy(targetLook);
@@ -698,8 +797,9 @@
         }
       });
       updateTopLabel();
+      rebuildDimensions();
       document.getElementById('bottom-return').classList.add('is-active');
-      camTargetPos = new THREE.Vector3(1.55, 1.25, 2.35);
+      camTargetPos = new THREE.Vector3(1.65, 1.3, 2.5);
       camTargetLookAt = new THREE.Vector3(0, 0.75, 0);
       isAnimatingCam = true;
     }
@@ -714,13 +814,20 @@
         u.position.z = u.userData.baseZ + u.userData.explodeOffsetZ * explodeFactor;
       });
       updateTopLabel();
+      rebuildDimensions();
       document.getElementById('bottom-return').classList.remove('is-active');
       moveCameraToFull(false);
     }
 
     // =========================================================================
-    // 6. EVENTS
+    // 7. EVENTS
     // =========================================================================
+    function stopAllPropagation(el) {
+      ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'click'].forEach(evt => {
+        el.addEventListener(evt, e => e.stopPropagation());
+      });
+    }
+
     function bindEvents() {
       const dom = renderer.domElement;
 
@@ -744,43 +851,36 @@
       });
 
       const toolbar = document.getElementById('bottom-toolbar');
-      toolbar.addEventListener('pointerdown', e => e.stopPropagation());
-      toolbar.addEventListener('pointerup', e => e.stopPropagation());
+      const returnWrap = document.getElementById('bottom-return');
+      stopAllPropagation(toolbar);
+      stopAllPropagation(returnWrap);
 
-      // 1) Collapse/Expand toolbar
-      document.getElementById('btn-collapse').addEventListener('click', () => {
+      // 1) Collapse/Expand toolbar (< / >)
+      document.getElementById('btn-collapse').addEventListener('click', (e) => {
         toolbarCollapsed = !toolbarCollapsed;
         toolbar.classList.toggle('collapsed', toolbarCollapsed);
+        e.currentTarget.innerHTML = toolbarCollapsed ? '&gt;' : '&lt;';
       });
 
-      // 2) Toggle dark/light background
+      // 2) Toggle Dark/Light Mode (🌙 / ☀️)
       document.getElementById('btn-bg').addEventListener('click', (e) => {
-        isLightBg = !isLightBg;
-        const col = isLightBg ? COLOR_BG_LIGHT : COLOR_BG_DEFAULT;
+        isDarkBg = !isDarkBg;
+        const col = isDarkBg ? COLOR_BG_DARK : COLOR_BG_LIGHT;
         scene.background.setHex(col);
-        scene.fog.color.setHex(col);
-        floorMesh.material.color.setHex(col);
-        backWallMesh.material.color.setHex(col);
-        document.body.style.backgroundColor = isLightBg ? '#d6cfc2' : '#9c826e';
-        e.currentTarget.textContent = isLightBg ? '☀️' : '🌙';
-        e.currentTarget.classList.toggle('active', isLightBg);
+        document.body.style.backgroundColor = isDarkBg ? '#2a231e' : '#ebe6de';
+        e.currentTarget.textContent = isDarkBg ? '☀️' : '🌙';
+        e.currentTarget.classList.toggle('active', isDarkBg);
       });
 
-      // 3) Toggle top-left label visibility
-      document.getElementById('btn-label').addEventListener('click', (e) => {
-        showLabel = !showLabel;
-        document.getElementById('top-label').classList.toggle('hidden-label', !showLabel);
-        e.currentTarget.classList.toggle('active', showLabel);
-      });
-
-      // 4) Toggle explode view
+      // 3) Toggle Explode/Merge (⛓️‍💥 / 🔗)
       document.getElementById('btn-explode').addEventListener('click', (e) => {
         if (focusedPart) returnToFullView();
         isExploded = !isExploded;
+        e.currentTarget.textContent = isExploded ? '🔗' : '⛓️‍💥';
         e.currentTarget.classList.toggle('active', isExploded);
       });
 
-      // 5) Toggle 30% transparency
+      // 4) Toggle Transparency / X-ray (💧)
       document.getElementById('btn-transparent').addEventListener('click', (e) => {
         isTransparent = !isTransparent;
         [matBody, matEdge, matBack, matPegboard].forEach(m => {
@@ -792,7 +892,15 @@
         e.currentTarget.classList.toggle('active', isTransparent);
       });
 
-      // 6) Toggle indirect LED light bar & point lights
+      // 5) Toggle 3D Dimensions & Labels (📐)
+      document.getElementById('btn-dims').addEventListener('click', (e) => {
+        showDims = !showDims;
+        dimLinesGroup.visible = showDims;
+        updateDimensionLabels();
+        e.currentTarget.classList.toggle('active', showDims);
+      });
+
+      // 6) Toggle Indirect LED (💡)
       document.getElementById('btn-led').addEventListener('click', (e) => {
         ledOn = !ledOn;
         ledMeshes.forEach(m => m.material.color.setHex(ledOn ? 0xffd24c : 0x555555));
@@ -800,10 +908,14 @@
         e.currentTarget.classList.toggle('active', ledOn);
       });
 
-      // Bottom-right U-turn return button
-      const returnWrap = document.getElementById('bottom-return');
-      returnWrap.addEventListener('pointerdown', e => e.stopPropagation());
-      returnWrap.addEventListener('pointerup', e => e.stopPropagation());
+      // 7) Toggle Pegboard Props (🛍)
+      document.getElementById('btn-props').addEventListener('click', (e) => {
+        showProps = !showProps;
+        propGroups.forEach(g => { g.visible = showProps; });
+        e.currentTarget.classList.toggle('active', showProps);
+      });
+
+      // Bottom-right return button
       document.getElementById('btn-return-full').addEventListener('click', () => {
         returnToFullView();
       });
@@ -852,7 +964,7 @@
     }
 
     // =========================================================================
-    // 7. ANIMATION LOOP
+    // 8. ANIMATION LOOP
     // =========================================================================
     function animate() {
       requestAnimationFrame(animate);
@@ -885,6 +997,7 @@
 
       controls.update();
       renderer.render(scene, camera);
+      updateDimensionLabels();
     }
 
     window.addEventListener('load', init);
