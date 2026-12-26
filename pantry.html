@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -39,7 +39,7 @@
       outline: none;
     }
 
-    /* 1. 좌측 상단 라벨 박스 */
+    /* 좌측 상단 라벨 박스 */
     #top-label-box {
       position: fixed;
       top: 16px;
@@ -53,7 +53,6 @@
       flex-direction: column;
       align-items: flex-start;
       pointer-events: auto;
-      transition: opacity 0.2s ease;
     }
     #label-title {
       color: #ffffff;
@@ -73,7 +72,7 @@
       font-family: 'Inter', 'Noto Sans KR', sans-serif;
     }
 
-    /* 2. 하단 도구모음 바 (좌측 끝 정렬 고정, 20% 축소 사이즈) */
+    /* 하단 도구모음 바 (좌측 끝 정렬, 20% 축소) */
     #bottom-toolbar {
       position: fixed;
       bottom: 16px;
@@ -124,18 +123,15 @@
       width: 34px;
       padding: 0;
       font-size: 14px;
-      font-weight: 700;
     }
     #toolbar-items {
       display: flex;
       align-items: center;
       gap: 5px;
     }
-    #toolbar-items.collapsed {
-      display: none;
-    }
+    #toolbar-items.collapsed { display: none; }
 
-    /* 3D 공간 치수선 & 라벨 */
+    /* 3D 공간 라벨 & 치수선 */
     #dim-labels-layer {
       position: absolute;
       inset: 0;
@@ -148,7 +144,7 @@
       transform: translate(-50%, -50%);
       background: rgba(255, 255, 255, 0.94);
       color: #1f2421;
-      border: 1px solid rgba(46, 68, 56, 0.30);
+      border: 1px solid rgba(46, 68, 56, 0.3);
       font-family: 'Inter', 'Noto Sans KR', sans-serif;
       font-size: 10.5px;
       font-weight: 600;
@@ -184,7 +180,6 @@
   </style>
 </head>
 <body>
-  <!-- 3D Viewport -->
   <div id="canvas-container">
     <div id="dim-labels-layer"></div>
   </div>
@@ -192,10 +187,10 @@
   <!-- 좌측 상단 라벨 메뉴 -->
   <div id="top-label-box">
     <div id="label-title">팬트리장</div>
-    <div id="label-dim">(4,450 X 300 X 2,400)</div>
+    <div id="label-dim">(4,450 X 400 X 2,400)</div>
   </div>
 
-  <!-- 하단 도구모음 메뉴 (좌측 끝 정렬, 접기/펴기 가능, 6개 버튼) -->
+  <!-- 하단 도구모음 메뉴 (좌측 정렬, 접기/펴기 가능) -->
   <div id="bottom-toolbar">
     <button id="btn-collapse" class="tb-btn icon-btn" title="도구모음 접기/펴기">🛠</button>
     <div id="toolbar-items">
@@ -209,32 +204,28 @@
 
   <script>
     // =========================================================================
-    // 1. CONSTANTS & EXACT SPECIFICATIONS (1 unit = 1000 mm = 1 m)
-    //    전체 깊이 D = 300mm 변경 적용
+    // 1. CONSTANTS & SPECIFICATIONS (1 unit = 1000 mm = 1 m)
     // =========================================================================
     const MM = 0.001;
     const PANEL_T = 18 * MM;
     const BACK_T = 9 * MM;
-    const D = 300 * MM; // 500mm -> 300mm 변경
+    const D = 400 * MM;
     const H = 2400 * MM;
-    const TOTAL_W = 4450 * MM; // 800 + 400 + 800 + 800 + 800 + 850
+    const TOTAL_W = 4450 * MM;
     const SEPARATE_GAP = 260 * MM;
+    const MAX_SLIDE_OFFSET = 340 * MM;
+    const MAX_DOOR_ANGLE = Math.PI * 0.56;
 
     const UNIT_DEFS = [
-      { id: 'desk',   label: '책상+수납장', wMM: 800, dimText: '(800 X 300 X 2,400)' },
-      { id: 'unitA',  label: '수납장 A',    wMM: 400, dimText: '(400 X 300 X 2,400)' },
-      { id: 'unitB1', label: '수납장B-1',   wMM: 800, dimText: '(800 X 300 X 2,400)' },
-      { id: 'unitB2', label: '수납장B-2',   wMM: 800, dimText: '(800 X 300 X 2,400)' },
-      { id: 'unitC',  label: '수납장 C',    wMM: 800, dimText: '(800 X 300 X 2,400)' },
-      { id: 'unitD',  label: '수납장 D',    wMM: 850, dimText: '(850 X 300 X 2,400)' }
+      { id: 'desk',   label: '책상+수납장', wMM: 800, dimText: '(800 X 400 X 2,400)' },
+      { id: 'unitA',  label: '수납장 A',    wMM: 400, dimText: '(400 X 400 X 2,400)' },
+      { id: 'unitB1', label: '수납장B-1',   wMM: 800, dimText: '(800 X 400 X 2,400)' },
+      { id: 'unitB2', label: '수납장B-2',   wMM: 800, dimText: '(800 X 400 X 2,400)' },
+      { id: 'unitC',  label: '수납장 C',    wMM: 800, dimText: '(800 X 400 X 2,400)' },
+      { id: 'unitD',  label: '수납장 D',    wMM: 850, dimText: '(850 X 400 X 2,400)' }
     ];
 
-    // 가동부 최대 개폐량 (D=300mm 기준 비례 조정)
-    const MAX_DRAWER_OFFSET = 220 * MM;
-    const MAX_BOX_OFFSET = 250 * MM;
-    const MAX_DOOR_ANGLE = THREE.MathUtils.degToRad(105); // 105도 외향 개방
-
-    // 상태 변수
+    // UI 상태
     let isLightBg = false;
     let showLabels = true;
     let isSeparated = false;
@@ -252,21 +243,20 @@
     let interactiveHitMeshes = [];
     let drawerStates = {};
     let boxStates = {};
-    let doorStates = {}; // { desk: { leftPivot, rightPivot, open, currentAngle } }
+    let doorStates = {};
     let ledMeshes = [];
     let ledLights = [];
-    let matBody, matEdge, matBack, matHandle, matOutline, matPropOutline;
+    let matBody, matEdge, matBack, matHandle, matOutline;
     let dimLabelSpecs = [];
     let camTargetPos = null, camTargetLookAt = null, isAnimatingCam = false;
 
-    // 포인터 클릭/탭 판별 (10px 이내)
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     let pointerDownPos = { x: 0, y: 0 };
     let lastBgTapTime = 0;
 
     // =========================================================================
-    // 2. PROCEDURAL WOOD TEXTURE (오크 우드 톤 #784d2a / #4c2d15)
+    // 2. MATERIALS & OAK WOOD TEXTURE (#784d2a / #4c2d15)
     // =========================================================================
     function createWoodTexture(baseHex, grainHex, contrast = 0.32) {
       const canvas = document.createElement('canvas');
@@ -278,8 +268,7 @@
       ctx.globalAlpha = contrast * 0.30;
       for (let i = 0; i < 180; i++) {
         ctx.fillStyle = i % 4 === 0 ? '#ffffff' : grainHex;
-        const thickness = 1 + Math.random();
-        ctx.fillRect(Math.random() * 512, 0, thickness, 512);
+        ctx.fillRect(Math.random() * 512, 0, 1 + Math.random(), 512);
       }
       ctx.globalAlpha = 1;
       const tex = new THREE.CanvasTexture(canvas);
@@ -295,39 +284,12 @@
         map: createWoodTexture('#784d2a', '#4c2d15', 0.32),
         color: 0xffffff,
         roughness: 0.68,
-        metalness: 0.03,
-        transparent: false,
-        opacity: 1.0
+        metalness: 0.03
       });
-      matEdge = new THREE.MeshStandardMaterial({
-        color: 0x5c391d,
-        roughness: 0.60,
-        metalness: 0.04,
-        transparent: false,
-        opacity: 1.0
-      });
-      matBack = new THREE.MeshStandardMaterial({
-        color: 0x4c2d15,
-        roughness: 0.88,
-        metalness: 0,
-        transparent: false,
-        opacity: 1.0
-      });
-      matHandle = new THREE.MeshStandardMaterial({
-        color: 0x262626,
-        roughness: 0.35,
-        metalness: 0.72,
-        transparent: false,
-        opacity: 1.0
-      });
-      // 경계선: #2d1a0b (짙은 갈색, 흐리게 처리 opacity 0.45)
+      matEdge = new THREE.MeshStandardMaterial({ color: 0x5c391d, roughness: 0.60, metalness: 0.04 });
+      matBack = new THREE.MeshStandardMaterial({ color: 0x4c2d15, roughness: 0.88, metalness: 0 });
+      matHandle = new THREE.MeshStandardMaterial({ color: 0x262626, roughness: 0.35, metalness: 0.72 });
       matOutline = new THREE.LineBasicMaterial({
-        color: new THREE.Color('#2d1a0b').convertSRGBToLinear(),
-        toneMapped: false,
-        transparent: true,
-        opacity: 0.45
-      });
-      matPropOutline = new THREE.LineBasicMaterial({
         color: new THREE.Color('#2d1a0b').convertSRGBToLinear(),
         toneMapped: false,
         transparent: true,
@@ -336,7 +298,7 @@
     }
 
     // =========================================================================
-    // 3. SCENE INIT & THEME
+    // 3. SCENE & EVENTS
     // =========================================================================
     function applyBgTheme() {
       const bgHex = isLightBg ? '#cbb7a7' : '#9c826e';
@@ -356,13 +318,8 @@
       scene.add(gridHelper);
 
       const btn = document.getElementById('btn-bg-theme');
-      if (isLightBg) {
-        btn.textContent = '☀️';
-        btn.classList.add('active');
-      } else {
-        btn.textContent = '🌙';
-        btn.classList.remove('active');
-      }
+      btn.textContent = isLightBg ? '☀️' : '🌙';
+      btn.classList.toggle('active', isLightBg);
     }
 
     function updateTopLabel() {
@@ -370,7 +327,7 @@
       const dimEl = document.getElementById('label-dim');
       if (selectedUnitId === 'all') {
         titleEl.textContent = '팬트리장';
-        dimEl.textContent = '(4,450 X 300 X 2,400)';
+        dimEl.textContent = '(4,450 X 400 X 2,400)';
       } else {
         const def = UNIT_DEFS.find(u => u.id === selectedUnitId);
         if (def) {
@@ -395,7 +352,6 @@
       renderer.toneMappingExposure = 1.06;
       container.appendChild(renderer.domElement);
 
-      // 조작 액션: 지정된 PC/모바일 액션만 허용
       controls = new THREE.OrbitControls(camera, renderer.domElement);
       controls.enableDamping = true;
       controls.dampingFactor = 0.06;
@@ -404,18 +360,10 @@
       controls.minDistance = 0.8;
       controls.maxDistance = 18;
       controls.maxPolarAngle = Math.PI / 2 - 0.015;
-      controls.mouseButtons = {
-        LEFT: THREE.MOUSE.ROTATE,
-        MIDDLE: null,
-        RIGHT: THREE.MOUSE.PAN
-      };
-      controls.touches = {
-        ONE: THREE.TOUCH.ROTATE,
-        TWO: THREE.TOUCH.DOLLY_PAN
-      };
+      controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: null, RIGHT: THREE.MOUSE.PAN };
+      controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
       controls.addEventListener('start', () => { isAnimatingCam = false; });
 
-      // 우클릭 컨텍스트 메뉴 차단
       renderer.domElement.addEventListener('contextmenu', (e) => e.preventDefault());
 
       // 조명
@@ -425,10 +373,8 @@
       key.castShadow = true;
       key.shadow.mapSize.set(2048, 2048);
       const sd = 5.5;
-      key.shadow.camera.left = -sd;
-      key.shadow.camera.right = sd;
-      key.shadow.camera.top = sd;
-      key.shadow.camera.bottom = -sd;
+      key.shadow.camera.left = -sd; key.shadow.camera.right = sd;
+      key.shadow.camera.top = sd; key.shadow.camera.bottom = -sd;
       key.shadow.bias = -0.0005;
       scene.add(key);
 
@@ -436,7 +382,7 @@
       fill.position.set(-4.5, 3.0, 2.5);
       scene.add(fill);
 
-      // 바닥
+      // 바닥 & 뒷벽
       floorMesh = new THREE.Mesh(
         new THREE.PlaneGeometry(36, 36),
         new THREE.MeshStandardMaterial({ color: 0x9c826e, roughness: 0.92 })
@@ -445,7 +391,6 @@
       floorMesh.receiveShadow = true;
       scene.add(floorMesh);
 
-      // 뒷벽 (D=300mm에 맞춰 위치 자동 반영)
       backWallMesh = new THREE.Mesh(
         new THREE.PlaneGeometry(36, 14),
         new THREE.MeshStandardMaterial({ color: 0x9c826e, roughness: 0.95 })
@@ -464,43 +409,35 @@
       rebuildScene();
       setOverviewCamera();
 
-      // 포인터 클릭/탭 이벤트 (10px 이내 짧은 클릭만 판정)
+      // 포인터 클릭/탭 (10px 이내)
       const dom = renderer.domElement;
       dom.addEventListener('pointerdown', (e) => {
         pointerDownPos.x = e.clientX;
         pointerDownPos.y = e.clientY;
       });
       dom.addEventListener('pointerup', (e) => {
-        const dx = e.clientX - pointerDownPos.x;
-        const dy = e.clientY - pointerDownPos.y;
-        if (Math.hypot(dx, dy) <= 10) {
+        if (Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) <= 10) {
           handleCanvasTap(e);
         }
       });
 
-      // PC ESC 키로 전체 보기 복귀
       window.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && selectedUnitId !== 'all') {
-          selectUnit('all');
-        }
+        if (e.key === 'Escape' && selectedUnitId !== 'all') selectUnit('all');
       });
 
-      // 리사이즈 대응
       window.addEventListener('resize', () => {
         camera.aspect = container.clientWidth / container.clientHeight;
         camera.updateProjectionMatrix();
         renderer.setSize(container.clientWidth, container.clientHeight);
       });
 
-      // UI 요소 포인터 전파 차단
-      const toolbarEl = document.getElementById('bottom-toolbar');
-      toolbarEl.addEventListener('pointerdown', (e) => e.stopPropagation());
-      toolbarEl.addEventListener('pointerup', (e) => e.stopPropagation());
-      const topLabelEl = document.getElementById('top-label-box');
-      topLabelEl.addEventListener('pointerdown', (e) => e.stopPropagation());
-      topLabelEl.addEventListener('pointerup', (e) => e.stopPropagation());
+      // UI 이벤트 전파 차단 및 바인딩
+      ['bottom-toolbar', 'top-label-box'].forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener('pointerdown', (e) => e.stopPropagation());
+        el.addEventListener('pointerup', (e) => e.stopPropagation());
+      });
 
-      // 하단 도구모음 6개 버튼 동작
       document.getElementById('btn-collapse').addEventListener('click', () => {
         isToolbarCollapsed = !isToolbarCollapsed;
         document.getElementById('toolbar-items').classList.toggle('collapsed', isToolbarCollapsed);
@@ -522,12 +459,8 @@
         isSeparated = !isSeparated;
         document.getElementById('btn-separate').classList.toggle('active', isSeparated);
         computeUnitTargetPositions();
-        if (selectedUnitId !== 'all') {
-          selectUnit('all');
-        } else {
-          rebuildDimensions();
-          setOverviewCamera();
-        }
+        if (selectedUnitId !== 'all') selectUnit('all');
+        else { rebuildDimensions(); setOverviewCamera(); }
       });
 
       document.getElementById('btn-transparent').addEventListener('click', () => {
@@ -561,56 +494,44 @@
       raycaster.setFromCamera(pointer, camera);
 
       if (selectedUnitId === 'all') {
-        // 전체 보기: 구성물 단독 확대만 동작 (개폐 동작 안 함)
         const hits = raycaster.intersectObjects(unitMeshes, false);
-        if (hits.length > 0) {
-          const unitId = hits[0].object.userData.unitId;
-          if (unitId) {
-            selectUnit(unitId);
-          }
+        if (hits.length > 0 && hits[0].object.userData.unitId) {
+          selectUnit(hits[0].object.userData.unitId);
         }
-      } else {
-        // 단독 확대 상태: 투명 히트 박스(양개문 / 서랍 / 수납박스) 클릭 시 개폐 토글
-        const activeHits = raycaster.intersectObjects(interactiveHitMeshes, false);
-        const matched = activeHits.find(h => h.object.userData.unitId === selectedUnitId);
-        if (matched) {
-          const action = matched.object.userData.toggleAction;
-          if (action === 'door' && doorStates[selectedUnitId]) {
-            doorStates[selectedUnitId].open = !doorStates[selectedUnitId].open;
-          } else if (action === 'drawer' && drawerStates[selectedUnitId]) {
-            drawerStates[selectedUnitId].open = !drawerStates[selectedUnitId].open;
-          } else if (action === 'box' && boxStates[selectedUnitId]) {
-            boxStates[selectedUnitId].open = !boxStates[selectedUnitId].open;
-          }
-          return;
-        }
+        return;
+      }
 
-        // 빈 배경 더블탭(350ms 이내)으로 전체 보기 복귀
-        const anyUnitHits = raycaster.intersectObjects(unitMeshes, false)
-          .filter(h => h.object.userData.unitId === selectedUnitId);
-        if (anyUnitHits.length === 0) {
-          const now = Date.now();
-          if (now - lastBgTapTime < 350) {
-            selectUnit('all');
-            lastBgTapTime = 0;
-          } else {
-            lastBgTapTime = now;
-          }
+      const activeHits = raycaster.intersectObjects(interactiveHitMeshes, false);
+      const matched = activeHits.find(h => h.object.userData.unitId === selectedUnitId);
+      if (matched) {
+        const action = matched.object.userData.toggleAction;
+        if (action === 'drawer' && drawerStates[selectedUnitId]) {
+          drawerStates[selectedUnitId].open = !drawerStates[selectedUnitId].open;
+        } else if (action === 'box' && boxStates[selectedUnitId]) {
+          boxStates[selectedUnitId].open = !boxStates[selectedUnitId].open;
+        } else if (action === 'door' && doorStates[selectedUnitId]) {
+          doorStates[selectedUnitId].open = !doorStates[selectedUnitId].open;
+        }
+        return;
+      }
+
+      const anyUnitHits = raycaster.intersectObjects(unitMeshes, false)
+        .filter(h => h.object.userData.unitId === selectedUnitId);
+      if (anyUnitHits.length === 0) {
+        const now = Date.now();
+        if (now - lastBgTapTime < 350) {
+          selectUnit('all');
+          lastBgTapTime = 0;
+        } else {
+          lastBgTapTime = now;
         }
       }
     }
 
     // =========================================================================
-    // 4. BUILDING HELPERS
+    // 4. FURNITURE BUILDERS
     // =========================================================================
-    function addEdges(mesh, lineMat = matOutline) {
-      const edges = new THREE.EdgesGeometry(mesh.geometry);
-      const line = new THREE.LineSegments(edges, lineMat);
-      mesh.add(line);
-      return line;
-    }
-
-    function createPanel(w, h, d, x, y, z, mat = matBody, unitId = '', isProp = false) {
+    function createPanel(w, h, d, x, y, z, mat = matBody, unitId = '') {
       const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
       mesh.position.set(x, y, z);
       mesh.castShadow = true;
@@ -619,17 +540,15 @@
         mesh.userData.unitId = unitId;
         unitMeshes.push(mesh);
       }
-      addEdges(mesh, isProp ? matPropOutline : matOutline);
+      mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry), matOutline));
       return mesh;
     }
 
     function createHitBox(w, h, d, x, y, z, unitId, toggleAction) {
-      const mat = new THREE.MeshBasicMaterial({
-        transparent: true,
-        opacity: 0,
-        depthWrite: false
-      });
-      const hit = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      const hit = new THREE.Mesh(
+        new THREE.BoxGeometry(w, h, d),
+        new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+      );
       hit.position.set(x, y, z);
       hit.userData.unitId = unitId;
       hit.userData.toggleAction = toggleAction;
@@ -643,41 +562,25 @@
       g.add(createPanel(PANEL_T, H, D, -w / 2 + PANEL_T / 2, H / 2, 0, matBody, unitId));
       g.add(createPanel(PANEL_T, H, D,  w / 2 - PANEL_T / 2, H / 2, 0, matBody, unitId));
       g.add(createPanel(innerW, PANEL_T, D, 0, H - PANEL_T / 2, 0, matBody, unitId));
-      if (hasBottom) {
-        g.add(createPanel(innerW, PANEL_T, D, 0, PANEL_T / 2, 0, matBody, unitId));
-      }
-      const back = new THREE.Mesh(new THREE.BoxGeometry(w - 0.004, H - 0.004, BACK_T), matBack);
-      back.position.set(0, H / 2, -D / 2 + BACK_T / 2);
-      back.receiveShadow = true;
-      if (unitId) {
-        back.userData.unitId = unitId;
-        unitMeshes.push(back);
-      }
-      addEdges(back, matOutline);
-      g.add(back);
+      if (hasBottom) g.add(createPanel(innerW, PANEL_T, D, 0, PANEL_T / 2, 0, matBody, unitId));
+      g.add(createPanel(w - 0.004, H - 0.004, BACK_T, 0, H / 2, -D / 2 + BACK_T / 2, matBack, unitId));
       return g;
     }
 
-    function createOpenWoodBox(wMM = 780, dMM = 280, hMM = 500, unitId = '') {
+    function createOpenWoodBox(wMM, dMM, hMM, unitId) {
       const boxG = new THREE.Group();
-      const bw = wMM * MM;
-      const bd = dMM * MM;
-      const bh = hMM * MM;
-      const bt = 15 * MM;
-
-      const bottom = createPanel(bw, bt, bd, 0, bt / 2, 0, matBody, unitId, true);
-      const fWall = createPanel(bw, bh, bt, 0, bh / 2, bd / 2 - bt / 2, matBody, unitId, true);
-      const bWall = createPanel(bw, bh, bt, 0, bh / 2, -bd / 2 + bt / 2, matBody, unitId, true);
-      const lWall = createPanel(bt, bh, bd - bt * 2, -bw / 2 + bt / 2, bh / 2, 0, matBody, unitId, true);
-      const rWall = createPanel(bt, bh, bd - bt * 2, bw / 2 - bt / 2, bh / 2, 0, matBody, unitId, true);
-
-      boxG.add(bottom, fWall, bWall, lWall, rWall);
+      const bw = wMM * MM, bd = dMM * MM, bh = hMM * MM, bt = 15 * MM;
+      boxG.add(
+        createPanel(bw, bt, bd, 0, bt / 2, 0, matBody, unitId),
+        createPanel(bw, bh, bt, 0, bh / 2, bd / 2 - bt / 2, matBody, unitId),
+        createPanel(bw, bh, bt, 0, bh / 2, -bd / 2 + bt / 2, matBody, unitId),
+        createPanel(bt, bh, bd - bt * 2, -bw / 2 + bt / 2, bh / 2, 0, matBody, unitId),
+        createPanel(bt, bh, bd - bt * 2, bw / 2 - bt / 2, bh / 2, 0, matBody, unitId)
+      );
       return boxG;
     }
 
-    // 책상+수납장 (W800 x D300 x H2400)
-    // 상단 1500~2400mm: 양개문(2짝 1세트) 여닫이 수납장 + 내부 선반 2단
-    // 하단 0~1500mm: 책상 상판(750mm) + 서랍(140mm) + LED 간접조명
+    // 책상+수납장 (상단 양개문 수납장 / 하단 책상 + 서랍 + LED)
     function buildDeskUnit(unitId) {
       const w = 800 * MM;
       const innerW = w - 2 * PANEL_T;
@@ -690,7 +593,7 @@
       // 책상 상판 (750mm)
       g.add(createPanel(innerW, PANEL_T, D - BACK_T, 0, y750, BACK_T / 2, matBody, unitId));
 
-      // 서랍 (140mm) - D=300mm 깊이에 맞춰 제작
+      // 서랍 (140mm)
       const drawerH = 140 * MM;
       const drawerCenterY = y750 - PANEL_T / 2 - drawerH / 2 - 0.004;
       const dGroup = new THREE.Group();
@@ -698,48 +601,45 @@
       const dHandle = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.012, 0.022), matHandle);
       dHandle.position.set(0, drawerCenterY + 0.01, D / 2 + 0.012);
 
-      const boxW = innerW - 0.04;
-      const boxH = drawerH - 0.036;
-      const boxD = D * 0.72;
-      const boxT = 12 * MM;
+      const boxW = innerW - 0.04, boxH = drawerH - 0.036, boxD = D * 0.72, boxT = 12 * MM;
       const boxCenterZ = D / 2 - PANEL_T - boxD / 2;
       const boxBottomY = drawerCenterY - boxH / 2 + boxT / 2;
       const boxSideY = drawerCenterY + boxT / 2;
       const boxSideH = boxH - boxT;
 
-      const dBottom = createPanel(boxW, boxT, boxD, 0, boxBottomY, boxCenterZ, matBack, unitId);
-      const dBack = createPanel(boxW, boxSideH, boxT, 0, boxSideY, boxCenterZ - boxD / 2 + boxT / 2, matBack, unitId);
-      const dLeft = createPanel(boxT, boxSideH, boxD - boxT, -boxW / 2 + boxT / 2, boxSideY, boxCenterZ + boxT / 2, matBack, unitId);
-      const dRight = createPanel(boxT, boxSideH, boxD - boxT, boxW / 2 - boxT / 2, boxSideY, boxCenterZ + boxT / 2, matBack, unitId);
-
-      dGroup.add(createHitBox(innerW, drawerH + 0.02, 0.08, 0, drawerCenterY, D / 2 + 0.01, unitId, 'drawer'));
-      dGroup.add(dFront, dHandle, dBottom, dBack, dLeft, dRight);
+      dGroup.add(
+        createHitBox(innerW, drawerH + 0.02, 0.08, 0, drawerCenterY, D / 2 + 0.01, unitId, 'drawer'),
+        dFront, dHandle,
+        createPanel(boxW, boxT, boxD, 0, boxBottomY, boxCenterZ, matBack, unitId),
+        createPanel(boxW, boxSideH, boxT, 0, boxSideY, boxCenterZ - boxD / 2 + boxT / 2, matBack, unitId),
+        createPanel(boxT, boxSideH, boxD - boxT, -boxW / 2 + boxT / 2, boxSideY, boxCenterZ + boxT / 2, matBack, unitId),
+        createPanel(boxT, boxSideH, boxD - boxT, boxW / 2 - boxT / 2, boxSideY, boxCenterZ + boxT / 2, matBack, unitId)
+      );
       g.add(dGroup);
-
-      // 서랍 안쪽 빈 공간 고정 히트 박스
       g.add(createHitBox(innerW, drawerH + 0.02, D * 0.85, 0, drawerCenterY, 0, unitId, 'drawer'));
       drawerStates[unitId] = { group: dGroup, open: false, currentOffset: 0 };
 
       // 1500mm 선반
       g.add(createPanel(innerW, PANEL_T, D - BACK_T, 0, y1500, BACK_T / 2, matBody, unitId));
 
-      // LED 간접조명 (1500mm 선반 하부)
-      const ledZ = D / 2 - PANEL_T - 0.035;
+      // LED 간접등
+      const ledZ = D / 2 - PANEL_T - 0.045;
       const ledY = y1500 - PANEL_T / 2 - 0.009;
-      const ledMat = new THREE.MeshBasicMaterial({ color: ledOn ? 0xffd24c : 0x555555 });
-      const ledBar = new THREE.Mesh(new THREE.BoxGeometry(innerW - 0.06, 0.018, 0.028), ledMat);
+      const ledBar = new THREE.Mesh(
+        new THREE.BoxGeometry(innerW - 0.06, 0.018, 0.032),
+        new THREE.MeshBasicMaterial({ color: ledOn ? 0xffd24c : 0x555555 })
+      );
       ledBar.position.set(0, ledY, ledZ);
       g.add(ledBar);
       ledMeshes.push(ledBar);
 
       const ledLight = new THREE.PointLight(0xffd040, ledOn ? 1.8 : 0, 2.5, 1.4);
-      ledLight.position.set(0, y1500 - 0.08, D / 2 - 0.08);
+      ledLight.position.set(0, y1500 - 0.08, D / 2 - 0.10);
       g.add(ledLight);
       ledLights.push(ledLight);
 
       const beamCanvas = document.createElement('canvas');
-      beamCanvas.width = 64;
-      beamCanvas.height = 256;
+      beamCanvas.width = 64; beamCanvas.height = 256;
       const bCtx = beamCanvas.getContext('2d');
       const bGrad = bCtx.createLinearGradient(0, 0, 0, 256);
       bGrad.addColorStop(0, 'rgba(255, 224, 96, 0.52)');
@@ -760,54 +660,40 @@
       g.add(washMesh);
       ledMeshes.push(washMesh);
 
-      // 상부 1500~2400mm (높이 900mm) 내부 선반 2단
-      const shelfD = D - BACK_T - PANEL_T;
-      const shelfZ = -D / 2 + BACK_T + shelfD / 2;
-      g.add(createPanel(innerW, PANEL_T, shelfD, 0, y1500 + topH / 3, shelfZ, matBody, unitId));
-      g.add(createPanel(innerW, PANEL_T, shelfD, 0, y1500 + (topH * 2) / 3, shelfZ, matBody, unitId));
+      // 상부 900mm 내부 선반 + 양개문(여닫이문 2짝 1세트)
+      g.add(createPanel(innerW, PANEL_T, D - BACK_T, 0, y1500 + topH / 3, BACK_T / 2, matBody, unitId));
+      g.add(createPanel(innerW, PANEL_T, D - BACK_T, 0, y1500 + (topH * 2) / 3, BACK_T / 2, matBody, unitId));
 
-      // 상부 여닫이 양개문 (2짝 1세트)
-      const doorGap = 0.004;
-      const doorW = (innerW - doorGap * 3) / 2;
-      const doorH = topH - PANEL_T - 0.004;
-      const doorCenterY = y1500 + PANEL_T / 2 + doorH / 2 + 0.001;
+      const doorH = topH - PANEL_T * 1.5 - 0.004;
+      const doorW = (innerW - 0.006) / 2;
+      const doorCenterY = y1500 + PANEL_T / 2 + doorH / 2 + 0.002;
       const hingeZ = D / 2 - PANEL_T / 2;
 
-      // 좌측 도어 피벗 (힌지 위치: x = -innerW / 2)
       const leftPivot = new THREE.Group();
-      leftPivot.position.set(-innerW / 2, doorCenterY, hingeZ);
-      const leftDoor = createPanel(doorW, doorH, PANEL_T, doorGap + doorW / 2, 0, 0, matBody, unitId);
-      const leftHandle = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.14, 0.024), matHandle);
-      leftHandle.position.set(doorGap + doorW - 0.032, -doorH * 0.22, PANEL_T / 2 + 0.012);
-      leftPivot.add(leftDoor, leftHandle);
-      leftPivot.add(createHitBox(doorW + 0.02, doorH + 0.02, 0.06, doorGap + doorW / 2, 0, 0, unitId, 'door'));
-      g.add(leftPivot);
+      leftPivot.position.set(-innerW / 2 + 0.002, doorCenterY, hingeZ);
+      const leftDoor = createPanel(doorW, doorH, PANEL_T, doorW / 2, 0, 0, matBody, unitId);
+      const leftHandle = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.14, 0.022), matHandle);
+      leftHandle.position.set(doorW - 0.035, -doorH * 0.25, PANEL_T / 2 + 0.011);
+      leftPivot.add(leftDoor, leftHandle, createHitBox(doorW, doorH, 0.06, doorW / 2, 0, 0, unitId, 'door'));
 
-      // 우측 도어 피벗 (힌지 위치: x = +innerW / 2)
       const rightPivot = new THREE.Group();
-      rightPivot.position.set(innerW / 2, doorCenterY, hingeZ);
-      const rightDoor = createPanel(doorW, doorH, PANEL_T, -(doorGap + doorW / 2), 0, 0, matBody, unitId);
-      const rightHandle = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.14, 0.024), matHandle);
-      rightHandle.position.set(-(doorGap + doorW - 0.032), -doorH * 0.22, PANEL_T / 2 + 0.012);
-      rightPivot.add(rightDoor, rightHandle);
-      rightPivot.add(createHitBox(doorW + 0.02, doorH + 0.02, 0.06, -(doorGap + doorW / 2), 0, 0, unitId, 'door'));
-      g.add(rightPivot);
+      rightPivot.position.set(innerW / 2 - 0.002, doorCenterY, hingeZ);
+      const rightDoor = createPanel(doorW, doorH, PANEL_T, -doorW / 2, 0, 0, matBody, unitId);
+      const rightHandle = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.14, 0.022), matHandle);
+      rightHandle.position.set(-doorW + 0.035, -doorH * 0.25, PANEL_T / 2 + 0.011);
+      rightPivot.add(rightDoor, rightHandle, createHitBox(doorW, doorH, 0.06, -doorW / 2, 0, 0, unitId, 'door'));
 
-      // 상부 수납장 안쪽 빈 공간 고정 히트 박스 (열렸을 때 내부 클릭 시 닫힘)
+      g.add(leftPivot, rightPivot);
       g.add(createHitBox(innerW, doorH, D - BACK_T, 0, doorCenterY, BACK_T / 2, unitId, 'door'));
-
       doorStates[unitId] = { leftPivot, rightPivot, open: false, currentAngle: 0 };
 
       return g;
     }
 
     function buildUnitA(unitId) {
-      const w = 400 * MM;
-      const innerW = w - 2 * PANEL_T;
+      const w = 400 * MM, innerW = w - 2 * PANEL_T;
       const g = createFrame(w, true, unitId);
-      const y1500 = 1500 * MM;
-      const topH = 900 * MM;
-
+      const y1500 = 1500 * MM, topH = 900 * MM;
       g.add(createPanel(innerW, PANEL_T, D - BACK_T, 0, y1500, BACK_T / 2, matBody, unitId));
       for (let i = 1; i < 5; i++) {
         g.add(createPanel(innerW, PANEL_T, D - BACK_T, 0, (y1500 * i) / 5, BACK_T / 2, matBody, unitId));
@@ -818,37 +704,28 @@
     }
 
     function buildUnitB(unitId) {
-      const w = 800 * MM;
-      const innerW = w - 2 * PANEL_T;
+      const w = 800 * MM, innerW = w - 2 * PANEL_T;
       const g = createFrame(w, true, unitId);
-      const y1500 = 1500 * MM;
-      const topH = 900 * MM;
+      const y1500 = 1500 * MM, topH = 900 * MM;
 
       g.add(createPanel(innerW, PANEL_T, D - BACK_T, 0, y1500, BACK_T / 2, matBody, unitId));
       g.add(createPanel(PANEL_T, topH - PANEL_T, D - BACK_T, 0, y1500 + topH / 2, BACK_T / 2, matBody, unitId));
       g.add(createPanel(innerW, PANEL_T, D - BACK_T, 0, y1500 + topH / 3, BACK_T / 2, matBody, unitId));
       g.add(createPanel(innerW, PANEL_T, D - BACK_T, 0, y1500 + (topH * 2) / 3, BACK_T / 2, matBody, unitId));
 
-      // 하단 오픈 우드 수납박스 (D=300mm 기준 깊이 280mm로 축소)
-      const woodBox = createOpenWoodBox(780, 280, 500, unitId);
+      const woodBox = createOpenWoodBox(780, 380, 500, unitId);
       woodBox.scale.x = (innerW - 0.014) / (780 * MM);
-      const baseZ = BACK_T / 2 + 0.002;
+      const baseZ = BACK_T / 2 + 0.004;
       woodBox.position.set(0, PANEL_T + 0.002, baseZ);
-
-      // 수납박스 전면/내부 히트 박스
-      woodBox.add(createHitBox(780 * MM, 500 * MM, 280 * MM, 0, 250 * MM, 0, unitId, 'box'));
+      woodBox.add(createHitBox(780 * MM, 500 * MM, 380 * MM, 0, 250 * MM, 0, unitId, 'box'));
       g.add(woodBox);
-
-      // 안쪽 빈 공간 고정 히트 박스 (열렸을 때 재클릭해 닫기)
       g.add(createHitBox(innerW, 500 * MM, D - BACK_T, 0, PANEL_T + 250 * MM, BACK_T / 2, unitId, 'box'));
-
       boxStates[unitId] = { group: woodBox, baseZ, open: false, currentOffset: 0 };
       return g;
     }
 
     function buildUnitCD(wMM, unitId) {
-      const w = wMM * MM;
-      const innerW = w - 2 * PANEL_T;
+      const w = wMM * MM, innerW = w - 2 * PANEL_T;
       const g = createFrame(w, true, unitId);
       g.add(createPanel(innerW, PANEL_T, D - BACK_T, 0, 800 * MM, BACK_T / 2, matBody, unitId));
       g.add(createPanel(innerW, PANEL_T, D - BACK_T, 0, 1600 * MM, BACK_T / 2, matBody, unitId));
@@ -856,14 +733,13 @@
     }
 
     // =========================================================================
-    // 5. DIMENSIONS & LABELS (깊이 300mm 반영)
+    // 5. DIMENSIONS & SCENE MANAGEMENT
     // =========================================================================
     function clearGroup(g) { while (g.children.length) g.remove(g.children[0]); }
 
     function addDimLine(p1, p2, labelText, style = 'normal') {
-      const isDarkAccent = style === 'accent';
-      const lineColor = isDarkAccent ? 0x2e4438 : 0x2d1a0b;
-      const mat = new THREE.LineBasicMaterial({ color: lineColor, transparent: true, opacity: isDarkAccent ? 0.9 : 0.5 });
+      const isAccent = style === 'accent';
+      const mat = new THREE.LineBasicMaterial({ color: isAccent ? 0x2e4438 : 0x2d1a0b, transparent: true, opacity: isAccent ? 0.9 : 0.5 });
       dimLinesGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([p1, p2]), mat));
       const tick = 0.025;
       const dir = new THREE.Vector3().subVectors(p2, p1).normalize();
@@ -885,31 +761,28 @@
       clearGroup(dimLinesGroup);
       document.getElementById('dim-labels-layer').innerHTML = '';
       dimLabelSpecs = [];
-
       const zF = D / 2 + 0.14;
 
       if (selectedUnitId !== 'all' && unitGroups[selectedUnitId]) {
         const def = UNIT_DEFS.find(u => u.id === selectedUnitId);
-        const w = def.wMM * MM;
-        const cx = unitGroups[selectedUnitId].position.x;
-        const lx = cx - w / 2;
-        const rx = cx + w / 2;
+        const w = def.wMM * MM, cx = unitGroups[selectedUnitId].position.x;
+        const lx = cx - w / 2, rx = cx + w / 2;
 
-        addDimLine(new THREE.Vector3(lx, H + 0.16, zF), new THREE.Vector3(rx, H + 0.16, zF), `${def.wMM}`, 'normal');
-        addDimLine(new THREE.Vector3(lx - 0.18, 0, 0), new THREE.Vector3(lx - 0.18, H, 0), '2,400', 'normal');
-        addDimLine(new THREE.Vector3(rx + 0.14, 0.02, -D / 2), new THREE.Vector3(rx + 0.14, 0.02, D / 2), '300', 'normal');
+        addDimLine(new THREE.Vector3(lx, H + 0.16, zF), new THREE.Vector3(rx, H + 0.16, zF), `${def.wMM}`);
+        addDimLine(new THREE.Vector3(lx - 0.18, 0, 0), new THREE.Vector3(lx - 0.18, H, 0), '2,400');
+        addDimLine(new THREE.Vector3(rx + 0.14, 0.02, -D / 2), new THREE.Vector3(rx + 0.14, 0.02, D / 2), '400');
 
         if (selectedUnitId === 'desk') {
-          addDimLine(new THREE.Vector3(lx - 0.07, 0, D / 2), new THREE.Vector3(lx - 0.07, 0.75, D / 2), '750', 'normal');
-          addDimLine(new THREE.Vector3(lx - 0.07, 0.75, D / 2), new THREE.Vector3(lx - 0.07, 1.5, D / 2), '750', 'normal');
-          addDimLine(new THREE.Vector3(lx - 0.07, 1.5, D / 2), new THREE.Vector3(lx - 0.07, 2.4, D / 2), '900', 'normal');
-        } else if (selectedUnitId === 'unitA' || selectedUnitId === 'unitB1' || selectedUnitId === 'unitB2') {
-          addDimLine(new THREE.Vector3(lx - 0.07, 0, D / 2), new THREE.Vector3(lx - 0.07, 1.5, D / 2), '1,500', 'normal');
-          addDimLine(new THREE.Vector3(lx - 0.07, 1.5, D / 2), new THREE.Vector3(lx - 0.07, 2.4, D / 2), '900', 'normal');
+          addDimLine(new THREE.Vector3(lx - 0.07, 0, D / 2), new THREE.Vector3(lx - 0.07, 0.75, D / 2), '750');
+          addDimLine(new THREE.Vector3(lx - 0.07, 0.75, D / 2), new THREE.Vector3(lx - 0.07, 1.5, D / 2), '750');
+          addDimLine(new THREE.Vector3(lx - 0.07, 1.5, D / 2), new THREE.Vector3(lx - 0.07, 2.4, D / 2), '900');
+        } else if (['unitA', 'unitB1', 'unitB2'].includes(selectedUnitId)) {
+          addDimLine(new THREE.Vector3(lx - 0.07, 0, D / 2), new THREE.Vector3(lx - 0.07, 1.5, D / 2), '1,500');
+          addDimLine(new THREE.Vector3(lx - 0.07, 1.5, D / 2), new THREE.Vector3(lx - 0.07, 2.4, D / 2), '900');
         } else {
-          addDimLine(new THREE.Vector3(lx - 0.07, 0, D / 2), new THREE.Vector3(lx - 0.07, 0.8, D / 2), '800', 'normal');
-          addDimLine(new THREE.Vector3(lx - 0.07, 0.8, D / 2), new THREE.Vector3(lx - 0.07, 1.6, D / 2), '800', 'normal');
-          addDimLine(new THREE.Vector3(lx - 0.07, 1.6, D / 2), new THREE.Vector3(lx - 0.07, 2.4, D / 2), '800', 'normal');
+          addDimLine(new THREE.Vector3(lx - 0.07, 0, D / 2), new THREE.Vector3(lx - 0.07, 0.8, D / 2), '800');
+          addDimLine(new THREE.Vector3(lx - 0.07, 0.8, D / 2), new THREE.Vector3(lx - 0.07, 1.6, D / 2), '800');
+          addDimLine(new THREE.Vector3(lx - 0.07, 1.6, D / 2), new THREE.Vector3(lx - 0.07, 2.4, D / 2), '800');
         }
 
         const nameEl = document.createElement('div');
@@ -918,28 +791,21 @@
         document.getElementById('dim-labels-layer').appendChild(nameEl);
         dimLabelSpecs.push({ pos: new THREE.Vector3(cx, 0.02, zF + 0.16), el: nameEl, unitId: def.id, isName: true });
       } else {
-        const leftX = -TOTAL_W / 2;
-        const rightX = TOTAL_W / 2;
         const sepHalf = isSeparated ? ((UNIT_DEFS.length - 1) * SEPARATE_GAP) / 2 : 0;
-
-        addDimLine(new THREE.Vector3(leftX - sepHalf, H + 0.34, zF), new THREE.Vector3(rightX + sepHalf, H + 0.34, zF), '전체 가로폭 4,450 mm', 'accent');
-
+        addDimLine(new THREE.Vector3(-TOTAL_W / 2 - sepHalf, H + 0.34, zF), new THREE.Vector3(TOTAL_W / 2 + sepHalf, H + 0.34, zF), '전체 가로폭 4,450 mm', 'accent');
         UNIT_DEFS.forEach((u) => {
           const g = unitGroups[u.id];
           if (!g) return;
-          const cx = g.userData.targetX;
-          const w = u.wMM * MM;
+          const cx = g.userData.targetX, w = u.wMM * MM;
           addDimLine(new THREE.Vector3(cx - w / 2, H + 0.16, zF), new THREE.Vector3(cx + w / 2, H + 0.16, zF), `${u.wMM}`, 'sub');
-
           const nameEl = document.createElement('div');
           nameEl.className = 'dim-label unit-name';
           nameEl.textContent = u.label;
           document.getElementById('dim-labels-layer').appendChild(nameEl);
           dimLabelSpecs.push({ pos: new THREE.Vector3(cx, 0.02, zF + 0.16), el: nameEl, unitId: u.id, isName: true });
         });
-
-        addDimLine(new THREE.Vector3(leftX - sepHalf - 0.24, 0, 0), new THREE.Vector3(leftX - sepHalf - 0.24, H, 0), '2,400 mm', 'accent');
-        addDimLine(new THREE.Vector3(rightX + sepHalf + 0.16, 0.02, -D / 2), new THREE.Vector3(rightX + sepHalf + 0.16, 0.02, D / 2), '깊이 300 mm', 'accent');
+        addDimLine(new THREE.Vector3(-TOTAL_W / 2 - sepHalf - 0.24, 0, 0), new THREE.Vector3(-TOTAL_W / 2 - sepHalf - 0.24, H, 0), '2,400 mm', 'accent');
+        addDimLine(new THREE.Vector3(TOTAL_W / 2 + sepHalf + 0.16, 0.02, -D / 2), new THREE.Vector3(TOTAL_W / 2 + sepHalf + 0.16, 0.02, D / 2), '깊이 400 mm', 'accent');
       }
 
       dimLinesGroup.visible = showLabels;
@@ -951,50 +817,34 @@
       layer.style.display = showLabels ? 'block' : 'none';
       if (!showLabels) return;
 
-      const cw = renderer.domElement.clientWidth;
-      const ch = renderer.domElement.clientHeight;
+      const cw = renderer.domElement.clientWidth, ch = renderer.domElement.clientHeight;
       const v = new THREE.Vector3();
-
       dimLabelSpecs.forEach(item => {
         v.copy(item.pos);
-        if (item.isName && item.unitId && unitGroups[item.unitId]) {
-          v.x = unitGroups[item.unitId].position.x;
-        }
+        if (item.isName && item.unitId && unitGroups[item.unitId]) v.x = unitGroups[item.unitId].position.x;
         v.project(camera);
-        if (v.z > 1) {
-          item.el.style.opacity = '0';
-          return;
-        }
+        if (v.z > 1) { item.el.style.opacity = '0'; return; }
         item.el.style.opacity = '1';
         item.el.style.left = `${(v.x * 0.5 + 0.5) * cw}px`;
         item.el.style.top = `${(v.y * -0.5 + 0.5) * ch}px`;
       });
     }
 
-    // =========================================================================
-    // 6. REBUILD, SELECTION & CAMERA
-    // =========================================================================
     function computeUnitTargetPositions() {
       const totalGap = isSeparated ? (UNIT_DEFS.length - 1) * SEPARATE_GAP : 0;
       let cursorX = -(TOTAL_W + totalGap) / 2;
       UNIT_DEFS.forEach((u) => {
         const w = u.wMM * MM;
-        const g = unitGroups[u.id];
-        if (g) g.userData.targetX = cursorX + w / 2;
+        if (unitGroups[u.id]) unitGroups[u.id].userData.targetX = cursorX + w / 2;
         cursorX += w + (isSeparated ? SEPARATE_GAP : 0);
       });
     }
 
     function rebuildScene() {
       clearGroup(rootGroup);
-      unitGroups = {};
-      unitMeshes = [];
-      interactiveHitMeshes = [];
-      drawerStates = {};
-      boxStates = {};
-      doorStates = {};
-      ledMeshes = [];
-      ledLights = [];
+      unitGroups = {}; unitMeshes = []; interactiveHitMeshes = [];
+      drawerStates = {}; boxStates = {}; doorStates = {};
+      ledMeshes = []; ledLights = [];
 
       const builders = {
         desk: () => buildDeskUnit('desk'),
@@ -1026,26 +876,18 @@
     function selectUnit(id) {
       selectedUnitId = id;
       updateTopLabel();
-
-      // 전체 보기로 돌아올 때 열린 문/서랍/박스 모두 닫기
       if (id === 'all') {
         Object.values(drawerStates).forEach(s => s.open = false);
         Object.values(boxStates).forEach(s => s.open = false);
         Object.values(doorStates).forEach(s => s.open = false);
       }
-
       UNIT_DEFS.forEach(u => {
-        const g = unitGroups[u.id];
-        if (g) g.visible = (id === 'all' || id === u.id);
+        if (unitGroups[u.id]) unitGroups[u.id].visible = (id === 'all' || id === u.id);
       });
-
       rebuildDimensions();
-
-      if (id === 'all') {
-        setOverviewCamera();
-      } else {
-        const g = unitGroups[id];
-        const tx = g.userData.targetX;
+      if (id === 'all') setOverviewCamera();
+      else {
+        const tx = unitGroups[id].userData.targetX;
         camTargetPos = new THREE.Vector3(tx + 1.05, 1.5, 3.5);
         camTargetLookAt = new THREE.Vector3(tx, 1.2, 0);
         isAnimatingCam = true;
@@ -1053,19 +895,18 @@
     }
 
     function setOverviewCamera() {
-      const zoomMult = isSeparated ? 1.24 : 1.0;
-      camTargetPos = new THREE.Vector3(2.9 * zoomMult, 2.35, 7.6 * zoomMult);
+      const m = isSeparated ? 1.24 : 1.0;
+      camTargetPos = new THREE.Vector3(2.9 * m, 2.35, 7.6 * m);
       camTargetLookAt = new THREE.Vector3(0, 1.25, 0);
       isAnimatingCam = true;
     }
 
     // =========================================================================
-    // 7. ANIMATION LOOP
+    // 6. ANIMATION LOOP
     // =========================================================================
     function animate() {
       requestAnimationFrame(animate);
 
-      // 분리해서 보기 부드러운 이동
       UNIT_DEFS.forEach(u => {
         const g = unitGroups[u.id];
         if (g && Math.abs(g.position.x - g.userData.targetX) > 0.001) {
@@ -1073,35 +914,31 @@
         }
       });
 
-      // 양개문 개폐 애니메이션 (+/- 105도)
+      Object.values(drawerStates).forEach(s => {
+        const t = s.open ? MAX_SLIDE_OFFSET : 0;
+        if (Math.abs(s.currentOffset - t) > 0.001) {
+          s.currentOffset += (t - s.currentOffset) * 0.12;
+          s.group.position.z = s.currentOffset;
+        }
+      });
+
+      Object.values(boxStates).forEach(s => {
+        const t = s.open ? MAX_SLIDE_OFFSET : 0;
+        if (Math.abs(s.currentOffset - t) > 0.001) {
+          s.currentOffset += (t - s.currentOffset) * 0.12;
+          s.group.position.z = s.baseZ + s.currentOffset;
+        }
+      });
+
       Object.values(doorStates).forEach(s => {
-        const target = s.open ? MAX_DOOR_ANGLE : 0;
-        if (Math.abs(s.currentAngle - target) > 0.002) {
-          s.currentAngle += (target - s.currentAngle) * 0.12;
+        const t = s.open ? MAX_DOOR_ANGLE : 0;
+        if (Math.abs(s.currentAngle - t) > 0.001) {
+          s.currentAngle += (t - s.currentAngle) * 0.12;
           s.leftPivot.rotation.y = -s.currentAngle;
           s.rightPivot.rotation.y = s.currentAngle;
         }
       });
 
-      // 서랍 개폐 애니메이션
-      Object.values(drawerStates).forEach(s => {
-        const target = s.open ? MAX_DRAWER_OFFSET : 0;
-        if (Math.abs(s.currentOffset - target) > 0.001) {
-          s.currentOffset += (target - s.currentOffset) * 0.12;
-          s.group.position.z = s.currentOffset;
-        }
-      });
-
-      // 수납박스 개폐 애니메이션
-      Object.values(boxStates).forEach(s => {
-        const target = s.open ? MAX_BOX_OFFSET : 0;
-        if (Math.abs(s.currentOffset - target) > 0.001) {
-          s.currentOffset += (target - s.currentOffset) * 0.12;
-          s.group.position.z = s.baseZ + s.currentOffset;
-        }
-      });
-
-      // 카메라 보간
       if (isAnimatingCam && camTargetPos && camTargetLookAt) {
         camera.position.lerp(camTargetPos, 0.08);
         controls.target.lerp(camTargetLookAt, 0.08);
@@ -1113,7 +950,7 @@
       updateDimensionLabels();
     }
 
-    window.onload = function () { init(); };
+    window.onload = init;
   </script>
 </body>
 </html>
