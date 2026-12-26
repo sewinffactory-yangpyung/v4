@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -108,23 +109,25 @@
       margin-top: 2px;
       letter-spacing: 0.01em;
     }
-    /* Bottom-left aligned floating toolbar */
+    /* Bottom-left aligned floating toolbar (30% compact, 7 squircle buttons) */
     .bottom-toolbar {
       position: fixed;
-      bottom: 16px;
-      left: 16px;
-      z-index: 20;
-      background: rgba(15, 76, 76, 0.90);
-      border: 1px solid rgba(140, 184, 174, 0.35);
-      border-radius: 16px;
-      padding: 6px 8px;
+      bottom: 14px;
+      left: 14px;
+      top: auto;
+      right: auto;
+      z-index: 30;
+      background: rgba(46, 68, 56, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 13px;
+      padding: 4px;
       display: flex;
       align-items: center;
-      gap: 6px;
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
-      max-width: calc(100vw - 32px);
+      gap: 4px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 6px 18px rgba(15, 23, 18, 0.34);
+      max-width: calc(100vw - 28px);
       overflow-x: auto;
       scrollbar-width: none;
     }
@@ -133,35 +136,33 @@
     }
     .tb-btn {
       appearance: none;
-      border-radius: 11px;
-      font-family: 'Noto Sans KR', 'Inter', sans-serif;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 6px 10px;
-      white-space: nowrap;
-      cursor: pointer;
+      width: 31px;
+      height: 31px;
+      border-radius: 9px;
+      padding: 0;
+      font-size: 15px;
+      line-height: 1;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
-      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.10);
       color: #f3f6f4;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      line-height: 1.2;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      cursor: pointer;
       flex-shrink: 0;
+      font-family: 'Noto Sans KR', 'Inter', sans-serif;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
     }
     .tb-btn:active {
-      transform: scale(0.95);
+      transform: scale(0.94);
     }
     .tb-btn.active {
       background: #ffffff;
-      color: #0f4c4c;
+      color: #2e4438;
       border-color: #ffffff;
-    }
-    .tb-btn.icon-only {
-      padding: 6px 9px;
-      min-width: 34px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
     }
     .bottom-toolbar.collapsed .tb-collapsible {
       display: none;
@@ -175,14 +176,15 @@
     <div class="header-sub">(1,200 X 200)</div>
   </div>
 
-  <!-- Bottom-left Aligned Floating Toolbar -->
+  <!-- Bottom-left Aligned Floating Toolbar (7 buttons fixed order) -->
   <div class="bottom-toolbar" id="bottom-toolbar">
-    <button type="button" class="tb-btn active icon-only" id="btn-tb-toggle" title="메뉴 접기/펼치기" aria-label="메뉴 접기/펼치기">🛠</button>
-    <button type="button" class="tb-btn icon-only tb-collapsible" id="btn-theme" title="배경 테마 전환" aria-label="배경 테마 전환">🌙</button>
-    <button type="button" class="tb-btn tb-collapsible" id="btn-angle" title="카메라 시점 변경">45°</button>
-    <button type="button" class="tb-btn active tb-collapsible" id="btn-dims" title="치수 표시/숨기기">치수</button>
-    <button type="button" class="tb-btn active tb-collapsible" id="btn-props" title="소품 및 클래스 박스 표시/숨기기">소품</button>
-    <button type="button" class="tb-btn tb-collapsible" id="btn-doors" title="하단 문 전체 열기/닫기">문 열기</button>
+    <button type="button" class="tb-btn active" id="btn-tb-toggle" title="도구모음 접기/펴기" aria-label="도구모음 접기/펴기">&lt;</button>
+    <button type="button" class="tb-btn tb-collapsible" id="btn-theme" title="다크모드/라이트모드 전환" aria-label="다크모드/라이트모드 전환">🌙</button>
+    <button type="button" class="tb-btn tb-collapsible" id="btn-explode" title="구성물 분리/합치기" aria-label="구성물 분리/합치기">⛓️‍💥</button>
+    <button type="button" class="tb-btn tb-collapsible" id="btn-xray" title="투명도(투시/X-ray) ON/OFF" aria-label="투명도(투시/X-ray) ON/OFF">💧</button>
+    <button type="button" class="tb-btn active tb-collapsible" id="btn-dims" title="3D 치수선 및 라벨 ON/OFF" aria-label="3D 치수선 및 라벨 ON/OFF">📐</button>
+    <button type="button" class="tb-btn active tb-collapsible" id="btn-led" title="간접등 ON/OFF" aria-label="간접등 ON/OFF">💡</button>
+    <button type="button" class="tb-btn active tb-collapsible" id="btn-props" title="소품(DP 상품 등) ON/OFF" aria-label="소품(DP 상품 등) ON/OFF">🛍</button>
   </div>
 
   <!-- 3D Viewport & Dimension Labels Layer -->
@@ -209,26 +211,21 @@
 
     let scene, camera, renderer, controls;
     let rootGroup, dimLinesGroup;
-    let matBody, matEdge, matBack, matHandle, matOutline, matPropOutline, matLed, matGlow;
+    let matBody, matBack, matHandle, matOutline, matPropOutline, matLed, matGlow;
     let dimLabelSpecs = [];
     const clickableDoors = [];
     const MAX_DOOR_ANGLE = THREE.MathUtils.degToRad(102);
 
     let floorMeshRef, backWallMeshRef, gridHelperRef, classBoxesGroupRef;
     let hemiLightRef, keyLightRef, fillLightRef;
+    let lowerCabRef, upperShelfRef;
+    const ledObjects = [];
     let isDarkTheme = false;
+    let isExploded = false;
+    let isXray = false;
     let showDims = true;
+    let showLed = true;
     let showProps = true;
-    let doorsAllOpen = false;
-    let angleIndex = 0;
-    let cameraGoal = null;
-
-    const CAMERA_ANGLES = [
-      { label: '45°',  pos: new THREE.Vector3(4.1 * 0.45, 1.2 + 0.55, 4.1), target: new THREE.Vector3(0.08, 1.2, 0) },
-      { label: '정면', pos: new THREE.Vector3(0, 1.2, 4.35),                 target: new THREE.Vector3(0, 1.2, 0) },
-      { label: '측면', pos: new THREE.Vector3(3.8, 1.2, 0.05),               target: new THREE.Vector3(0, 1.2, 0) },
-      { label: '평면', pos: new THREE.Vector3(0, 4.6, 0.65),                 target: new THREE.Vector3(0, 0.6, 0) }
-    ];
 
     // =========================================================================
     // 2. WOOD TEXTURE & MATERIALS
@@ -274,12 +271,6 @@
     function initMaterials() {
       const unifiedWoodTex = createWoodTexture('#784d2a', '#4c2d15', 0.025);
       matBody = new THREE.MeshStandardMaterial({
-        map: unifiedWoodTex,
-        color: 0xffffff,
-        roughness: 0.72,
-        metalness: 0.02
-      });
-      matEdge = new THREE.MeshStandardMaterial({
         map: unifiedWoodTex,
         color: 0xffffff,
         roughness: 0.72,
@@ -444,10 +435,12 @@
 
       const lower = buildLowerCabinet();
       lower.position.y = 0;
+      lowerCabRef = lower;
       rootGroup.add(lower);
 
       const upper = buildUpperShelf();
       upper.position.y = LOWER_H;
+      upperShelfRef = upper;
       rootGroup.add(upper);
 
       rebuildDimensions();
@@ -846,6 +839,7 @@
         );
         ledStrip.position.set(0, ledY, ledZ);
         g.add(ledStrip);
+        ledObjects.push(ledStrip);
 
         const glowH = 0.22;
         const glowPlane = new THREE.Mesh(
@@ -854,12 +848,14 @@
         );
         glowPlane.position.set(0, shelfBottomY - glowH / 2 + 0.002, -D / 2 + BACK_T + 0.002);
         g.add(glowPlane);
+        ledObjects.push(glowPlane);
 
         const spot = new THREE.SpotLight(0xffcf87, 0.52, 0.95, Math.PI * 0.48, 0.85, 1.5);
         spot.position.set(0, ledY - 0.005, ledZ);
         spot.target.position.set(0, ledY - 0.34, ledZ - 0.08);
         g.add(spot);
         g.add(spot.target);
+        ledObjects.push(spot);
       }
 
       classBoxesGroupRef = createClassBoxesForUpper(innerW);
@@ -876,25 +872,25 @@
         toolbar.addEventListener(evt, (e) => e.stopPropagation());
       });
 
-      controls.addEventListener('start', () => {
-        cameraGoal = null;
-      });
-
       const btnTbToggle = document.getElementById('btn-tb-toggle');
       const btnTheme = document.getElementById('btn-theme');
-      const btnAngle = document.getElementById('btn-angle');
+      const btnExplode = document.getElementById('btn-explode');
+      const btnXray = document.getElementById('btn-xray');
       const btnDims = document.getElementById('btn-dims');
+      const btnLed = document.getElementById('btn-led');
       const btnProps = document.getElementById('btn-props');
-      const btnDoors = document.getElementById('btn-doors');
 
+      // 1) 도구모음 접기/펴기 (< / >)
       btnTbToggle.addEventListener('click', () => {
         const collapsed = toolbar.classList.toggle('collapsed');
+        btnTbToggle.textContent = collapsed ? '>' : '<';
         btnTbToggle.classList.toggle('active', !collapsed);
       });
 
+      // 2) 다크모드(#2a231e) / 라이트모드(#ebe6de) 배경 전환
       btnTheme.addEventListener('click', () => {
         isDarkTheme = !isDarkTheme;
-        const bgHex = isDarkTheme ? 0x2b2927 : 0x9c826e;
+        const bgHex = isDarkTheme ? 0x2a231e : 0xebe6de;
         scene.background.setHex(bgHex);
         scene.fog.color.setHex(bgHex);
         if (floorMeshRef) floorMeshRef.material.color.setHex(bgHex);
@@ -902,10 +898,10 @@
         if (gridHelperRef) {
           const gridMat = gridHelperRef.material;
           if (Array.isArray(gridMat)) {
-            gridMat[0].color.setHex(isDarkTheme ? 0x45413d : 0x876f5c);
-            gridMat[1].color.setHex(isDarkTheme ? 0x383532 : 0x927864);
+            gridMat[0].color.setHex(isDarkTheme ? 0x45413d : 0xd5cec2);
+            gridMat[1].color.setHex(isDarkTheme ? 0x383532 : 0xdfd9cf);
           } else {
-            gridMat.color.setHex(isDarkTheme ? 0x3d3a36 : 0x927864);
+            gridMat.color.setHex(isDarkTheme ? 0x3d3a36 : 0xd5cec2);
           }
         }
         if (hemiLightRef) hemiLightRef.intensity = isDarkTheme ? 0.56 : 0.78;
@@ -915,16 +911,27 @@
         btnTheme.classList.toggle('active', isDarkTheme);
       });
 
-      btnAngle.addEventListener('click', () => {
-        angleIndex = (angleIndex + 1) % CAMERA_ANGLES.length;
-        const preset = CAMERA_ANGLES[angleIndex];
-        btnAngle.textContent = preset.label;
-        cameraGoal = {
-          pos: preset.pos.clone(),
-          target: preset.target.clone()
-        };
+      // 3) 구성물 분리/합치기 (⛓️‍💥 / 🔗)
+      btnExplode.addEventListener('click', () => {
+        isExploded = !isExploded;
+        btnExplode.textContent = isExploded ? '🔗' : '⛓️‍💥';
+        btnExplode.classList.toggle('active', isExploded);
       });
 
+      // 4) 투명도(투시/X-ray) ON/OFF (💧)
+      btnXray.addEventListener('click', () => {
+        isXray = !isXray;
+        [matBody, matBack].forEach((m) => {
+          if (!m) return;
+          m.transparent = isXray;
+          m.opacity = isXray ? 0.30 : 1.0;
+          m.depthWrite = !isXray;
+          m.needsUpdate = true;
+        });
+        btnXray.classList.toggle('active', isXray);
+      });
+
+      // 5) 3D 치수선 및 라벨 ON/OFF (📐)
       btnDims.addEventListener('click', () => {
         showDims = !showDims;
         dimLinesGroup.visible = showDims;
@@ -932,21 +939,18 @@
         btnDims.classList.toggle('active', showDims);
       });
 
+      // 6) 간접등 ON/OFF (💡)
+      btnLed.addEventListener('click', () => {
+        showLed = !showLed;
+        ledObjects.forEach((o) => { o.visible = showLed; });
+        btnLed.classList.toggle('active', showLed);
+      });
+
+      // 7) 소품(DP 상품 등) ON/OFF (🛍)
       btnProps.addEventListener('click', () => {
         showProps = !showProps;
         if (classBoxesGroupRef) classBoxesGroupRef.visible = showProps;
         btnProps.classList.toggle('active', showProps);
-      });
-
-      btnDoors.addEventListener('click', () => {
-        doorsAllOpen = !doorsAllOpen;
-        clickableDoors.forEach((item) => {
-          if (item.userData && typeof item.userData.dir === 'number') {
-            item.userData.isOpen = doorsAllOpen;
-          }
-        });
-        btnDoors.textContent = doorsAllOpen ? '문 닫기' : '문 열기';
-        btnDoors.classList.toggle('active', doorsAllOpen);
       });
     }
 
@@ -1010,15 +1014,6 @@
     // =========================================================================
     function animate() {
       requestAnimationFrame(animate);
-      if (cameraGoal) {
-        camera.position.lerp(cameraGoal.pos, 0.12);
-        controls.target.lerp(cameraGoal.target, 0.12);
-        if (camera.position.distanceTo(cameraGoal.pos) < 0.01 && controls.target.distanceTo(cameraGoal.target) < 0.01) {
-          camera.position.copy(cameraGoal.pos);
-          controls.target.copy(cameraGoal.target);
-          cameraGoal = null;
-        }
-      }
       clickableDoors.forEach((pivot) => {
         const target = pivot.userData.isOpen ? pivot.userData.dir * MAX_DOOR_ANGLE : 0;
         if (Math.abs(pivot.userData.angle - target) > 0.002) {
@@ -1026,6 +1021,16 @@
           pivot.rotation.y = pivot.userData.angle;
         }
       });
+      if (upperShelfRef) {
+        const targetUpperY = isExploded ? LOWER_H + 0.38 : LOWER_H;
+        const targetUpperZ = isExploded ? -0.14 : 0;
+        upperShelfRef.position.y += (targetUpperY - upperShelfRef.position.y) * 0.12;
+        upperShelfRef.position.z += (targetUpperZ - upperShelfRef.position.z) * 0.12;
+      }
+      if (lowerCabRef) {
+        const targetLowerZ = isExploded ? 0.14 : 0;
+        lowerCabRef.position.z += (targetLowerZ - lowerCabRef.position.z) * 0.12;
+      }
       controls.update();
       renderer.render(scene, camera);
       updateDimensionLabels();
