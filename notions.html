@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -40,44 +41,81 @@
       font-family: 'Inter', 'Noto Sans KR', sans-serif;
     }
 
-    /* 하단 좌측 정렬 도구모음 바 (첨부 이미지 스타일: rgba(46,68,56,0.94), border-radius: 18px) */
+    /* 하단 좌측 정렬 도구모음 바 (첨부 이미지 스타일, 30% 축소) */
     #bottom-toolbar {
       position: fixed; bottom: 16px; left: 16px; z-index: 20;
-      display: inline-flex; align-items: center; gap: 6px; padding: 8px;
+      display: inline-flex; align-items: center; gap: 4px; padding: 4px 6px;
       background: rgba(46, 68, 56, 0.94);
-      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-      border-radius: 18px;
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      border-radius: 13px;
       border: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
       max-width: calc(100vw - 32px); overflow-x: auto;
     }
     #bottom-toolbar::-webkit-scrollbar { display: none; }
     #bottom-toolbar.collapsed .tb-collapsible { display: none; }
 
-    /* 내부 6개 버튼 스타일: 둥근 사각형(border-radius: 12px, height: 42px) */
+    /* 내부 6개 버튼 스타일: 둥근 사각형(border-radius: 8px, height: 30px) */
     .tb-btn {
       appearance: none;
       border: 1px solid rgba(255, 255, 255, 0.10);
-      background: rgba(255, 255, 255, 0.10);
+      background: rgba(255, 255, 255, 0.18);
       color: #ffffff;
       font-family: 'Noto Sans KR', 'Inter', sans-serif;
-      font-size: 12.5px; font-weight: 600;
-      height: 42px; padding: 0 14px;
-      border-radius: 12px;
+      font-size: 11px; font-weight: 700;
+      height: 30px; padding: 0 8px;
+      border-radius: 8px;
       cursor: pointer; white-space: nowrap;
-      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      display: inline-flex; align-items: center; justify-content: center;
       transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
     }
-    .tb-btn:hover { background: rgba(255, 255, 255, 0.18); }
+    .tb-btn:hover { background: rgba(255, 255, 255, 0.26); }
     .tb-btn:active { transform: scale(0.96); }
     .tb-btn.active {
       background: #ffffff;
       color: #2e4438;
       border-color: #ffffff;
       font-weight: 700;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
     }
-    .tb-btn.icon-only { width: 42px; padding: 0; font-size: 15px; }
+    .tb-btn.icon-only { width: 30px; min-width: 30px; height: 30px; padding: 0; font-size: 13px; }
+
+    /* 우측 하단 돌아가기 버튼 (단독 보기 전용, 하단 도구모음과 동일 스타일·30% 축소) */
+    #btn-back-wrap {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 20;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(46, 68, 56, 0.94);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-radius: 13px;
+      padding: 4px 6px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+    }
+    #btn-back {
+      appearance: none;
+      height: 30px;
+      min-width: 30px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    #btn-back:hover { background: rgba(255, 255, 255, 0.16); }
+    #btn-back:active { transform: scale(0.96); }
   </style>
 </head>
 <body>
@@ -89,14 +127,24 @@
     <div id="top-label-dim">(4,250 X 450 X 2,400)</div>
   </div>
 
-  <!-- 하단 좌측 정렬 도구모음 바 (6개 버튼) -->
+  <!-- 하단 좌측 정렬 도구모음 바 (6개 버튼, 첨부 이미지 디자인) -->
   <div id="bottom-toolbar">
-    <button id="btn-collapse" class="tb-btn icon-only" title="도구모음 접기/펴기">&lt;</button>
+    <button id="btn-collapse" class="tb-btn icon-only" title="도구모음 접기/펴기">🛠️</button>
     <button id="btn-bg" class="tb-btn icon-only tb-collapsible" title="배경 밝게/어둡게">🌙</button>
-    <button id="btn-label" class="tb-btn tb-collapsible active" title="라벨 보이기/가리기">라벨</button>
+    <button id="btn-label" class="tb-btn icon-only tb-collapsible active" title="라벨 보이기/가리기">📐</button>
     <button id="btn-separate" class="tb-btn tb-collapsible" title="분리해서 보기">분리</button>
-    <button id="btn-transparent" class="tb-btn tb-collapsible" title="투시도 켜기/끄기">투시도</button>
+    <button id="btn-transparent" class="tb-btn tb-collapsible" title="투시도 켜기/끄기">투시</button>
     <button id="btn-led" class="tb-btn tb-collapsible active" title="간접등 켜기/끄기">간접등</button>
+  </div>
+
+  <!-- 우측 하단 돌아가기 버튼 (단독 보기 시에만 표시) -->
+  <div id="btn-back-wrap">
+    <button id="btn-back" title="전체 보기로 돌아가기" aria-label="전체 보기로 돌아가기">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 14L4 9l5-5"></path>
+        <path d="M20 20v-7a4 4 0 0 0-4-4H4"></path>
+      </svg>
+    </button>
   </div>
 
   <script>
@@ -514,6 +562,8 @@
       tEl.textContent = m.title; dEl.textContent = m.dim; dEl.style.width = 'auto';
       const tw = tEl.getBoundingClientRect().width;
       if (dEl.getBoundingClientRect().width < tw) dEl.style.width = `${tw}px`;
+      const backWrap = document.getElementById('btn-back-wrap');
+      if (backWrap) backWrap.style.display = selectedUnit === 'all' ? 'none' : 'inline-flex';
     }
 
     function selectUnit(u) {
@@ -563,12 +613,15 @@
     function bindUI() {
       const tb = document.getElementById('bottom-toolbar');
       ['pointerdown', 'pointerup', 'wheel'].forEach(ev => tb.addEventListener(ev, (e) => e.stopPropagation()));
+      const backWrap = document.getElementById('btn-back-wrap');
+      ['pointerdown', 'pointerup', 'wheel'].forEach(ev => backWrap.addEventListener(ev, (e) => e.stopPropagation()));
       const $ = (id) => document.getElementById(id);
+
+      $('btn-back').onclick = () => selectUnit('all');
 
       $('btn-collapse').onclick = () => {
         toolbarCollapsed = !toolbarCollapsed;
         tb.classList.toggle('collapsed', toolbarCollapsed);
-        $('btn-collapse').innerHTML = toolbarCollapsed ? '&gt;' : '&lt;';
       };
 
       $('btn-bg').onclick = () => {
