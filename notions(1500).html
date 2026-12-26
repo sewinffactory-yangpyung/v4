@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -36,7 +37,7 @@
       outline: none;
     }
 
-    /* 좌측 상단 라벨 박스 */
+    /* Top-left label box */
     #top-label {
       position: fixed;
       top: 16px;
@@ -53,7 +54,7 @@
       align-items: flex-start;
       gap: 2px;
       width: max-content;
-      transition: opacity 0.2s ease;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
     }
     #top-label.hidden-label {
       opacity: 0;
@@ -76,87 +77,160 @@
       font-family: 'Inter', 'Noto Sans KR', sans-serif;
     }
 
-    /* 하단 좌측 도구모음 바 */
+    /* Bottom-left collapsible toolbar (scaled down 30%) */
     #bottom-toolbar {
       position: fixed;
       bottom: 16px;
       left: 16px;
       z-index: 20;
       background: rgba(46, 68, 56, 0.94);
-      border-radius: 999px;
+      border-radius: 20px;
       padding: 6px;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+      gap: 6px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
+      transform: scale(0.7);
+      transform-origin: bottom left;
     }
     .tb-btn {
       appearance: none;
       border: none;
-      background: transparent;
-      color: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
       font-family: 'Noto Sans KR', 'Inter', sans-serif;
-      font-size: 12px;
-      font-weight: 500;
-      padding: 7px 11px;
-      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      height: 44px;
+      min-width: 44px;
+      padding: 0 14px;
+      border-radius: 12px;
       cursor: pointer;
       white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease;
     }
+    .tb-btn.icon-btn {
+      width: 44px;
+      padding: 0;
+      font-size: 19px;
+      line-height: 1;
+    }
     .tb-btn:hover {
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.22);
     }
     .tb-btn:active {
-      transform: scale(0.96);
+      transform: scale(0.95);
     }
     .tb-btn.active {
-      background: rgba(255, 255, 255, 0.22);
-      color: #ffffff;
-      font-weight: 600;
+      background: #ffffff;
+      color: #2e4438;
+    }
+    .tb-btn.active:hover {
+      background: #f3f4f6;
     }
     #toolbar-items {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 6px;
       overflow: hidden;
       transition: max-width 0.25s ease, opacity 0.2s ease;
-      max-width: 720px;
+      max-width: 520px;
       opacity: 1;
+    }
+    #bottom-toolbar.collapsed {
+      gap: 0;
     }
     #bottom-toolbar.collapsed #toolbar-items {
       max-width: 0;
       opacity: 0;
       pointer-events: none;
     }
+
+    /* Bottom-right U-turn return button (scaled down 30%, borderless solid forest green matching toolbar height) */
+    #bottom-return {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 20;
+      background: transparent;
+      border: none;
+      outline: none;
+      box-shadow: none;
+      padding: 0;
+      margin: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      transform: scale(0.7);
+      transform-origin: bottom right;
+    }
+    #bottom-return.is-active {
+      display: inline-flex;
+    }
+    #btn-return-full {
+      appearance: none;
+      border: none;
+      outline: none;
+      box-shadow: none;
+      background: #2e4438;
+      color: #ffffff;
+      width: 56px;
+      height: 56px;
+      padding: 0;
+      border-radius: 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.16s ease, transform 0.12s ease;
+    }
+    #btn-return-full:hover {
+      opacity: 0.9;
+    }
+    #btn-return-full:active {
+      transform: scale(0.95);
+    }
   </style>
 </head>
 <body>
   <div id="canvas-container"></div>
 
-  <!-- 4. 좌측 상단 라벨 -->
+  <!-- Top-left label box -->
   <div id="top-label">
     <div id="label-title">1500 부자재장</div>
     <div id="label-dim">(1,500 X 900 X 1,500)</div>
   </div>
 
-  <!-- 5. 하단 좌측 도구모음 (6개 버튼) -->
+  <!-- Bottom-left collapsible toolbar -->
   <div id="bottom-toolbar">
-    <button id="btn-collapse" class="tb-btn" title="도구모음 접기/펴기">&lt;</button>
+    <button id="btn-collapse" class="tb-btn icon-btn" title="도구모음 접기/펴기">🛠️</button>
     <div id="toolbar-items">
-      <button id="btn-bg" class="tb-btn">배경 밝게</button>
-      <button id="btn-label" class="tb-btn active">라벨 숨김</button>
-      <button id="btn-explode" class="tb-btn">분리 보기</button>
-      <button id="btn-transparent" class="tb-btn">투시도</button>
-      <button id="btn-led" class="tb-btn active">간접등 끔</button>
+      <button id="btn-bg" class="tb-btn icon-btn" title="배경 밝게/어둡게">🌙</button>
+      <button id="btn-label" class="tb-btn icon-btn active" title="라벨 보이기/가리기">📐</button>
+      <button id="btn-explode" class="tb-btn" title="분리 보기">분리</button>
+      <button id="btn-transparent" class="tb-btn" title="투시도">투시</button>
+      <button id="btn-led" class="tb-btn active" title="간접등 켜기/끄기">간접등</button>
     </div>
+  </div>
+
+  <!-- Bottom-right U-turn return button -->
+  <div id="bottom-return">
+    <button id="btn-return-full" title="전체 보기로 돌아가기" aria-label="전체 보기로 돌아가기">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 14L4 9l5-5" />
+        <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11" />
+      </svg>
+    </button>
   </div>
 
   <script>
     // =========================================================================
-    // 1. CONSTANTS & STATE (원본 치수 및 구조 유지)
+    // 1. CONSTANTS & STATE (1 unit = 1000 mm = 1 m)
     // =========================================================================
     const MM = 0.001;
     const PANEL_T = 18 * MM;
@@ -168,7 +242,6 @@
     const FASCIA_H = 150 * MM;
     const MAX_DRAWER_OFFSET = 380 * MM;
 
-    // 지정 색상
     const COLOR_WOOD_BASE = '#784d2a';
     const COLOR_WOOD_GRAIN = '#4c2d15';
     const COLOR_EDGE_LINE = '#2d1a0b';
@@ -183,19 +256,18 @@
     let ledOn = true;
     let toolbarCollapsed = false;
 
-    // 단독 확대 상태: null | 'front' | 'back'
+    // null | 'front' | 'back'
     let focusedPart = null;
 
     let scene, camera, renderer, controls;
     let rootGroup, floorMesh, backWallMesh;
     let unitGroups = [];
-    let drawerRecords = []; // { id, unitId, group, open, currentOffset, hitMeshes }
+    let drawerRecords = [];
     let ledMeshes = [];
     let ledLights = [];
     let matBody, matEdge, matBack, matHandle, matPegboard, matOutline, matPropOutline, matHit;
     let camTargetPos = null, camTargetLookAt = null, isAnimatingCam = false;
 
-    // 클릭/탭 및 더블탭 판별
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     let pointerDownPos = { x: 0, y: 0 };
@@ -205,7 +277,7 @@
     // =========================================================================
     // 2. PROCEDURAL TEXTURES & MATERIALS
     // =========================================================================
-    function createWoodTexture(baseHex, grainHex, contrast = 0.22) {
+    function createWoodTexture(baseHex, grainHex, contrast = 0.28) {
       const canvas = document.createElement('canvas');
       canvas.width = 512;
       canvas.height = 512;
@@ -331,7 +403,6 @@
       renderer.toneMappingExposure = 1.04;
       container.appendChild(renderer.domElement);
 
-      // 지정 조작 액션: PC(좌드래그 회전/우드래그 이동/휠 확대·축소), 모바일(1손가락 회전/2손가락 이동·핀치)
       controls = new THREE.OrbitControls(camera, renderer.domElement);
       controls.enableDamping = true;
       controls.dampingFactor = 0.06;
@@ -353,7 +424,6 @@
       };
       controls.addEventListener('start', () => { isAnimatingCam = false; });
 
-      // 기본 컨텍스트 메뉴 및 브라우저 기본 액션 차단
       renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
 
       scene.add(new THREE.HemisphereLight(0xffffff, 0xd9d3c7, 0.80));
@@ -407,7 +477,7 @@
     }
 
     // =========================================================================
-    // 4. FURNITURE BUILDERS (형상·구조·치수·텍스처 원본 유지)
+    // 4. FURNITURE BUILDERS
     // =========================================================================
     function createPanel(w, h, d, x, y, z, mat = matBody) {
       const geo = new THREE.BoxGeometry(w, h, d);
@@ -470,17 +540,17 @@
       g.userData.unitId = unitId;
       const innerW = W - 2 * PANEL_T;
 
-      // 측판, 상판, 하판, 뒷판
+      // Side panels, top, bottom, back
       g.add(createPanel(PANEL_T, H, UNIT_D, -W / 2 + PANEL_T / 2, H / 2, 0));
       g.add(createPanel(PANEL_T, H, UNIT_D,  W / 2 - PANEL_T / 2, H / 2, 0));
       g.add(createPanel(innerW, PANEL_T, UNIT_D, 0, H - PANEL_T / 2, 0));
       g.add(createPanel(innerW, PANEL_T, UNIT_D, 0, PANEL_T / 2, 0));
       g.add(createPanel(W - 0.004, H - 0.004, BACK_T, 0, H / 2, -UNIT_D / 2 + BACK_T / 2, matBack));
 
-      // 서랍 상단 칸막이 (y = 300mm)
+      // Divider above drawers (y = 300mm)
       g.add(createPanel(innerW, PANEL_T, UNIT_D - BACK_T, 0, DRAWER_H, BACK_T / 2));
 
-      // 하단 서랍 2개 (좌/우)
+      // 2 Bottom drawers (left & right)
       const dGap = 4 * MM;
       const dW = (innerW - dGap * 3) / 2;
       const dH = DRAWER_H - PANEL_T * 1.5 - 0.006;
@@ -505,7 +575,7 @@
         const dSideR = createPanel(boxT, boxH, boxD, cx + boxW / 2 - boxT / 2, dCenterY, boxZ, matBack);
         const dBack = createPanel(boxW - boxT * 2, boxH, boxT, cx, dCenterY, boxZ - boxD / 2 + boxT / 2, matBack);
 
-        // 열린 상태의 서랍 및 내부 구역 클릭 감지를 위한 투명 히트 박스
+        // Transparent hit boxes covering both drawer front and inner cavity
         const hitFront = new THREE.Mesh(new THREE.BoxGeometry(dW, dH, 0.06), matHit);
         hitFront.position.set(cx, dCenterY, UNIT_D / 2 + 0.01);
 
@@ -529,7 +599,7 @@
         drawerRecords.push(rec);
       });
 
-      // 타공판 구역 (300 ~ 1,350mm)
+      // Pegboard section (300 ~ 1,350mm)
       const pegBottomY = DRAWER_H + PANEL_T / 2;
       const pegTopY = H - FASCIA_H;
       const pegH = pegTopY - pegBottomY;
@@ -540,10 +610,10 @@
       g.add(pegMesh);
       populatePegboardProps(g, innerW, pegBottomY, pegH, pegZ + 0.006, seed);
 
-      // 상단 타이틀 패널 (150mm)
+      // Top fascia (150mm)
       g.add(createPanel(innerW, FASCIA_H, PANEL_T, 0, H - FASCIA_H / 2, UNIT_D / 2 - PANEL_T / 2));
 
-      // 간접 LED 바 및 광원
+      // Indirect LED bar & point light
       const ledZ = UNIT_D / 2 - PANEL_T - 0.035;
       const ledY = H - FASCIA_H - 0.008;
       const ledBar = new THREE.Mesh(
@@ -559,7 +629,6 @@
       g.add(ledLight);
       ledLights.push(ledLight);
 
-      // 구성물 단위 선택 태그 부여
       g.traverse(obj => {
         if (obj.isMesh && !obj.userData.drawerRecord) {
           obj.userData.unitId = unitId;
@@ -587,7 +656,7 @@
     }
 
     // =========================================================================
-    // 5. 라벨 & 단독 확대 / 복귀
+    // 5. LABEL & FOCUS / RETURN CONTROLS
     // =========================================================================
     function updateTopLabel() {
       const titleEl = document.getElementById('label-title');
@@ -629,6 +698,7 @@
         }
       });
       updateTopLabel();
+      document.getElementById('bottom-return').classList.add('is-active');
       camTargetPos = new THREE.Vector3(1.55, 1.25, 2.35);
       camTargetLookAt = new THREE.Vector3(0, 0.75, 0);
       isAnimatingCam = true;
@@ -637,7 +707,6 @@
     function returnToFullView() {
       if (!focusedPart) return;
       focusedPart = null;
-      // 열려 있던 서랍 닫기 초기화
       drawerRecords.forEach(rec => { rec.open = false; });
       unitGroups.forEach(u => {
         u.visible = true;
@@ -645,11 +714,12 @@
         u.position.z = u.userData.baseZ + u.userData.explodeOffsetZ * explodeFactor;
       });
       updateTopLabel();
+      document.getElementById('bottom-return').classList.remove('is-active');
       moveCameraToFull(false);
     }
 
     // =========================================================================
-    // 6. EVENTS (10px 클릭 구분, 더블탭 복귀, ESC 복귀, 하단 버튼)
+    // 6. EVENTS
     // =========================================================================
     function bindEvents() {
       const dom = renderer.domElement;
@@ -665,32 +735,25 @@
         isPointerDown = false;
         const dx = e.clientX - pointerDownPos.x;
         const dy = e.clientY - pointerDownPos.y;
-        // 드래그와 구분되도록 10px 이내 짧은 클릭/탭만 처리
         if (Math.hypot(dx, dy) > 10) return;
-
-        handleShortTap(e.clientX, e.clientY, e.pointerType);
+        handleShortTap(e.clientX, e.clientY);
       });
 
-      // PC ESC 키로 전체 보기 복귀
       window.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-          returnToFullView();
-        }
+        if (e.key === 'Escape') returnToFullView();
       });
 
-      // 하단 도구모음 이벤트 전파 차단
       const toolbar = document.getElementById('bottom-toolbar');
       toolbar.addEventListener('pointerdown', e => e.stopPropagation());
       toolbar.addEventListener('pointerup', e => e.stopPropagation());
 
-      // 1. 접기/펴기
+      // 1) Collapse/Expand toolbar
       document.getElementById('btn-collapse').addEventListener('click', () => {
         toolbarCollapsed = !toolbarCollapsed;
         toolbar.classList.toggle('collapsed', toolbarCollapsed);
-        document.getElementById('btn-collapse').innerHTML = toolbarCollapsed ? '&gt;' : '&lt;';
       });
 
-      // 2. 배경 밝게/어둡게
+      // 2) Toggle dark/light background
       document.getElementById('btn-bg').addEventListener('click', (e) => {
         isLightBg = !isLightBg;
         const col = isLightBg ? COLOR_BG_LIGHT : COLOR_BG_DEFAULT;
@@ -699,27 +762,25 @@
         floorMesh.material.color.setHex(col);
         backWallMesh.material.color.setHex(col);
         document.body.style.backgroundColor = isLightBg ? '#d6cfc2' : '#9c826e';
-        e.currentTarget.textContent = isLightBg ? '배경 어둡게' : '배경 밝게';
+        e.currentTarget.textContent = isLightBg ? '☀️' : '🌙';
         e.currentTarget.classList.toggle('active', isLightBg);
       });
 
-      // 3. 라벨 보이기/가리기
+      // 3) Toggle top-left label visibility
       document.getElementById('btn-label').addEventListener('click', (e) => {
         showLabel = !showLabel;
         document.getElementById('top-label').classList.toggle('hidden-label', !showLabel);
-        e.currentTarget.textContent = showLabel ? '라벨 숨김' : '라벨 표시';
         e.currentTarget.classList.toggle('active', showLabel);
       });
 
-      // 4. 분리해서 보기 켜기/끄기
+      // 4) Toggle explode view
       document.getElementById('btn-explode').addEventListener('click', (e) => {
         if (focusedPart) returnToFullView();
         isExploded = !isExploded;
-        e.currentTarget.textContent = isExploded ? '합쳐 보기' : '분리 보기';
         e.currentTarget.classList.toggle('active', isExploded);
       });
 
-      // 5. 투시도 켜기/끄기
+      // 5) Toggle 30% transparency
       document.getElementById('btn-transparent').addEventListener('click', (e) => {
         isTransparent = !isTransparent;
         [matBody, matEdge, matBack, matPegboard].forEach(m => {
@@ -731,24 +792,30 @@
         e.currentTarget.classList.toggle('active', isTransparent);
       });
 
-      // 6. 간접등 켜기/끄기
+      // 6) Toggle indirect LED light bar & point lights
       document.getElementById('btn-led').addEventListener('click', (e) => {
         ledOn = !ledOn;
         ledMeshes.forEach(m => m.material.color.setHex(ledOn ? 0xffd24c : 0x555555));
         ledLights.forEach(l => l.intensity = ledOn ? 1.5 : 0);
-        e.currentTarget.textContent = ledOn ? '간접등 끔' : '간접등 켬';
         e.currentTarget.classList.toggle('active', ledOn);
+      });
+
+      // Bottom-right U-turn return button
+      const returnWrap = document.getElementById('bottom-return');
+      returnWrap.addEventListener('pointerdown', e => e.stopPropagation());
+      returnWrap.addEventListener('pointerup', e => e.stopPropagation());
+      document.getElementById('btn-return-full').addEventListener('click', () => {
+        returnToFullView();
       });
     }
 
-    function handleShortTap(clientX, clientY, pointerType) {
+    function handleShortTap(clientX, clientY) {
       const rect = renderer.domElement.getBoundingClientRect();
       pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
 
       if (!focusedPart) {
-        // 전체 보기 상태: 서랍 개폐 금지, 구성물 단독 확대만 동작
         const visibleUnits = unitGroups.filter(u => u.visible);
         const hits = raycaster.intersectObjects(visibleUnits, true);
         const unitHit = hits.find(h => h.object.userData && h.object.userData.unitId);
@@ -756,7 +823,6 @@
           focusUnit(unitHit.object.userData.unitId);
         }
       } else {
-        // 단독 확대 상태: 투명 히트 박스로 해당 서랍만 열기/닫기
         const unitDrawers = drawerRecords.filter(r => r.unitId === focusedPart);
         const hitTargets = unitDrawers.flatMap(r => r.hitMeshes);
         const dHits = raycaster.intersectObjects(hitTargets, false);
@@ -769,9 +835,10 @@
           }
         }
 
-        // 빈 배경 공간 더블탭(350ms 이내)으로 전체 보기 복귀
         const currentUnit = unitGroups.find(u => u.userData.unitId === focusedPart);
-        const bodyHits = currentUnit ? raycaster.intersectObject(currentUnit, true).filter(h => !h.object.userData.drawerRecord) : [];
+        const bodyHits = currentUnit
+          ? raycaster.intersectObject(currentUnit, true).filter(h => !h.object.userData.drawerRecord)
+          : [];
         if (bodyHits.length === 0) {
           const now = Date.now();
           if (now - lastBgTapTime < 350) {
@@ -790,7 +857,6 @@
     function animate() {
       requestAnimationFrame(animate);
 
-      // 개별 서랍 부드러운 개폐
       drawerRecords.forEach(rec => {
         const target = rec.open ? MAX_DRAWER_OFFSET : 0;
         if (Math.abs(rec.currentOffset - target) > 0.001) {
@@ -799,7 +865,6 @@
         }
       });
 
-      // 분리 보기 애니메이션 (전체 보기 상태일 때만 적용)
       if (!focusedPart) {
         const tExplode = isExploded ? 1 : 0;
         if (Math.abs(explodeFactor - tExplode) > 0.002) {
