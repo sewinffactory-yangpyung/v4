@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -136,7 +137,6 @@
         <!-- 8. 천장(지붕 ON/OFF): 1:1 정사각형 인라인 SVG -->
         <button id="btn-ceiling" type="button" title="천장 있음/없음"
                 class="dock-btn active w-9 h-9 p-0 aspect-square rounded-xl flex items-center justify-center shrink-0">
-          <!-- ON: 빨간 지붕 + 왼쪽 굴뚝 + 따뜻한 크림/피치 집 본체 -->
           <svg id="icon-ceiling-on" class="w-[22px] h-[22px] block" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
             <defs>
               <linearGradient id="houseBodyOn" x1="0" y1="0" x2="0" y2="1">
@@ -152,7 +152,6 @@
             <path d="M18 46 L50 18 L82 46 L82 82 Q82 88 76 88 L24 88 Q18 88 18 82 Z" fill="url(#houseBodyOn)" />
             <path d="M11 49 L50 14 L89 49" fill="none" stroke="url(#roofRed)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
-          <!-- OFF: 지붕과 굴뚝 없는 집 본체 -->
           <svg id="icon-ceiling-off" class="w-[22px] h-[22px] hidden" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
             <defs>
               <linearGradient id="houseBodyOff" x1="0" y1="0" x2="0" y2="1">
@@ -199,7 +198,7 @@
         }
 
         // =====================================================================
-        // 1. 기본 상수 · 씬 · 카메라 · 렌더러 · 광원 초기화 (다크모드 고정, 노출 0.62, 밝기 30% 하향)
+        // 1. 기본 상수 · 씬 · 카메라 · 렌더러 · 광원 초기화 (다크모드 #2a231e, 노출 0.62)
         // =====================================================================
         const ROOM_W = 9.80;
         const ROOM_D = 4.80;
@@ -384,7 +383,13 @@
         // =====================================================================
         // 3. 지오메트리 빌더 헬퍼 & 레이어별 상태 컬렉션
         // =====================================================================
-        const clickableObjects = [], wallWindowObjects = [], indirectLightObjects = [], floorObjects = [], propObjects = [], doorObjects = [], hotspotObjects = [];
+        const clickableObjects = [];
+        const wallWindowObjects = [];
+        const indirectLightObjects = [];
+        const floorObjects = [];
+        const propObjects = [];
+        const doorObjects = [];
+        const hotspotObjects = [];
         const ceilingGroup = new THREE.Group();
         let ceilingSlabMesh = null;
         const dimGroup = new THREE.Group();
@@ -546,8 +551,7 @@
             }
             ctx.globalAlpha = 1;
             const tex = new THREE.CanvasTexture(canvas);
-            tex.wrapS = THREE.RepeatWrapping;
-            tex.wrapT = THREE.RepeatWrapping;
+            tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
             tex.encoding = THREE.sRGBEncoding;
             return tex;
           };
@@ -570,8 +574,7 @@
               ctx.stroke();
             }
             const tex = new THREE.CanvasTexture(canvas);
-            tex.wrapS = THREE.RepeatWrapping;
-            tex.wrapT = THREE.RepeatWrapping;
+            tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
             return tex;
           };
 
@@ -602,13 +605,11 @@
               }
             }
             const colorTex = new THREE.CanvasTexture(colorCanvas);
-            colorTex.wrapS = THREE.RepeatWrapping;
-            colorTex.wrapT = THREE.RepeatWrapping;
+            colorTex.wrapS = colorTex.wrapT = THREE.RepeatWrapping;
             colorTex.repeat.set(3.5, 3.5);
             colorTex.encoding = THREE.sRGBEncoding;
             const bumpTex = new THREE.CanvasTexture(bumpCanvas);
-            bumpTex.wrapS = THREE.RepeatWrapping;
-            bumpTex.wrapT = THREE.RepeatWrapping;
+            bumpTex.wrapS = bumpTex.wrapT = THREE.RepeatWrapping;
             bumpTex.repeat.set(3.5, 3.5);
             return { colorTex, bumpTex };
           };
@@ -646,8 +647,7 @@
           const mesh = new THREE.Mesh(geo, material);
           mesh.position.copy(bottomPos).addScaledVector(dir, 0.5);
           mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
-          mesh.castShadow = true;
-          mesh.receiveShadow = true;
+          mesh.castShadow = mesh.receiveShadow = true;
           return mesh;
         }
 
@@ -728,7 +728,7 @@
           return chairGroup;
         }
 
-        // --- C4780 로이 패브릭 체어 (월넛 마감 · W 40.5 × D 39.5 × SH 46 × H 76 cm) ---
+        // --- C4780 로이 패브릭 체어 (월넛 마감) ---
         let cachedRoyChairMats = null;
         function getRoyChairMaterials() {
           if (cachedRoyChairMats) return cachedRoyChairMats;
@@ -758,8 +758,7 @@
             }
             ctx.globalAlpha = 1.0;
             const tex = new THREE.CanvasTexture(canvas);
-            tex.wrapS = THREE.RepeatWrapping;
-            tex.wrapT = THREE.RepeatWrapping;
+            tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
             tex.anisotropy = 4;
             tex.encoding = THREE.sRGBEncoding;
             return tex;
@@ -787,8 +786,7 @@
               ctx.stroke();
             }
             const tex = new THREE.CanvasTexture(canvas);
-            tex.wrapS = THREE.RepeatWrapping;
-            tex.wrapT = THREE.RepeatWrapping;
+            tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
             return tex;
           };
           const createFabricTextures = () => {
@@ -820,13 +818,11 @@
               }
             }
             const colorTex = new THREE.CanvasTexture(colorCanvas);
-            colorTex.wrapS = THREE.RepeatWrapping;
-            colorTex.wrapT = THREE.RepeatWrapping;
+            colorTex.wrapS = colorTex.wrapT = THREE.RepeatWrapping;
             colorTex.repeat.set(3.5, 3.5);
             colorTex.encoding = THREE.sRGBEncoding;
             const bumpTex = new THREE.CanvasTexture(bumpCanvas);
-            bumpTex.wrapS = THREE.RepeatWrapping;
-            bumpTex.wrapT = THREE.RepeatWrapping;
+            bumpTex.wrapS = bumpTex.wrapT = THREE.RepeatWrapping;
             bumpTex.repeat.set(3.5, 3.5);
             return { colorTex, bumpTex };
           };
@@ -857,7 +853,7 @@
 
         function createRoyFabricChair(x, z, rotY = 0) {
           const mats = getRoyChairMaterials();
-          const DIM = { W_LOWER: 40.5, W_UPPER: 44.0, D_LOWER: 39.5, H_SEAT: 46.0, H_TOTAL: 76.0, LEG_X: 18.5, LEG_Z_FRONT: 16.5, LEG_Z_REAR: -16.5, LEG_W: 3.2, LEG_D: 4.2 };
+          const DIM = { W_LOWER: 40.5, W_UPPER: 44.0, D_LOWER: 39.5, LEG_X: 18.5, LEG_Z_FRONT: 16.5, LEG_Z_REAR: -16.5, LEG_W: 3.2, LEG_D: 4.2 };
           const g = new THREE.Group();
 
           const cushionGeo = new THREE.SphereGeometry(1, 36, 22);
@@ -915,7 +911,6 @@
             g.add(rail);
           });
 
-          // U자형 곡목 등받이
           const outerR = 20.1, innerR = 17.7, arcHeight = 11.4, bevelT = 0.45, bevelS = 0.40, baseY = 63.0, legZ = DIM.LEG_Z_REAR;
           const startAngle = Math.PI * 0.14, endAngle = Math.PI - startAngle;
           const arcShape = new THREE.Shape();
@@ -963,7 +958,7 @@
         }
 
         // =====================================================================
-        // 4. 건축 외피 · 양측 통창 · 중앙 가벽 & 슬라이딩 도어
+        // 4. 건축 외피 · 양측 통창 · 중앙 가벽 & 슬라이딩 도어 (손잡이 제거 완료)
         // =====================================================================
         function buildArchitecture() {
           const floor = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_W, ROOM_D), MAT.terrazzo);
@@ -1048,6 +1043,7 @@
           doorState.ganSal = ganSalDoor;
           registerDoorZone(scene, 'ganSal', 0.30, 2.36, 0.76, px, 1.18, 1.40, 0.38, 0.76);
 
+          // 우드 슬라이딩 도어 (세로 손잡이 제거 완료)
           const slide1Door = new THREE.Group();
           addBox(slide1Door, doorT, doorH, doorW, MAT.oakLight, 0, doorH / 2, 0);
           addDoorHitBox(slide1Door, 0.28, 2.36, doorW, 0.02, 1.18, 0);
@@ -1072,7 +1068,6 @@
             if (u.type === 'closet') {
               addBox(g, u.w - 0.004, 2.40, d, MAT.oak, cx, 1.20, zCenter);
               addBox(g, u.w - 0.02, 2.34, 0.018, MAT.oakLight, cx, 1.20, zCenter + faceDir * (d / 2 + 0.004));
-              addBox(g, 0.014, 0.22, 0.018, MAT.brass, cx + 0.09, 1.12, zCenter + faceDir * (d / 2 + 0.018));
               registerClickable(g, { zone: '작업실 (클래스룸)', name: u.name, size: '300 × 500 × 2,400 mm', desc: '수강생 외투·가방 보관용 슬림 원목 키큰 옷장' });
             } else {
               addBox(g, u.w, 0.036, d, MAT.oak, cx, deskH - 0.018, zCenter);
@@ -1080,6 +1075,7 @@
               addBox(g, u.w - 0.048, deskH - 0.036, 0.02, MAT.oakLight, cx, (deskH - 0.036) / 2, zCenter - faceDir * (d / 2 - 0.01));
               addBox(g, u.w, upperY1 - deskH, 0.022, MAT.oakLight, cx, (deskH + upperY1) / 2, zCenter - faceDir * (d / 2 - 0.011));
               addBox(g, u.w - 0.004, upperH, d, MAT.oak, cx, upperY1 + upperH / 2, zCenter);
+              // 소잉룸 상부장 도어 (세로 손잡이 제거 완료)
               const doorCols = u.w >= 1.0 ? 3 : 2, dw = (u.w - 0.02) / doorCols;
               for (let c = 0; c < doorCols; c++) {
                 const dx = u.x1 + 0.01 + dw * (c + 0.5);
@@ -1205,7 +1201,6 @@
           const xStart = 3.70, totalW = 4.65, d = 0.30, h = 2.40, zc = d / 2;
           addBox(g, totalW, h, 0.018, MAT.oakDark, xStart + totalW / 2, h / 2, 0.009);
 
-          // 팬트리장 A (800 × 300 × 2,400 mm): 하부 오픈 책상(0~0.90) + 중단 오픈 벽면·LED 간접등(0.90~1.60) + 상부 양개 여닫이장(1.60~2.40)
           const paW = 0.80, paCx = xStart + paW / 2, deskH = 0.90, upperY1 = 1.60, upperH = 0.80;
           addBox(g, paW, 0.036, d, MAT.oak, paCx, deskH - 0.018, zc);
           [xStart + 0.012, xStart + paW - 0.012].forEach((lx) => addBox(g, 0.024, deskH - 0.036, d, MAT.oak, lx, (deskH - 0.036) / 2, zc));
@@ -1359,7 +1354,6 @@
 
           // 3. 수납장 구간 (z: 1.90 ~ 2.90, 길이 1,000 mm)
           addBox(cntG, cw - 0.02, ch - 0.04, 1.00, MAT.oak, cx, (ch - 0.04) / 2, 2.40);
-          // 상단 서랍 2개 & 하단 양개문 2짝 (-X 방향: x = 4.50)
           const doorX = 4.502, handleX = 4.486;
           [-0.25, 0.25].forEach((dz) => {
             const zItem = 2.40 + dz;
@@ -1381,7 +1375,7 @@
 
           registerClickable(cntG, { zone: '카운터 존', name: '카운터 (포스기 포함)', size: '1,600 × 600 × 900 mm', desc: '좌측 바의자 오픈 좌석 공간 600 + 우측 상단 서랍 2통·하단 양개문 수납장 1,000 · 포스기(POS) 포함' });
 
-          // 루모바텐(Lumo barchair) PU 가죽 바텐의자 재질 (모바일 빛 날림 방지, 완전 불투명)
+          // 루모바텐(Lumo barchair) PU 가죽 바텐의자 재질 (완전 불투명, 모바일 빛 날림 방지)
           const matStoolLeg = new THREE.MeshStandardMaterial({
             color: 0x1a1a1a,
             roughness: 0.72,
@@ -1437,7 +1431,6 @@
               leg.castShadow = leg.receiveShadow = true;
               g.add(leg);
 
-              // 최하단 수평 발굽 캡 (바닥 y = 0에 정확히 밀착)
               const cap = new THREE.Mesh(
                 new THREE.CylinderGeometry(0.0115, 0.0125, footCapH, 14),
                 matStoolLeg
@@ -1446,7 +1439,6 @@
               cap.castShadow = cap.receiveShadow = true;
               g.add(cap);
 
-              // 발걸이 높이(y = 0.21)에서의 보간 좌표 저장
               const t = (footrestY - footCapH) / ((seatY - 0.02) - footCapH);
               legBottomPts.push(new THREE.Vector3(
                 THREE.MathUtils.lerp(bx, tx, t),
@@ -1455,9 +1447,8 @@
               ));
             });
 
-            // 2. 높이 y = 0.21m 4면 수평 발걸이 프레임 연결
-            const footPairs = [[0, 1], [1, 3], [3, 2], [2, 0]];
-            footPairs.forEach(([i, j]) => {
+            // 2. 높이 y = 0.21m 4면 수평 발걸이 프레임
+            [[0, 1], [1, 3], [3, 2], [2, 0]].forEach(([i, j]) => {
               const p1 = legBottomPts[i];
               const p2 = legBottomPts[j];
               const dir = new THREE.Vector3().subVectors(p2, p1);
@@ -1481,79 +1472,136 @@
             g.add(underPlate);
 
             // 4. 도톰하고 둥근 라운드 패드 좌판 쿠션 + 하단 파이핑 테두리
-            const padGeo = new THREE.SphereGeometry(1, 32, 20);
+            const padGeo = new THREE.SphereGeometry(1, 36, 24);
             const pAttr = padGeo.attributes.position;
             for (let i = 0; i < pAttr.count; i++) {
               let vx = pAttr.getX(i);
               let vy = pAttr.getY(i);
               let vz = pAttr.getZ(i);
-              vy = Math.sign(vy) * Math.pow(Math.abs(vy), 0.65) * 0.038;
-              vx *= 0.215;
-              vz *= 0.205;
+              vy = vy >= 0
+                ? Math.pow(vy, 0.72) * 0.048
+                : -Math.pow(Math.abs(vy), 0.78) * 0.042;
+              vx *= 0.222;
+              vz *= 0.212;
               pAttr.setXYZ(i, vx, vy, vz);
             }
             padGeo.computeVertexNormals();
             const seatPad = new THREE.Mesh(padGeo, seatMat);
-            seatPad.position.set(0, seatY + 0.024, 0.01);
+            seatPad.position.set(0, seatY + 0.022, 0.01);
             seatPad.castShadow = seatPad.receiveShadow = true;
             g.add(seatPad);
 
-            const piping = new THREE.Mesh(
-              new THREE.TorusGeometry(0.208, 0.008, 10, 36),
-              seatMat
-            );
-            piping.rotation.x = Math.PI / 2;
-            piping.scale.set(1.02, 0.96, 1.0);
-            piping.position.set(0, seatY - 0.002, 0.01);
-            piping.castShadow = piping.receiveShadow = true;
-            g.add(piping);
+            const pipingGeo = new THREE.TorusGeometry(0.205, 0.011, 14, 48);
+            pipingGeo.rotateX(Math.PI / 2);
+            const pipingRing = new THREE.Mesh(pipingGeo, seatMat);
+            pipingRing.scale.set(1.04, 1.0, 0.99);
+            pipingRing.position.set(0, seatY + 0.002, 0.01);
+            pipingRing.castShadow = pipingRing.receiveShadow = true;
+            g.add(pipingRing);
 
-            // 5. 등받이 & 팔걸이 일체형 배럴(barrel) 곡선 구조
-            const barrelR = 0.215;
-            const barrelThick = 0.034;
-            const startAng = Math.PI * 0.08;
+            // 5. 등받이 & 팔걸이 일체형 배럴(barrel) 곡선 구조 (+10% 높이, 심리스 노멀, 뒷면 틈새 제거)
+            const barrelGroup = new THREE.Group();
+            const arcPts = [];
+            const arcSegs = 48;
+            const startAng = Math.PI * 0.02;
             const endAng = Math.PI - startAng;
-            const barrelShape = new THREE.Shape();
-            barrelShape.absarc(0, 0, barrelR + barrelThick / 2, startAng, endAng, false);
-            barrelShape.absarc(0, 0, barrelR - barrelThick / 2, endAng, startAng, true);
-            barrelShape.closePath();
-
-            const barrelH = 0.245;
-            const barrelGeo = new THREE.ExtrudeGeometry(barrelShape, {
-              depth: barrelH,
-              curveSegments: 42,
-              bevelEnabled: true,
-              bevelThickness: 0.014,
-              bevelSize: 0.012,
-              bevelSegments: 4
-            });
-            barrelGeo.rotateX(-Math.PI / 2);
-
-            // 앞쪽 팔걸이 방향으로 부드럽게 낮아지는 곡선 처리
-            const bPos = barrelGeo.attributes.position;
-            for (let i = 0; i < bPos.count; i++) {
-              const bx = bPos.getX(i);
-              let by = bPos.getY(i);
-              const bz = bPos.getZ(i);
-              const normY = THREE.MathUtils.clamp(by / barrelH, 0, 1);
-              if (bz > -0.02) {
-                const armT = THREE.MathUtils.clamp((bz + 0.02) / 0.16, 0, 1);
-                by -= Math.pow(armT, 1.6) * 0.075 * normY;
-              }
-              bPos.setXYZ(i, bx * 1.03, by, bz);
+            const barrelR = 0.210;
+            for (let i = 0; i <= arcSegs; i++) {
+              const t = i / arcSegs;
+              const ang = startAng + (endAng - startAng) * t;
+              const x = Math.cos(ang) * barrelR * 1.03;
+              const z = -Math.sin(ang) * barrelR * 0.96 + 0.020;
+              const centerWeight = Math.sin(t * Math.PI);
+              const y = seatY + 0.032 + Math.pow(centerWeight, 1.30) * 0.132;
+              arcPts.push(new THREE.Vector3(x, y, z));
             }
-            barrelGeo.computeVertexNormals();
+            const barrelCurve = new THREE.CatmullRomCurve3(arcPts);
 
-            const barrel = new THREE.Mesh(barrelGeo, seatMat);
-            barrel.position.set(0, seatY + 0.015, 0.01);
-            barrel.castShadow = barrel.receiveShadow = true;
-            g.add(barrel);
+            const uSegs = 80;
+            const vSegs = 32;
+            const positions = [];
+            const indices = [];
+            const cPt = new THREE.Vector3();
+            const tangent = new THREE.Vector3();
+            const radialOut = new THREE.Vector3();
+            const binorm = new THREE.Vector3();
+
+            for (let iu = 0; iu <= uSegs; iu++) {
+              const u = iu / uSegs;
+              barrelCurve.getPointAt(u, cPt);
+              barrelCurve.getTangentAt(u, tangent).normalize();
+
+              radialOut.set(cPt.x, 0, cPt.z - 0.020);
+              if (radialOut.lengthSq() < 1e-6) radialOut.set(0, 0, -1);
+              radialOut.normalize();
+              binorm.crossVectors(tangent, radialOut).normalize();
+              if (binorm.y < 0) binorm.negate();
+
+              const endDist = Math.min(u, 1 - u);
+              const tipTaper = endDist < 0.16
+                ? Math.pow(Math.sin((endDist / 0.16) * (Math.PI / 2)), 0.75)
+                : 1.0;
+              const sinU = Math.sin(u * Math.PI);
+
+              const halfHTop = (0.020 + 0.128 * Math.pow(sinU, 1.22)) * Math.max(0.002, tipTaper);
+              const halfHBot = (0.032 + 0.128 * Math.pow(sinU, 0.70)) * Math.max(0.002, tipTaper);
+              const halfThick = (0.022 + 0.025 * Math.pow(sinU, 0.85)) * Math.max(0.002, tipTaper);
+              const yOffset = -0.022 * Math.pow(sinU, 0.65);
+
+              for (let iv = 0; iv <= vSegs; iv++) {
+                const v = (iv / vSegs) * Math.PI * 2;
+                const cosV = Math.cos(v);
+                const sinV = Math.sin(v);
+                const rScale = cosV >= 0 ? 1.06 : 0.94;
+                const hSpan = sinV >= 0 ? halfHTop : halfHBot;
+                positions.push(
+                  cPt.x + radialOut.x * (cosV * halfThick * rScale) + binorm.x * (sinV * hSpan),
+                  cPt.y + yOffset + radialOut.y * (cosV * halfThick * rScale) + binorm.y * (sinV * hSpan),
+                  cPt.z + radialOut.z * (cosV * halfThick * rScale) + binorm.z * (sinV * hSpan)
+                );
+              }
+            }
+
+            const stride = vSegs + 1;
+            for (let iu = 0; iu < uSegs; iu++) {
+              for (let iv = 0; iv < vSegs; iv++) {
+                const a = iu * stride + iv;
+                const b = (iu + 1) * stride + iv;
+                const c = (iu + 1) * stride + (iv + 1);
+                const d = iu * stride + (iv + 1);
+                indices.push(a, b, d);
+                indices.push(b, c, d);
+              }
+            }
+
+            const barrelLoftGeo = new THREE.BufferGeometry();
+            barrelLoftGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+            barrelLoftGeo.setIndex(indices);
+            barrelLoftGeo.computeVertexNormals();
+
+            const nAttr = barrelLoftGeo.attributes.normal;
+            for (let iu = 0; iu <= uSegs; iu++) {
+              const i0 = iu * stride;
+              const iEnd = iu * stride + vSegs;
+              const nx = nAttr.getX(i0) + nAttr.getX(iEnd);
+              const ny = nAttr.getY(i0) + nAttr.getY(iEnd);
+              const nz = nAttr.getZ(i0) + nAttr.getZ(iEnd);
+              const len = Math.hypot(nx, ny, nz) || 1;
+              nAttr.setXYZ(i0, nx / len, ny / len, nz / len);
+              nAttr.setXYZ(iEnd, nx / len, ny / len, nz / len);
+            }
+            nAttr.needsUpdate = true;
+
+            const barrelMesh = new THREE.Mesh(barrelLoftGeo, seatMat);
+            barrelMesh.castShadow = barrelMesh.receiveShadow = true;
+            barrelGroup.add(barrelMesh);
+            g.add(barrelGroup);
 
             return g;
           }
 
-          // 카운터 바깥쪽으로 여유 있게 배치하여 측판/벽면 간섭 방지
-          const stoolClearance = cw / 2 + 0.18; // 0.30 + 0.18 = 0.48
+          // 카운터 바깥쪽 여유 간격 (cw / 2 + 0.26 = 0.56) 및 슬라이드 오프셋 (±0.14)
+          const stoolClearance = cw / 2 + 0.26;
           const stoolFront = createBarStool(matStoolBrown);
           stoolFront.position.set(cx + stoolClearance, 0, 1.60);
           stoolFront.rotation.y = -Math.PI / 2;
@@ -1562,8 +1610,8 @@
           stoolRear.position.set(cx - stoolClearance, 0, 1.60);
           stoolRear.rotation.y = Math.PI / 2;
 
-          registerChairToggle(stoolFront, -0.22, 0, 'counter');
-          registerChairToggle(stoolRear, 0.22, 0, 'counter');
+          registerChairToggle(stoolFront, -0.14, 0, 'counter');
+          registerChairToggle(stoolRear, 0.14, 0, 'counter');
           propObjects.push(stoolFront, stoolRear);
           cntG.add(stoolFront, stoolRear);
         }
@@ -1716,7 +1764,7 @@
         }
 
         // =====================================================================
-        // 7. 천장 조명 · 치수선 · 360° 시점 포인트
+        // 7. 천장 조명 · 치수선 · 360° 시점 포인트 (확정 6개)
         // =====================================================================
         const downlightRimGeo = new THREE.CylinderGeometry(0.068, 0.068, 0.024, 20), downlightInnerGeo = new THREE.CylinderGeometry(0.050, 0.050, 0.026, 20), downlightLensGeo = new THREE.CircleGeometry(0.048, 20), downlightTopCapGeo = new THREE.CircleGeometry(0.036, 16), downlightConeGeo = new THREE.ConeGeometry(0.28, 0.62, 16, 1, true); downlightConeGeo.translate(0, -0.31, 0);
         const downlightOffMat = new THREE.MeshStandardMaterial({ color: 0x3b352f, roughness: 0.75 }), downlightLensMat = new THREE.MeshBasicMaterial({ color: 0xfff1cc }), downlightConeMat = new THREE.MeshBasicMaterial({ map: warmGlowTex, color: 0xffebb8, transparent: true, opacity: 0.060, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false });
@@ -1759,7 +1807,7 @@
             pt.position.set(x, ROOM_H - 0.25, z);
             scene.add(pt);
           });
-          // 벽과 동일한 색상의 천장 슬래브 (360° 내부 시점에서만 천장이 막혀 보이도록 구성)
+          // 벽과 동일한 색상의 천장 슬래브 (360° 내부 시점에서만 자동 표시)
           const ceilingMat = MAT.wall.clone();
           ceilingMat.side = THREE.DoubleSide;
           const ceilingSlab = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_W, ROOM_D), ceilingMat);
@@ -1801,12 +1849,12 @@
           const dotMat = new THREE.MeshBasicMaterial({ color: 0xa30000, side: THREE.DoubleSide, toneMapped: false });
           const hitMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
           [
-            [0.45, 0.90, 1.80, 2.40], // 1. 소잉룸(클래스룸) 좌측 통창 코너 (중앙 재단대 · 상단 좌측 소잉테이블 사이)
-            [4.20, 2.02, 6.80, 2.40], // 2. 카운터 뒤쪽 (카운터 POS · 상단 팬트리/진열장 사이)
-            [5.95, 3.68, 7.25, 2.60], // 3. 홀 중앙 좌측 (중앙 디스플레이 테이블 · 좌측 진열장 사이)
-            [6.96, 1.76, 6.96, 2.75], // 4. 홀 중앙 우측 (중앙 디스플레이 테이블 · 우측 원단/부자재장 사이)
-            [9.12, 4.13, 6.00, 2.50], // 5. 주출입구 앞 (좌측 하단 코너 출입문/통창 안쪽)
-            [9.65, 0.25, 7.25, 1.20]  // 6. 우측 하단 원단장 앞 테이블 상판 위 왼쪽 끝 (테이블 높이 y = 0.80)
+            [0.45, 0.90, 1.80, 2.40], // 1. 소잉룸 좌측 통창 통로 코너
+            [4.20, 2.02, 6.80, 2.40], // 2. 카운터 뒤쪽
+            [5.95, 3.68, 7.25, 2.60], // 3. 홀 중앙 좌측
+            [6.96, 1.76, 6.96, 2.75], // 4. 홀 중앙 우측
+            [9.12, 4.13, 6.00, 2.50], // 5. 주출입구 앞
+            [9.65, 0.25, 7.25, 1.20]  // 6. 우측 원단장 앞 테이블 상판 위 왼쪽 끝 (y = 0.80)
           ].forEach(([x, z, lx, lz], idx) => {
             const g = new THREE.Group(); g.userData.noXray = true;
             const dot = new THREE.Mesh(dotGeo, dotMat); dot.rotation.x = -Math.PI / 2;
@@ -1869,9 +1917,8 @@
           if (!is360Mode) { cam360.currentPos.copy(camera.position); cam360.yaw = initialYaw; cam360.desiredYaw = initialYaw; cam360.pitch = -0.04; cam360.fov = camera.fov; cam360.desiredFov = 60; }
           else { const dYaw = THREE.MathUtils.euclideanModulo(initialYaw - cam360.yaw + Math.PI, Math.PI * 2) - Math.PI; cam360.desiredYaw = cam360.yaw + dYaw; }
           is360Mode = true; cam360.targetPos.copy(nextPos); cam360.desiredPitch = -0.04;
-          // 빨간점(360° 내부 시점)으로 이동 시 천장 자동 표시 및 지붕 버튼 상태 동기화
           if (ceilingSlabMesh) ceilingSlabMesh.visible = true;
-          if (typeof setCeilingVisible === 'function') setCeilingVisible(true);
+          setCeilingVisible(true);
         }
         function applyPreset(name, instant, keepHistory = false) {
           const p = CAMERA_PRESETS[name]; if (!p) return;
@@ -1956,9 +2003,7 @@
               clearSelection();
               const targetSetId = chairRoot.userData.chairSetId;
               const nextTucked = !chairRoot.userData.chairState.tucked;
-              chairStates.forEach((s) => {
-                if (s.setId === targetSetId) s.tucked = nextTucked;
-              });
+              chairStates.forEach((s) => { if (s.setId === targetSetId) s.tucked = nextTucked; });
               return;
             }
           }
@@ -2005,7 +2050,7 @@
         let wallVisible = true; const btnWall = document.getElementById('btn-wall');
         btnWall.addEventListener('click', () => { wallVisible = !wallVisible; wallWindowObjects.forEach((o) => { o.visible = wallVisible; }); outerWallLinkedLights.forEach((o) => { o.visible = lightsVisible && wallVisible; }); btnWall.classList.toggle('active', wallVisible); updateMirror(); });
 
-        let ceilingVisible = true;
+        let ceilingVisible = false;
         const btnCeiling = document.getElementById('btn-ceiling');
         const iconCeilingOn = document.getElementById('icon-ceiling-on');
         const iconCeilingOff = document.getElementById('icon-ceiling-off');
@@ -2018,9 +2063,7 @@
           iconCeilingOff.classList.toggle('hidden', ceilingVisible);
         }
         setCeilingVisible(false);
-        btnCeiling.addEventListener('click', () => {
-          setCeilingVisible(!ceilingVisible);
-        });
+        btnCeiling.addEventListener('click', () => { setCeilingVisible(!ceilingVisible); });
 
         let propsVisible = true; const btnProps = document.getElementById('btn-props');
         btnProps.addEventListener('click', () => { propsVisible = !propsVisible; propObjects.forEach((o) => { o.visible = propsVisible; }); btnProps.classList.toggle('active', propsVisible); updateMirror(); });
@@ -2079,4 +2122,4 @@
     }
   </script>
 </body>
-</html>
+</html
