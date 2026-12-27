@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -24,7 +25,7 @@
       height: 100vh;
       overflow: hidden;
       font-family: 'Noto Sans KR', 'Inter', sans-serif;
-      background-color: #ebe6de;
+      background-color: #dfd3c3;
       user-select: none;
       -webkit-user-select: none;
       touch-action: none;
@@ -290,7 +291,7 @@
     };
 
     const THEMES = {
-      light: { bg: 0xebe6de, css: '#ebe6de' },
+      light: { bg: 0xdfd3c3, css: '#dfd3c3' },
       dark: { bg: 0x2a231e, css: '#2a231e' }
     };
 
@@ -433,10 +434,14 @@
         side: THREE.DoubleSide
       });
 
-      matIndirectStrip = new THREE.MeshBasicMaterial({
-        color: 0xffd6a5,
+      matIndirectStrip = new THREE.MeshStandardMaterial({
+        color: 0xffca6b,
+        emissive: 0xffc05c,
+        emissiveIntensity: 1.9,
+        roughness: 0.25,
+        metalness: 0.0,
         transparent: true,
-        opacity: 0.85
+        opacity: 0.98
       });
     }
 
@@ -782,11 +787,11 @@
       underStrip.position.set(0, H - TOP_T - 0.004, D / 2 - 0.04);
       indirectLightsGroup.add(underStrip);
 
-      const underLightLeft = new THREE.PointLight(0xffd6a5, 0.65, 1.8, 2);
+      const underLightLeft = new THREE.PointLight(0xffc05c, 2.4, 3.0, 1.5);
       underLightLeft.position.set(LEFT_CENTER_X, H - TOP_T - 0.05, D / 2 - 0.06);
       indirectLightsGroup.add(underLightLeft);
 
-      const shelfLight = new THREE.PointLight(0xffd6a5, 0.75, 1.6, 2);
+      const shelfLight = new THREE.PointLight(0xffc05c, 2.6, 2.8, 1.5);
       shelfLight.position.set(rightBayCenterX, midShelfY + 0.12, 0.08);
       indirectLightsGroup.add(shelfLight);
 
@@ -940,19 +945,23 @@
       const container = document.getElementById('canvas-container');
       const t = THEMES.light;
 
+      document.documentElement.style.backgroundColor = t.css;
+      document.body.style.backgroundColor = t.css;
+
       scene = new THREE.Scene();
       scene.background = new THREE.Color(t.bg);
 
       camera = new THREE.PerspectiveCamera(35, container.clientWidth / container.clientHeight, 0.05, 50);
 
       renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setClearColor(t.bg, 1);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       renderer.setSize(container.clientWidth, container.clientHeight);
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.outputEncoding = THREE.sRGBEncoding;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 0.90;
+      renderer.toneMappingExposure = 0.562;
       container.appendChild(renderer.domElement);
 
       controls = new THREE.OrbitControls(camera, renderer.domElement);
@@ -977,9 +986,9 @@
       renderer.domElement.addEventListener('pointerup', onCanvasPointerUp);
       renderer.domElement.addEventListener('pointercancel', () => { isPointerTracking = false; });
 
-      // Lighting
-      scene.add(new THREE.HemisphereLight(0xffffff, 0x3f3f46, 0.85));
-      const key = new THREE.DirectionalLight(0xfff8ed, 0.72);
+      // Lighting (전구색 ~2700K)
+      scene.add(new THREE.HemisphereLight(0xffe4b8, 0x3d3228, 0.80));
+      const key = new THREE.DirectionalLight(0xffc478, 0.65);
       key.position.set(3.5, 5.5, 4.5);
       key.castShadow = true;
       key.shadow.mapSize.set(2048, 2048);
@@ -991,7 +1000,7 @@
       key.shadow.bias = -0.0005;
       scene.add(key);
 
-      const fill = new THREE.DirectionalLight(0xdbeaf0, 0.40);
+      const fill = new THREE.DirectionalLight(0xffd9a3, 0.36);
       fill.position.set(-4.0, 2.5, -3.5);
       scene.add(fill);
 
@@ -1167,6 +1176,8 @@
         isDarkTheme = !isDarkTheme;
         const t = isDarkTheme ? THEMES.dark : THEMES.light;
         scene.background.setHex(t.bg);
+        renderer.setClearColor(t.bg, 1);
+        document.documentElement.style.backgroundColor = t.css;
         document.body.style.backgroundColor = t.css;
         btnTheme.textContent = isDarkTheme ? '☀️' : '🌙';
         btnTheme.classList.toggle('active', isDarkTheme);
