@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -6,7 +7,7 @@
   <title>소잉팩토리 양평점 · DP박스 3종 + 하우스 L자 파티션 3D CAD 뷰어</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Three.js r128 & OrbitControls -->
+  <!-- Three.js r128 & OrbitControls r128 -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <style>
@@ -76,7 +77,7 @@
       font-size: 9px;
     }
 
-    /* 좌측 상단 라벨 박스 (30% 축소 컴팩트 사이즈) */
+    /* 좌측 상단 라벨 박스 (컴팩트 사이즈) */
     #top-label-badge {
       position: fixed;
       top: 12px;
@@ -112,7 +113,7 @@
       width: 100%;
     }
 
-    /* 하단 좌측 도구모음 바 (7버튼, 30% 축소) */
+    /* 하단 좌측 도구모음 바 (7버튼 고정) */
     #bottom-toolbar {
       position: fixed;
       bottom: 14px;
@@ -223,11 +224,11 @@
       <!-- 4) 투명도(30% / 100%) -->
       <button id="btn-tb-transparent" type="button" title="투명도(30%/100%)" class="tb-btn">💧</button>
       <!-- 5) 3D 치수선 및 라벨 ON/OFF -->
-      <button id="btn-tb-dims" type="button" title="3D 치수선 및 라벨 ON/OFF" class="tb-btn active">📐</button>
+      <button id="btn-tb-dims" type="button" title="3D 치수선 및 라벨 ON/OFF" class="tb-btn active">📏</button>
       <!-- 6) 간접등 ON/OFF -->
       <button id="btn-tb-light" type="button" title="간접등 ON/OFF" class="tb-btn active">💡</button>
-      <!-- 7) 소품(미싱 3대 + 아크릴 쇼케이스 3개) ON/OFF -->
-      <button id="btn-tb-props" type="button" title="소품(미싱 3대 + 아크릴 쇼케이스 3개) ON/OFF" class="tb-btn active">🛍</button>
+      <!-- 7) 소품(미싱 3대 + 아크릴 스탠드 3개) ON/OFF -->
+      <button id="btn-tb-props" type="button" title="소품(미싱 3대 + 아크릴 스탠드 3개) ON/OFF" class="tb-btn active">🛍</button>
     </div>
   </nav>
 
@@ -272,31 +273,6 @@
         boxC: { name: 'DP박스 C',            dims: '(900 X 300 X 600)' }
       };
 
-      // 아크릴 쇼케이스 안내 카드 데이터 (A, B, C)
-      const ACRYLIC_CARDS = {
-        A: {
-          title: 'Airflow3000',
-          descLines: ['바람으로 끼우는 루퍼실!', '완전자동 실끼우기'],
-          oldPrice: null,
-          price: '₩2,380,000원',
-          best: false
-        },
-        B: {
-          title: 'A-150',
-          descLines: ['이니셜 자수까지', '150종 스티치, 사절기능', '프리미엄 미싱'],
-          oldPrice: '₩1,090,000원',
-          price: '₩980,000원',
-          best: true
-        },
-        C: {
-          title: 'NV2700',
-          descLines: ['LED포인터 노루발과', '사절 기능 최신형 자수미싱,', 'WIFI 아트스피라 지원'],
-          oldPrice: null,
-          price: '₩4,900,000원',
-          best: false
-        }
-      };
-
       // 색상 상수
       const COLOR_OAK_BASE = '#784d2a';
       const COLOR_OAK_GRAIN = '#4c2d15';
@@ -333,6 +309,15 @@
       // =========================================================================
       // 2. SAFE CANVAS TEXTURE & HELPERS
       // =========================================================================
+      function applyColorSpace(tex) {
+        if (!tex) return;
+        if (THREE.SRGBColorSpace) {
+          tex.colorSpace = THREE.SRGBColorSpace;
+        } else {
+          tex.encoding = THREE.sRGBEncoding;
+        }
+      }
+
       function makeCanvasTex(width, height, drawFn) {
         try {
           const canvas = document.createElement('canvas');
@@ -343,7 +328,7 @@
             drawFn(ctx, width, height);
           }
           const tex = new THREE.CanvasTexture(canvas);
-          tex.encoding = THREE.sRGBEncoding;
+          applyColorSpace(tex);
           tex.needsUpdate = true;
           return tex;
         } catch (err) {
@@ -472,7 +457,7 @@
         return geo;
       }
 
-      // [미싱 A] 전면 텍스처 ('brother' 로고 제외)
+      // [미싱 A] 전면 텍스처 (로고 없음)
       function createAirflowFrontTex() {
         return makeCanvasTex(512, 256, function (ctx, w, h) {
           ctx.fillStyle = '#f7f7f5';
@@ -742,162 +727,97 @@
           }
         });
       }
-      // [아크릴 쇼케이스] 안내 카드 CanvasTexture (1080×1418, 전체 글씨 크기 2배 확대 및 정수 폰트)
-      function createAcrylicCardTex(cardKey) {
-        const info = ACRYLIC_CARDS[cardKey];
-        if (!info) return null;
-        return makeCanvasTex(1080, 1418, function (ctx, w, h) {
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
-          ctx.fillRect(0, 0, w, h);
 
-          // 상단 다크 포레스트 그린 포인트 바
+      // [아크릴 스탠드 네임택] CanvasTexture 생성
+      function createDpNameTagTexture(modelName, subText, priceText) {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = 256;
+          canvas.height = 192;
+          const ctx = canvas.getContext('2d');
+
+          // 배경 & 테두리
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, 256, 192);
+          ctx.strokeStyle = '#2e4438';
+          ctx.lineWidth = 6;
+          ctx.strokeRect(3, 3, 250, 186);
+
+          // 상단 브랜드/모델 컬러 바
           ctx.fillStyle = '#2e4438';
-          ctx.fillRect(0, 0, w, 54);
+          ctx.fillRect(0, 0, 256, 52);
 
-          // 외곽 테두리
-          ctx.strokeStyle = '#d1d5db';
-          ctx.lineWidth = 14;
-          ctx.strokeRect(7, 7, w - 14, h - 14);
+          // 모델명
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 26px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(modelName, 128, 36);
 
-          const padX = 56;
-          const innerTargetW = w - 120; // 960px (60px left/right padding)
-          let titleFontSize = 112;
-          ctx.font = 'bold ' + titleFontSize + 'px sans-serif';
-          const measuredTitleW = ctx.measureText(info.title).width;
-          if (measuredTitleW > 0) {
-            titleFontSize = Math.min(240, Math.floor(titleFontSize * (innerTargetW / measuredTitleW)));
-          }
-          titleFontSize = Math.round(titleFontSize * 0.8);
+          // 서브 설명 (오버록 / 전자미싱 / 자수미싱 등)
+          ctx.fillStyle = '#555555';
+          ctx.font = 'bold 18px sans-serif';
+          ctx.fillText(subText, 128, 96);
 
-          let y = 110 + Math.round(titleFontSize * 0.82);
-
-          // 상단 모델명 (너비 맞춤 대비 20% 축소, 왼쪽 정렬)
-          ctx.fillStyle = '#1f2421';
-          ctx.font = 'bold ' + titleFontSize + 'px sans-serif';
-          ctx.textAlign = 'left';
-          ctx.fillText(info.title, 60, y, innerTargetW);
-
-          y += 56;
-          ctx.strokeStyle = '#e5e7eb';
-          ctx.lineWidth = 8;
+          // 가격 구분선
+          ctx.strokeStyle = '#e0e0e0';
+          ctx.lineWidth = 2;
           ctx.beginPath();
-          ctx.moveTo(padX, y);
-          ctx.lineTo(w - padX, y);
+          ctx.moveTo(28, 118);
+          ctx.lineTo(228, 118);
           ctx.stroke();
 
-          // 설명 텍스트
-          y += 108;
-          ctx.fillStyle = '#4b5563';
-          ctx.font = '600 76px sans-serif';
-          ctx.textAlign = 'left';
-          const maxTextW = w - padX * 2;
-          info.descLines.forEach(function (line) {
-            ctx.fillText(line, padX, y, maxTextW);
-            y += 104;
-          });
+          // 가격 텍스트
+          ctx.fillStyle = '#1f2933';
+          ctx.font = 'bold 28px sans-serif';
+          ctx.fillText(priceText, 128, 160);
 
-          // 하단 가격 영역 (2x: 취소선 90px, 판매가 126px)
-          let priceY = info.best ? (h - 248) : (h - 140);
-          if (info.oldPrice) {
-            ctx.fillStyle = '#0ea5b7';
-            ctx.font = 'bold 90px sans-serif';
-            ctx.fillText(info.oldPrice, padX, priceY - 146, maxTextW);
-            const tw = Math.min(ctx.measureText(info.oldPrice).width, maxTextW);
-            ctx.strokeStyle = '#0ea5b7';
-            ctx.lineWidth = 10;
-            ctx.beginPath();
-            ctx.moveTo(padX - 6, priceY - 178);
-            ctx.lineTo(padX + tw + 8, priceY - 178);
-            ctx.stroke();
-
-            ctx.fillStyle = '#dc2626';
-            ctx.font = 'bold 126px sans-serif';
-            ctx.fillText(info.price, padX, priceY, maxTextW);
-          } else {
-            ctx.fillStyle = '#0891b2';
-            ctx.font = 'bold 126px sans-serif';
-            ctx.fillText(info.price, padX, priceY, maxTextW);
-          }
-
-          // BEST 배지 (2x: 72px)
-          if (info.best) {
-            ctx.strokeStyle = '#374151';
-            ctx.lineWidth = 10;
-            ctx.strokeRect(padX, h - 180, 324, 118);
-            ctx.fillStyle = '#1f2421';
-            ctx.font = 'bold 72px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('BEST', padX + 162, h - 96);
-            ctx.textAlign = 'left';
-          }
-        });
+          const tex = new THREE.CanvasTexture(canvas);
+          applyColorSpace(tex);
+          tex.anisotropy = 4;
+          tex.needsUpdate = true;
+          return tex;
+        } catch (err) {
+          console.error('네임택 텍스처 생성 오류:', err);
+          return null;
+        }
       }
 
-      // [아크릴 쇼케이스] 투명 아크릴 L자 스탠드 + 안내 카드 생성 (1.5배 물리 크기)
-      function createAcrylicShowcase(cardKey, x, yBottom, z) {
+      // [아크릴 스탠드] 하단 받침 + 기울어진 네임택 본체 생성
+      function createAcrylicStand(modelName, subText, priceText) {
         const g = new THREE.Group();
         try {
-          const acrylicMat = new THREE.MeshStandardMaterial({
-            color: 0xe6f2f5,
-            roughness: 0.12,
-            metalness: 0.08,
-            transparent: true,
-            opacity: 0.38,
-            depthWrite: false
+          // 하단 우드/다크 받침
+          const baseMat = new THREE.MeshStandardMaterial({
+            color: 0x2a231e, roughness: 0.6, metalness: 0.1
           });
-          const acrylicEdgeMat = new THREE.LineBasicMaterial({
-            color: new THREE.Color('#94a3b8').convertSRGBToLinear(),
-            transparent: true,
-            opacity: 0.55,
-            toneMapped: false
-          });
+          const base = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.012, 0.045), baseMat);
+          base.position.y = 0.006;
+          g.add(base);
 
-          const sw = 0.1275;
-          const sh = 0.168;
-          const sd = 0.078;
-          const thick = 0.006;
-
-          // 아크릴 받침판
-          const baseGeo = new THREE.BoxGeometry(sw, thick, sd);
-          const baseMesh = new THREE.Mesh(baseGeo, acrylicMat);
-          baseMesh.position.set(0, thick / 2, 0);
-          baseMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(baseGeo), acrylicEdgeMat));
-          g.add(baseMesh);
-
-          // 살짝 뒤로 기울어진 투명 아크릴 패널
-          const standPivot = new THREE.Group();
-          standPivot.position.set(0, thick, -sd * 0.18);
-          standPivot.rotation.x = -0.18;
-
-          const panelGeo = new THREE.BoxGeometry(sw, sh, thick);
-          const panelMesh = new THREE.Mesh(panelGeo, acrylicMat);
-          panelMesh.position.set(0, sh / 2, 0);
-          panelMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(panelGeo), acrylicEdgeMat));
-          standPivot.add(panelMesh);
-
-          // 안내 카드 텍스처
-          const cardTex = createAcrylicCardTex(cardKey);
+          // 네임택 본체(약간 뒤로 기울어진 쇼케이스 형태)
           const cardMat = new THREE.MeshStandardMaterial({
-            map: cardTex || null,
-            color: 0xffffff,
-            roughness: 0.45,
-            metalness: 0.02
+            map: createDpNameTagTexture(modelName, subText, priceText),
+            roughness: 0.35, metalness: 0.02
           });
-          const cardMesh = new THREE.Mesh(new THREE.PlaneGeometry(sw - 0.008, sh - 0.008), cardMat);
-          cardMesh.position.set(0, sh / 2, thick / 2 + 0.0012);
-          standPivot.add(cardMesh);
-
-          g.add(standPivot);
+          const sideMat = new THREE.MeshStandardMaterial({
+            color: 0xf4f4f2, roughness: 0.4, metalness: 0.0
+          });
+          const card = new THREE.Mesh(
+            new THREE.BoxGeometry(0.105, 0.08, 0.004),
+            [sideMat, sideMat, sideMat, sideMat, cardMat, sideMat]
+          );
+          card.position.set(0, 0.048, -0.006);
+          card.rotation.x = -0.18;
+          g.add(card);
         } catch (err) {
-          console.error('아크릴 쇼케이스 생성 오류:', err);
+          console.error('아크릴 스탠드 생성 오류:', err);
         }
-        g.position.set(x, yBottom, z);
         g.visible = showProps;
         propsGroups.push(g);
         return g;
       }
 
-      // [미싱 A] 부라더 오버록 AIRFLOW 3000 스타일 ('brother' 마크 제거)
+      // [미싱 A] 오버록 AIRFLOW 3000 스타일 (로고 없음, 둥근 모서리)
       function createOverlockMachineA(x, yBottom, z) {
         const g = new THREE.Group();
         try {
@@ -960,7 +880,7 @@
         return g;
       }
 
-      // [미싱 B] 부라더 컴퓨터 미싱 Innov-is A150 스타일 ('brother' 마크 제거)
+      // [미싱 B] 컴퓨터 미싱 Innov-is A150 스타일 (로고 없음, 둥근 모서리)
       function createComputerMachineB(x, yBottom, z) {
         const g = new THREE.Group();
         try {
@@ -1001,7 +921,7 @@
         return g;
       }
 
-      // [미싱 C] 부라더 자수 미싱 Innov-is NV2700 스타일 ('brother' 마크 제거)
+      // [미싱 C] 자수 미싱 Innov-is NV2700 스타일 (로고 없음, 둥근 모서리)
       function createEmbroideryMachineC(x, yBottom, z) {
         const g = new THREE.Group();
         try {
@@ -1091,7 +1011,7 @@
           renderer.shadowMap.type = THREE.PCFSoftShadowMap;
           renderer.outputEncoding = THREE.sRGBEncoding;
           renderer.toneMapping = THREE.ACESFilmicToneMapping;
-          renderer.toneMappingExposure = 0.832;
+          renderer.toneMappingExposure = 0.8;
           container.appendChild(renderer.domElement);
 
           controls = new THREE.OrbitControls(camera, renderer.domElement);
@@ -1113,10 +1033,11 @@
             isAnimatingCam = false;
           });
 
-          // 기본 조명 (전구색 2700K~3000K, 기존 20% 어두운 강도 유지, 키 라이트 상방 45도)
+          // 기본 조명 (전구색 2700K~3000K, 20% 어두운 강도, 키 라이트 상방 45도)
           scene.add(new THREE.HemisphereLight(0xffe4bf, 0xc9a882, 0.68));
           const key = new THREE.DirectionalLight(0xffd9a8, 0.72);
           key.position.set(1.8, 3.5, 1.8);
+          key.target.position.set(0, 0.95, 0.28);
           key.castShadow = true;
           key.shadow.mapSize.set(2048, 2048);
           const sd = 3.5;
@@ -1126,12 +1047,13 @@
           key.shadow.camera.bottom = -sd;
           key.shadow.bias = -0.0005;
           scene.add(key);
+          scene.add(key.target);
 
           const fill = new THREE.DirectionalLight(0xffd9a8, 0.288);
           fill.position.set(-4.0, 3.0, 2.5);
           scene.add(fill);
 
-          // 간접등 (전구색, 기존 20% 어두운 강도 유지)
+          // 간접등 (전구색, 20% 어두운 강도)
           const warmTop = new THREE.PointLight(0xffd296, 0.576, 5.5, 1.35);
           warmTop.position.set(0, 2.02, 0.30);
           scene.add(warmTop);
@@ -1243,35 +1165,41 @@
         propsGroups = [];
         unitGroups = {};
 
-        const partGroup = new THREE.Group();
-        partGroup.add(buildHousePartition());
+        // 하우스 L자 파티션 (900×700×1950)
+        const partGroup = buildHousePartition();
         assignCompKeyRecursively(partGroup, 'part');
         rootGroup.add(partGroup);
         unitGroups.part = partGroup;
 
-        // DP박스 A (400×400×1200) + 미싱 A (z = -0.075) + 아크릴 쇼케이스 A (1.5배 확대)
+        // DP박스 A (400×400×1200) + 미싱 A (z = -0.075) + 아크릴 스탠드 A
         const boxAGroup = new THREE.Group();
         boxAGroup.add(createHollowBox(BOX_A.w, BOX_A.d, BOX_A.h));
         boxAGroup.add(createOverlockMachineA(-0.045, BOX_A.h, -0.075));
-        boxAGroup.add(createAcrylicShowcase('A', 0.132, BOX_A.h, 0.135));
+        const standA = createAcrylicStand('Airflow3000', '오버록 미싱', '₩2,380,000');
+        standA.position.set(0.132, BOX_A.h, 0.135);
+        boxAGroup.add(standA);
         assignCompKeyRecursively(boxAGroup, 'boxA');
         rootGroup.add(boxAGroup);
         unitGroups.boxA = boxAGroup;
 
-        // DP박스 B (500×400×900) + 미싱 B (z = -0.075) + 아크릴 쇼케이스 B (1.5배 확대)
+        // DP박스 B (500×400×900) + 미싱 B (z = -0.075) + 아크릴 스탠드 B
         const boxBGroup = new THREE.Group();
         boxBGroup.add(createHollowBox(BOX_B.w, BOX_B.d, BOX_B.h));
         boxBGroup.add(createComputerMachineB(-0.045, BOX_B.h, -0.075));
-        boxBGroup.add(createAcrylicShowcase('B', 0.180, BOX_B.h, 0.135));
+        const standB = createAcrylicStand('A-150', '전자미싱', '₩980,000');
+        standB.position.set(0.180, BOX_B.h, 0.135);
+        boxBGroup.add(standB);
         assignCompKeyRecursively(boxBGroup, 'boxB');
         rootGroup.add(boxBGroup);
         unitGroups.boxB = boxBGroup;
 
-        // DP박스 C (900×300×600) + 미싱 C (z = -0.045) + 아크릴 쇼케이스 C (1.5배 확대)
+        // DP박스 C (900×300×600) + 미싱 C (z = -0.045) + 아크릴 스탠드 C
         const boxCGroup = new THREE.Group();
         boxCGroup.add(createHollowBox(BOX_C.w, BOX_C.d, BOX_C.h));
         boxCGroup.add(createEmbroideryMachineC(-0.02, BOX_C.h, -0.045));
-        boxCGroup.add(createAcrylicShowcase('C', 0.365, BOX_C.h, 0.095));
+        const standC = createAcrylicStand('NV2700', '자수미싱', '₩4,900,000');
+        standC.position.set(0.365, BOX_C.h, 0.095);
+        boxCGroup.add(standC);
         assignCompKeyRecursively(boxCGroup, 'boxC');
         rootGroup.add(boxCGroup);
         unitGroups.boxC = boxCGroup;
@@ -1559,10 +1487,10 @@
           }
         });
 
-        ['bottom-toolbar', 'btn-back-full'].forEach(function (id) {
+        ['bottom-toolbar', 'btn-back-full', 'top-label-badge'].forEach(function (id) {
           const el = document.getElementById(id);
           if (!el) return;
-          ['pointerdown', 'pointerup', 'click', 'touchstart', 'touchend', 'wheel'].forEach(function (evt) {
+          ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'touchstart', 'touchend', 'wheel'].forEach(function (evt) {
             el.addEventListener(evt, function (e) { e.stopPropagation(); });
           });
         });
@@ -1635,7 +1563,7 @@
           document.getElementById('btn-tb-light').classList.toggle('active', isIndirectLightOn);
         });
 
-        // 7) 소품(미싱 3대 + 아크릴 쇼케이스 3개) ON/OFF
+        // 7) 소품(미싱 3대 + 아크릴 스탠드 3개) ON/OFF
         document.getElementById('btn-tb-props').addEventListener('click', function () {
           showProps = !showProps;
           propsGroups.forEach(function (g) { g.visible = showProps; });
