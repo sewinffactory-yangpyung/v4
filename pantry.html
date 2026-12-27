@@ -19,122 +19,215 @@
       height: 100%;
       overflow: hidden;
       font-family: 'Noto Sans KR', 'Inter', sans-serif;
-      background: #141416;
+      background-color: #ebe6de;
       user-select: none;
-      -webkit-user-select: none;
     }
-    #canvas-container { width: 100%; height: 100%; position: relative; touch-action: none; }
-    canvas { display: block; width: 100%; height: 100%; outline: none; }
+    #canvas-container {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      display: block;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+      touch-action: none;
+    }
 
-    #top-label-box {
+    /* 3D Dimension Labels Layer */
+    #dim-labels-layer {
       position: fixed;
-      top: 16px;
-      left: 16px;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
       z-index: 20;
-      background: #2e4438;
-      border-radius: 16px;
-      padding: 12px 18px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
-      display: inline-flex;
-      flex-direction: column;
-      align-items: flex-start;
     }
-    #label-title { color: #fff; font-size: 20px; font-weight: 700; line-height: 1.2; white-space: nowrap; letter-spacing: -0.02em; }
-    #label-dim { color: rgba(255, 255, 255, 0.78); font-size: 11.5px; font-weight: 500; margin-top: 4px; white-space: nowrap; font-family: 'Inter', 'Noto Sans KR', sans-serif; }
-
-    #bottom-toolbar {
-      position: fixed;
-      bottom: 16px;
-      left: 16px;
-      right: auto;
-      transform: none;
-      z-index: 20;
-      background: rgba(46, 68, 56, 0.94);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-radius: 14px;
-      padding: 6px;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.26);
-      max-width: calc(100vw - 32px);
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-    #bottom-toolbar::-webkit-scrollbar { display: none; }
-    #toolbar-items { display: flex; align-items: center; gap: 5px; }
-    #toolbar-items.collapsed { display: none; }
-
-    .tb-btn {
-      height: 34px;
-      padding: 0 11px;
-      border-radius: 10px;
-      border: none;
-      background: rgba(255, 255, 255, 0.16);
-      color: #fff;
-      font-family: inherit;
-      font-size: 11px;
-      font-weight: 600;
-      white-space: nowrap;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: background 0.18s ease, color 0.18s ease, transform 0.1s ease;
-      flex-shrink: 0;
-    }
-    .tb-btn:active { transform: scale(0.96); }
-    .tb-btn.active { background: #fff; color: #2e4438; }
-    .tb-btn.icon-btn { width: 34px; padding: 0; font-size: 14px; }
-
-    #dim-labels-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
     .dim-label {
       position: absolute;
+      pointer-events: none;
       transform: translate(-50%, -50%);
       background: rgba(255, 255, 255, 0.94);
-      color: #1f2421;
-      border: 1px solid rgba(46, 68, 56, 0.3);
+      color: #2e4438;
       font-family: 'Inter', 'Noto Sans KR', sans-serif;
-      font-size: 10.5px;
-      font-weight: 600;
+      font-size: 10px;
+      font-weight: 700;
       padding: 1.5px 5.5px;
       border-radius: 5px;
       white-space: nowrap;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
-      z-index: 10;
+      letter-spacing: -0.01em;
     }
-    .dim-label.accent { background: #2e4438; color: #fff; border-color: #2e4438; font-size: 11px; padding: 2px 6.5px; }
-    .dim-label.sub { background: rgba(247, 245, 240, 0.94); color: #2e4438; border-color: rgba(46, 68, 56, 0.25); font-size: 10px; }
-    .dim-label.unit-name {
-      background: rgba(46, 68, 56, 0.92);
-      color: #fff;
-      border-color: rgba(255, 255, 255, 0.25);
-      font-size: 11px;
-      padding: 2.5px 8px;
-      border-radius: 999px;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+    .dim-label.accent {
+      background: #2e4438;
+      color: #ffffff;
+      font-size: 10.5px;
+      padding: 2px 6.5px;
+      border-radius: 6px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22);
+    }
+
+    /* Top-Left Label Box (30% Compact Size) */
+    #top-label {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 30;
+      background-color: #2e4438;
+      padding: 6px 10px;
+      border-radius: 8px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: auto;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+    }
+    #top-label .title {
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+    #top-label .dims {
+      color: rgba(255, 255, 255, 0.75);
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      font-size: 8.5px;
+      font-weight: 500;
+      line-height: 1.25;
+      margin-top: 2px;
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    /* Bottom-Left Toolbar Bar (7 Buttons, 30% Compact, Fixed Order) */
+    #bottom-toolbar {
+      position: fixed;
+      bottom: 12px;
+      left: 12px;
+      z-index: 30;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 13px;
+      background: rgba(46, 68, 56, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      max-width: calc(100vw - 24px);
+    }
+    #toolbar-items {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    #bottom-toolbar.collapsed #toolbar-items {
+      display: none;
+    }
+
+    .tb-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      font-family: 'Noto Sans KR', 'Inter', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
+    }
+    .tb-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+    .tb-btn:active {
+      transform: scale(0.93);
+    }
+    .tb-btn.active {
+      background: #ffffff;
+      color: #2e4438;
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+    }
+
+    /* Bottom-Right Enlarged Return Button (Only visible in 'top' or 'single') */
+    #btn-return {
+      position: fixed;
+      bottom: 12px;
+      right: 12px;
+      z-index: 30;
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(46, 68, 56, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #ffffff;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.24);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    #btn-return.visible {
+      display: flex;
+    }
+    #btn-return .return-icon {
+      font-size: 32px;
+      line-height: 1;
+      display: block;
+      transform: translateY(-2px);
+      color: #ffffff;
+      font-weight: 700;
+    }
+    #btn-return:hover {
+      background: rgba(58, 86, 71, 0.98);
+    }
+    #btn-return:active {
+      transform: scale(0.93);
     }
   </style>
 </head>
 <body>
-  <div id="canvas-container"><div id="dim-labels-layer"></div></div>
+  <div id="canvas-container"></div>
+  <div id="dim-labels-layer"></div>
 
-  <div id="top-label-box">
-    <div id="label-title">팬트리장</div>
-    <div id="label-dim">(4,450 X 400 X 2,400)</div>
+  <!-- Top-Left Label Box -->
+  <div id="top-label">
+    <div class="title">팬트리장</div>
+    <div class="dims">(4,450 X 400 X 2,400)</div>
   </div>
 
+  <!-- Bottom-Left Toolbar Bar -->
   <div id="bottom-toolbar">
-    <button id="btn-collapse" class="tb-btn icon-btn" title="도구모음 접기/펴기">🛠</button>
+    <button id="btn-collapse" class="tb-btn" title="접기/펴기">&lt;</button>
     <div id="toolbar-items">
-      <button id="btn-bg-theme" class="tb-btn icon-btn" title="배경 밝게/어둡게">🌙</button>
-      <button id="btn-labels" class="tb-btn icon-btn active" title="라벨">📐</button>
-      <button id="btn-separate" class="tb-btn">분리</button>
-      <button id="btn-transparent" class="tb-btn">투시</button>
-      <button id="btn-led" class="tb-btn active">간접등</button>
+      <button id="btn-bg-theme" class="tb-btn" title="다크/라이트">🌙</button>
+      <button id="btn-separate" class="tb-btn" title="분리/합치기">⛓️‍💥</button>
+      <button id="btn-transparent" class="tb-btn" title="투명도">💧</button>
+      <button id="btn-labels" class="tb-btn active" title="치수">📏</button>
+      <button id="btn-led" class="tb-btn active" title="간접등">💡</button>
     </div>
   </div>
+
+  <!-- Bottom-Right Return Button -->
+  <button id="btn-return" title="전체 보기"><span class="return-icon">↶</span></button>
 
   <script>
     const MM = 0.001;
@@ -156,8 +249,13 @@
       { id: 'unitD',  label: '수납장 D',    wMM: 850, dimText: '(850 X 400 X 2,400)' }
     ];
 
-    let isLightBg = false, showLabels = true, isSeparated = false, isTransparent = false, ledOn = true;
-    let selectedUnitId = 'all', isToolbarCollapsed = false;
+    // Light mode (#ebe6de) default
+    let isDarkBg = false;
+    let showLabels = true;
+    let isSeparated = false;
+    let isTransparent = false;
+    let ledOn = true;
+    let selectedUnitId = 'all';
 
     let scene, camera, renderer, controls, rootGroup, dimLinesGroup;
     let unitGroups = {}, unitMeshes = [], interactiveHitMeshes = [];
@@ -190,40 +288,57 @@
     }
 
     function initMaterials() {
-      matBody = new THREE.MeshStandardMaterial({ map: createWoodTexture('#784d2a', '#4c2d15', 0.32), color: 0xffffff, roughness: 0.68, metalness: 0.03 });
+      matBody = new THREE.MeshStandardMaterial({
+        map: createWoodTexture('#784d2a', '#4c2d15', 0.32),
+        color: 0xffffff,
+        roughness: 0.68,
+        metalness: 0.03
+      });
       matEdge = new THREE.MeshStandardMaterial({ color: 0x5c391d, roughness: 0.60, metalness: 0.04 });
       matBack = new THREE.MeshStandardMaterial({ color: 0x4c2d15, roughness: 0.88, metalness: 0 });
       matHandle = new THREE.MeshStandardMaterial({ color: 0x262626, roughness: 0.35, metalness: 0.72 });
-      matOutline = new THREE.LineBasicMaterial({ color: new THREE.Color('#2d1a0b').convertSRGBToLinear(), toneMapped: false, transparent: true, opacity: 0.45 });
+      matOutline = new THREE.LineBasicMaterial({
+        color: new THREE.Color('#2d1a0b').convertSRGBToLinear(),
+        toneMapped: false,
+        transparent: true,
+        opacity: 0.45
+      });
     }
 
     function applyBgTheme() {
-      const bg = isLightBg ? '#c8b8a2' : '#141416';
+      const bg = isDarkBg ? '#2a231e' : '#ebe6de';
       document.body.style.backgroundColor = bg;
       scene.background = new THREE.Color(bg);
-      scene.fog = new THREE.Fog(bg, 12, 30);
       const btn = document.getElementById('btn-bg-theme');
-      btn.textContent = isLightBg ? '☀️' : '🌙';
-      btn.classList.toggle('active', isLightBg);
+      btn.textContent = isDarkBg ? '☀️' : '🌙';
+      btn.classList.toggle('active', isDarkBg);
     }
 
     function updateTopLabel() {
       const def = UNIT_DEFS.find(u => u.id === selectedUnitId);
-      document.getElementById('label-title').textContent = def ? def.label : '팬트리장';
-      document.getElementById('label-dim').textContent = def ? def.dimText : '(4,450 X 400 X 2,400)';
+      const topLabel = document.getElementById('top-label');
+      topLabel.querySelector('.title').textContent = def ? def.label : '팬트리장';
+      topLabel.querySelector('.dims').textContent = def ? def.dimText : '(4,450 X 400 X 2,400)';
+      document.getElementById('btn-return').classList.toggle('visible', selectedUnitId !== 'all');
     }
 
     function createPanel(w, h, d, x, y, z, mat = matBody, unitId = '') {
       const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
       mesh.position.set(x, y, z);
       mesh.castShadow = mesh.receiveShadow = true;
-      if (unitId) { mesh.userData.unitId = unitId; unitMeshes.push(mesh); }
+      if (unitId) {
+        mesh.userData.unitId = unitId;
+        unitMeshes.push(mesh);
+      }
       mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry), matOutline));
       return mesh;
     }
 
     function createHitBox(w, h, d, x, y, z, unitId, toggleAction) {
-      const hit = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+      const hit = new THREE.Mesh(
+        new THREE.BoxGeometry(w, h, d),
+        new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+      );
       hit.position.set(x, y, z);
       hit.userData = { unitId, toggleAction };
       interactiveHitMeshes.push(hit);
@@ -231,7 +346,8 @@
     }
 
     function createFrame(w, hasBottom, unitId) {
-      const g = new THREE.Group(), innerW = w - 2 * PANEL_T;
+      const g = new THREE.Group();
+      const innerW = w - 2 * PANEL_T;
       g.add(
         createPanel(PANEL_T, H, D, -w / 2 + PANEL_T / 2, H / 2, 0, matBody, unitId),
         createPanel(PANEL_T, H, D,  w / 2 - PANEL_T / 2, H / 2, 0, matBody, unitId),
@@ -246,8 +362,10 @@
       const w = 800 * MM, innerW = w - 2 * PANEL_T, g = createFrame(w, false, unitId);
       const y750 = 750 * MM, y1500 = 1500 * MM, topH = 900 * MM;
 
+      // Desk surface
       g.add(createPanel(innerW, PANEL_T, D - BACK_T, 0, y750, BACK_T / 2, matBody, unitId));
 
+      // Drawer (140mm)
       const drawerH = 140 * MM, drawerY = y750 - PANEL_T / 2 - drawerH / 2 - 0.004;
       const dGroup = new THREE.Group();
       const dHandle = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.012, 0.022), matHandle);
@@ -267,9 +385,14 @@
       g.add(dGroup, createHitBox(innerW, drawerH + 0.02, D * 0.85, 0, drawerY, 0, unitId, 'drawer'));
       drawerStates[unitId] = { group: dGroup, open: false, currentOffset: 0 };
 
+      // 1500mm shelf
       g.add(createPanel(innerW, PANEL_T, D - BACK_T, 0, y1500, BACK_T / 2, matBody, unitId));
 
-      const ledBar = new THREE.Mesh(new THREE.BoxGeometry(innerW - 0.06, 0.018, 0.032), new THREE.MeshBasicMaterial({ color: ledOn ? 0xffd24c : 0x555555 }));
+      // LED under-shelf light with beam wash
+      const ledBar = new THREE.Mesh(
+        new THREE.BoxGeometry(innerW - 0.06, 0.018, 0.032),
+        new THREE.MeshBasicMaterial({ color: ledOn ? 0xffd24c : 0x555555 })
+      );
       ledBar.position.set(0, y1500 - PANEL_T / 2 - 0.009, D / 2 - PANEL_T - 0.045);
       const ledLight = new THREE.PointLight(0xffd040, ledOn ? 1.8 : 0, 2.5, 1.4);
       ledLight.position.set(0, y1500 - 0.08, D / 2 - 0.10);
@@ -285,13 +408,17 @@
       beamTex.encoding = THREE.sRGBEncoding;
       const wash = new THREE.Mesh(
         new THREE.PlaneGeometry(innerW - 0.06, 0.72),
-        new THREE.MeshBasicMaterial({ map: beamTex, color: 0xffe066, transparent: true, opacity: ledOn ? 0.55 : 0, side: THREE.DoubleSide, depthWrite: false })
+        new THREE.MeshBasicMaterial({
+          map: beamTex, color: 0xffe066, transparent: true,
+          opacity: ledOn ? 0.55 : 0, side: THREE.DoubleSide, depthWrite: false
+        })
       );
       wash.position.set(0, y1500 - 0.37, -D / 2 + BACK_T + 0.015);
       g.add(ledBar, ledLight, wash);
       ledMeshes.push(ledBar, wash);
       ledLights.push(ledLight);
 
+      // Upper 900mm internal shelves pushed back to prevent z-fighting through closed doors
       const upperShelfD = D - BACK_T - PANEL_T - 0.004;
       const upperShelfZ = BACK_T / 2 - PANEL_T / 2 - 0.002;
       g.add(
@@ -299,6 +426,7 @@
         createPanel(innerW, PANEL_T, upperShelfD, 0, y1500 + (topH * 2) / 3, upperShelfZ, matBody, unitId)
       );
 
+      // Hinged double doors
       const doorH = topH - PANEL_T * 1.5 - 0.004, doorW = (innerW - 0.006) / 2;
       const doorY = y1500 + PANEL_T / 2 + doorH / 2 + 0.002, hingeZ = D / 2 - PANEL_T / 2;
 
@@ -326,7 +454,9 @@
       const w = 400 * MM, innerW = w - 2 * PANEL_T, g = createFrame(w, true, unitId);
       const y1500 = 1500 * MM, topH = 900 * MM;
       g.add(createPanel(innerW, PANEL_T, D - BACK_T, 0, y1500, BACK_T / 2, matBody, unitId));
-      for (let i = 1; i < 5; i++) g.add(createPanel(innerW, PANEL_T, D - BACK_T, 0, (y1500 * i) / 5, BACK_T / 2, matBody, unitId));
+      for (let i = 1; i < 5; i++) {
+        g.add(createPanel(innerW, PANEL_T, D - BACK_T, 0, (y1500 * i) / 5, BACK_T / 2, matBody, unitId));
+      }
       g.add(
         createPanel(innerW, PANEL_T, D - BACK_T, 0, y1500 + topH / 3, BACK_T / 2, matBody, unitId),
         createPanel(innerW, PANEL_T, D - BACK_T, 0, y1500 + (topH * 2) / 3, BACK_T / 2, matBody, unitId)
@@ -374,12 +504,23 @@
     function clearGroup(g) { while (g.children.length) g.remove(g.children[0]); }
 
     function addDimLine(p1, p2, text, style = 'normal') {
-      const mat = new THREE.LineBasicMaterial({ color: style === 'accent' ? 0x2e4438 : 0x2d1a0b, transparent: true, opacity: style === 'accent' ? 0.9 : 0.5 });
+      const mat = new THREE.LineBasicMaterial({
+        color: style === 'accent' ? 0x2e4438 : 0x2d1a0b,
+        transparent: true,
+        opacity: style === 'accent' ? 0.9 : 0.5
+      });
       dimLinesGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([p1, p2]), mat));
-      const perp = Math.abs(new THREE.Vector3().subVectors(p2, p1).normalize().y) > 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
-      [p1, p2].forEach(pt => dimLinesGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([pt.clone().addScaledVector(perp, -0.025), pt.clone().addScaledVector(perp, 0.025)]), mat)));
+      const perp = Math.abs(new THREE.Vector3().subVectors(p2, p1).normalize().y) > 0.9
+        ? new THREE.Vector3(1, 0, 0)
+        : new THREE.Vector3(0, 1, 0);
+      [p1, p2].forEach(pt => {
+        dimLinesGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([
+          pt.clone().addScaledVector(perp, -0.025),
+          pt.clone().addScaledVector(perp, 0.025)
+        ]), mat));
+      });
       const el = document.createElement('div');
-      el.className = 'dim-label' + (style === 'normal' ? '' : ' ' + style);
+      el.className = 'dim-label' + (style === 'accent' ? ' accent' : '');
       el.textContent = text;
       document.getElementById('dim-labels-layer').appendChild(el);
       dimLabelSpecs.push({ pos: new THREE.Vector3().addVectors(p1, p2).multiplyScalar(0.5), el });
@@ -387,7 +528,7 @@
 
     function addUnitNameLabel(cx, z, def) {
       const el = document.createElement('div');
-      el.className = 'dim-label unit-name';
+      el.className = 'dim-label accent';
       el.textContent = def.label;
       document.getElementById('dim-labels-layer').appendChild(el);
       dimLabelSpecs.push({ pos: new THREE.Vector3(cx, 0.02, z), el, unitId: def.id, isName: true });
@@ -416,7 +557,7 @@
         addDimLine(new THREE.Vector3(-TOTAL_W / 2 - sepHalf, H + 0.34, zF), new THREE.Vector3(TOTAL_W / 2 + sepHalf, H + 0.34, zF), '전체 가로폭 4,450 mm', 'accent');
         UNIT_DEFS.forEach(u => {
           const cx = unitGroups[u.id].userData.targetX, w = u.wMM * MM;
-          addDimLine(new THREE.Vector3(cx - w / 2, H + 0.16, zF), new THREE.Vector3(cx + w / 2, H + 0.16, zF), `${u.wMM}`, 'sub');
+          addDimLine(new THREE.Vector3(cx - w / 2, H + 0.16, zF), new THREE.Vector3(cx + w / 2, H + 0.16, zF), `${u.wMM}`);
           addUnitNameLabel(cx, zF + 0.16, u);
         });
         addDimLine(new THREE.Vector3(-TOTAL_W / 2 - sepHalf - 0.24, 0, 0), new THREE.Vector3(-TOTAL_W / 2 - sepHalf - 0.24, H, 0), '2,400 mm', 'accent');
@@ -622,22 +763,20 @@
         renderer.setSize(container.clientWidth, container.clientHeight);
       });
 
-      ['bottom-toolbar', 'top-label-box'].forEach(id => {
+      ['top-label', 'bottom-toolbar', 'btn-return'].forEach(id => {
         const el = document.getElementById(id);
         el.addEventListener('pointerdown', e => e.stopPropagation());
         el.addEventListener('pointerup', e => e.stopPropagation());
       });
 
-      document.getElementById('btn-collapse').addEventListener('click', () => {
-        isToolbarCollapsed = !isToolbarCollapsed;
-        document.getElementById('toolbar-items').classList.toggle('collapsed', isToolbarCollapsed);
+      document.getElementById('btn-collapse').addEventListener('click', e => {
+        const tb = document.getElementById('bottom-toolbar');
+        const collapsed = tb.classList.toggle('collapsed');
+        e.currentTarget.innerHTML = collapsed ? '&gt;' : '&lt;';
       });
-      document.getElementById('btn-bg-theme').addEventListener('click', () => { isLightBg = !isLightBg; applyBgTheme(); });
-      document.getElementById('btn-labels').addEventListener('click', e => {
-        showLabels = !showLabels;
-        e.currentTarget.classList.toggle('active', showLabels);
-        dimLinesGroup.visible = showLabels;
-        updateDimensionLabels();
+      document.getElementById('btn-bg-theme').addEventListener('click', () => {
+        isDarkBg = !isDarkBg;
+        applyBgTheme();
       });
       document.getElementById('btn-separate').addEventListener('click', e => {
         isSeparated = !isSeparated;
@@ -650,7 +789,17 @@
         isTransparent = !isTransparent;
         e.currentTarget.classList.toggle('active', isTransparent);
         const opacity = isTransparent ? 0.30 : 1.0;
-        [matBody, matEdge, matBack, matHandle].forEach(m => { m.transparent = isTransparent; m.opacity = opacity; m.needsUpdate = true; });
+        [matBody, matEdge, matBack, matHandle].forEach(m => {
+          m.transparent = isTransparent;
+          m.opacity = opacity;
+          m.needsUpdate = true;
+        });
+      });
+      document.getElementById('btn-labels').addEventListener('click', e => {
+        showLabels = !showLabels;
+        e.currentTarget.classList.toggle('active', showLabels);
+        dimLinesGroup.visible = showLabels;
+        updateDimensionLabels();
       });
       document.getElementById('btn-led').addEventListener('click', e => {
         ledOn = !ledOn;
@@ -661,6 +810,7 @@
         });
         ledLights.forEach(l => l.intensity = ledOn ? 1.8 : 0);
       });
+      document.getElementById('btn-return').addEventListener('click', () => selectUnit('all'));
 
       animate();
     }
