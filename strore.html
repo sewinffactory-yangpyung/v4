@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -386,6 +387,7 @@
         // =====================================================================
         const clickableObjects = [], wallWindowObjects = [], indirectLightObjects = [], floorObjects = [], propObjects = [], doorObjects = [], hotspotObjects = [];
         const ceilingGroup = new THREE.Group();
+        let ceilingSlabMesh = null;
         const dimGroup = new THREE.Group();
         dimGroup.userData.noXray = true;
 
@@ -1049,7 +1051,6 @@
 
           const slide1Door = new THREE.Group();
           addBox(slide1Door, doorT, doorH, doorW, MAT.oakLight, 0, doorH / 2, 0);
-          addBox(slide1Door, doorT + 0.016, 0.18, 0.028, MAT.darkMetal, 0, 1.05, -doorW / 2 + 0.055);
           addDoorHitBox(slide1Door, 0.28, 2.36, doorW, 0.02, 1.18, 0);
           slide1Door.position.set(doorX, 0, 3.40);
           slide1Door.userData.doorKey = 'slide1';
@@ -1084,7 +1085,6 @@
               for (let c = 0; c < doorCols; c++) {
                 const dx = u.x1 + 0.01 + dw * (c + 0.5);
                 addBox(g, dw - 0.008, upperH - 0.03, 0.018, MAT.oakLight, dx, upperY1 + upperH / 2, zCenter + faceDir * (d / 2 + 0.004));
-                addBox(g, 0.014, 0.12, 0.018, MAT.brass, dx + dw * 0.28, upperY1 + 0.13, zCenter + faceDir * (d / 2 + 0.018));
               }
               const rotY = isTop ? 0 : Math.PI;
               addBox(g, u.w - 0.04, 0.016, 0.028, MAT.ledBarBright, cx, upperY1 - 0.008, zCenter + faceDir * (d / 2 - 0.055), true);
@@ -1326,7 +1326,9 @@
           addBox(g, dX, 0.036, wZ, MAT.oak, cx, h - 0.018, cz);
           [-1, 1].forEach((sx) => [-1, 1].forEach((sz) => addBox(g, 0.034, h - 0.036, 0.034, MAT.oakDark, cx + sx * (dX / 2 - 0.025), (h - 0.036) / 2, cz + sz * (wZ / 2 - 0.035))));
           addBox(g, 0.02, 0.055, wZ - 0.08, MAT.oakLight, cx - dX / 2 + 0.025, h - 0.062, cz);
-          propObjects.push(addBox(g, 0.16, 0.018, 0.22, VIVID_MATS[3], cx, h + 0.009, cz - 0.22)); propObjects.push(addBox(g, 0.14, 0.018, 0.20, VIVID_MATS[1], cx + 0.01, h + 0.027, cz - 0.20));
+          // 빨간점(z=0.25)과 겹치지 않도록 책/노트 소품을 테이블 중앙·우측 방향으로 이동
+          propObjects.push(addBox(g, 0.16, 0.018, 0.22, VIVID_MATS[3], cx, h + 0.009, cz - 0.02));
+          propObjects.push(addBox(g, 0.14, 0.018, 0.20, VIVID_MATS[1], cx + 0.01, h + 0.027, cz));
           propObjects.push(addCyl(g, 0.035, 0.032, 0.085, 14, MAT.deepGreen, cx - 0.02, h + 0.0425, cz + 0.28, 0, 0, 0, true));
           const royChair1 = createRoyFabricChair(9.18, 0.28, Math.PI / 2);
           const royChair2 = createRoyFabricChair(9.18, 0.92, Math.PI / 2);
@@ -1615,8 +1617,18 @@
             const pt = new THREE.PointLight(0xffe2ad, intensity, dist, decay);
             pt.position.set(x, ROOM_H - 0.25, z);
             scene.add(pt);
-            indirectLightObjects.push(pt);
           });
+          // 벽과 동일한 색상의 천장 슬래브 (360° 내부 시점에서만 천장이 막혀 보이도록 구성)
+          const ceilingMat = MAT.wall.clone();
+          ceilingMat.side = THREE.DoubleSide;
+          const ceilingSlab = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_W, ROOM_D), ceilingMat);
+          ceilingSlab.rotation.x = Math.PI / 2;
+          ceilingSlab.position.set(ROOM_W / 2, ROOM_H, ROOM_D / 2);
+          ceilingSlab.receiveShadow = true;
+          ceilingSlab.raycast = NOOP;
+          ceilingSlab.visible = false;
+          ceilingSlabMesh = ceilingSlab;
+          ceilingGroup.add(ceilingSlab);
           scene.add(ceilingGroup);
         }
 
@@ -1647,11 +1659,19 @@
           const dotGeo = new THREE.CircleGeometry(0.055, 28), hitGeo = new THREE.CircleGeometry(0.125, 18);
           const dotMat = new THREE.MeshBasicMaterial({ color: 0xa30000, side: THREE.DoubleSide, toneMapped: false });
           const hitMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
-          [[5.95, 3.68, 7.25, 2.60], [6.96, 1.76, 6.96, 2.75], [4.20, 2.02, 6.80, 2.40], [4.10, 0.76, 6.80, 0.75], [3.00, 2.15, 1.20, 2.40]].forEach(([x, z, lx, lz]) => {
+          [
+            [0.45, 0.90, 1.80, 2.40], // 1. 소잉룸(클래스룸) 좌측 통창 코너 (중앙 재단대 · 상단 좌측 소잉테이블 사이)
+            [4.20, 2.02, 6.80, 2.40], // 2. 카운터 뒤쪽 (카운터 POS · 상단 팬트리/진열장 사이)
+            [5.95, 3.68, 7.25, 2.60], // 3. 홀 중앙 좌측 (중앙 디스플레이 테이블 · 좌측 진열장 사이)
+            [6.96, 1.76, 6.96, 2.75], // 4. 홀 중앙 우측 (중앙 디스플레이 테이블 · 우측 원단/부자재장 사이)
+            [9.12, 4.13, 6.00, 2.50], // 5. 주출입구 앞 (좌측 하단 코너 출입문/통창 안쪽)
+            [9.65, 0.25, 7.25, 1.20]  // 6. 우측 하단 원단장 앞 테이블 상판 위 왼쪽 끝 (테이블 높이 y = 0.80)
+          ].forEach(([x, z, lx, lz], idx) => {
             const g = new THREE.Group(); g.userData.noXray = true;
             const dot = new THREE.Mesh(dotGeo, dotMat); dot.rotation.x = -Math.PI / 2;
             const hit = new THREE.Mesh(hitGeo, hitMat); hit.rotation.x = -Math.PI / 2; hit.position.y = 0.003;
-            g.add(dot, hit); g.position.set(x, 0.032, z); g.userData.hotspot = { x, z, lx, lz }; hotspotObjects.push(g); scene.add(g);
+            const yPos = idx === 5 ? 0.80 : 0.032;
+            g.add(dot, hit); g.position.set(x, yPos, z); g.userData.hotspot = { x, z, lx, lz }; hotspotObjects.push(g); scene.add(g);
           });
         }
 
@@ -1708,11 +1728,15 @@
           if (!is360Mode) { cam360.currentPos.copy(camera.position); cam360.yaw = initialYaw; cam360.desiredYaw = initialYaw; cam360.pitch = -0.04; cam360.fov = camera.fov; cam360.desiredFov = 60; }
           else { const dYaw = THREE.MathUtils.euclideanModulo(initialYaw - cam360.yaw + Math.PI, Math.PI * 2) - Math.PI; cam360.desiredYaw = cam360.yaw + dYaw; }
           is360Mode = true; cam360.targetPos.copy(nextPos); cam360.desiredPitch = -0.04;
+          // 빨간점(360° 내부 시점)으로 이동 시 천장 자동 표시 및 지붕 버튼 상태 동기화
+          if (ceilingSlabMesh) ceilingSlabMesh.visible = true;
+          if (typeof setCeilingVisible === 'function') setCeilingVisible(true);
         }
         function applyPreset(name, instant, keepHistory = false) {
           const p = CAMERA_PRESETS[name]; if (!p) return;
           if (is360Mode) { if (!instant) { camState.target.set(...p.target); const offset = camera.position.clone().sub(camState.target); if (offset.lengthSq() > 0.0025) camState.spherical.setFromVector3(offset); } is360Mode = false; }
           if (!keepHistory && has360History) { has360History = false; try { history.back(); } catch (_) {} }
+          if (ceilingSlabMesh) ceilingSlabMesh.visible = false;
           camState.desiredTarget.set(...p.target); camState.desiredSpherical.set(p.radius, p.phi, p.theta);
           if (instant) { camState.target.copy(camState.desiredTarget); camState.spherical.copy(camState.desiredSpherical); camState.isAnimatingPreset = false; if (Math.abs(camera.fov - DEFAULT_FOV) > 0.01) { camera.fov = DEFAULT_FOV; camera.updateProjectionMatrix(); } updateCameraTransform(); }
           else camState.isAnimatingPreset = true;
@@ -1844,12 +1868,17 @@
         const btnCeiling = document.getElementById('btn-ceiling');
         const iconCeilingOn = document.getElementById('icon-ceiling-on');
         const iconCeilingOff = document.getElementById('icon-ceiling-off');
-        btnCeiling.addEventListener('click', () => {
-          ceilingVisible = !ceilingVisible;
+        function setCeilingVisible(visible) {
+          ceilingVisible = visible;
           ceilingGroup.visible = ceilingVisible;
+          if (ceilingSlabMesh) ceilingSlabMesh.visible = ceilingVisible && is360Mode;
           btnCeiling.classList.toggle('active', ceilingVisible);
           iconCeilingOn.classList.toggle('hidden', !ceilingVisible);
           iconCeilingOff.classList.toggle('hidden', ceilingVisible);
+        }
+        setCeilingVisible(false);
+        btnCeiling.addEventListener('click', () => {
+          setCeilingVisible(!ceilingVisible);
         });
 
         let propsVisible = true; const btnProps = document.getElementById('btn-props');
