@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -915,11 +916,90 @@
             addBox(bookG, bw, shelfT, bd - sideT * 2, MAT.oak, bx, openStartY + t * tierStep, bz);
           }
 
-          // 오픈 4단 각 선반 하부 간접 LED 바 및 뒷벽 웜 글로우 조명
+          // [클래스 DP장 상부 간접 매립등 UI 교체]
+          const HEADER_H = 0.150;     // 최상단(4번째 칸 위) 150mm 간접등 공간 가림막
+          const LED_RECESS_H = 0.030; // 1~3번째 칸 위 30mm 간접등 가림막
+          const UPPER_H = 1.500;      // 상단 진열장 총 높이 (150 + 1,350)
+          const UPPER_SHELF_H = (UPPER_H - HEADER_H) / 4; // 0.3375 (337.5 mm)
+          const innerW = bd - sideT * 2;
+          const ledObjects = indirectLightObjects;
+
+          function createGlowTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 256;
+            canvas.height = 128;
+            const ctx = canvas.getContext('2d');
+            const grad = ctx.createLinearGradient(0, 0, 0, 128);
+            grad.addColorStop(0.0, 'rgba(255, 224, 160, 0.85)');
+            grad.addColorStop(0.28, 'rgba(255, 210, 130, 0.42)');
+            grad.addColorStop(0.65, 'rgba(255, 198, 110, 0.12)');
+            grad.addColorStop(1.0, 'rgba(255, 190, 95, 0.0)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 256, 128);
+            const tex = new THREE.CanvasTexture(canvas);
+            if ('colorSpace' in tex && THREE.SRGBColorSpace) {
+              tex.colorSpace = THREE.SRGBColorSpace;
+            } else if (THREE.sRGBEncoding) {
+              tex.encoding = THREE.sRGBEncoding;
+            }
+            return tex;
+          }
+
+          const matLed = new THREE.MeshBasicMaterial({ color: 0xffe0a3 });
+          const matGlow = new THREE.MeshBasicMaterial({
+            map: createGlowTexture(),
+            transparent: true,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending,
+            opacity: 0.58
+          });
+
+          // 각 칸 상단 30mm 가림막(t < 4) + LED 발광 바 + 뒷판 글로우 플레인 + 전구색 스포트라이트
           for (let t = 1; t <= 4; t++) {
-            const ledY = openStartY + t * tierStep - shelfT / 2 - 0.006;
-            addBox(bookG, 0.024, 0.012, bd - 0.06, MAT.ledBarBright, bx + 0.062, ledY, bz, true);
-            addGlowWash(bookG, bd - 0.04, tierStep - 0.03, 3.720, openStartY + (t - 0.5) * tierStep, bz, 0, Math.PI / 2, 0);
+            const shelfBottomY = t < 4
+              ? openStartY + t * UPPER_SHELF_H - shelfT / 2
+              : openStartY + UPPER_H - HEADER_H;
+
+            // 1~3번째 칸(t < 4)은 30mm 앞 가림막(매립 턱) 추가
+            if (t < 4) {
+              addBox(bookG, shelfT, LED_RECESS_H, innerW, MAT.oak, bx + bw / 2 - shelfT / 2, shelfBottomY - LED_RECESS_H / 2, bz);
+            }
+
+            // LED 바 위치 (4번째 칸은 헤더 안쪽으로 12mm 올려 매립, 나머지는 선반 아래 6mm)
+            const ledY = t === 4 ? shelfBottomY + 0.012 : shelfBottomY - 0.006;
+            const ledX = bx + bw / 2 - shelfT - 0.025; // 가림막에서 안쪽으로 25mm 매립
+
+            // ① LED 발광 바
+            const ledStrip = new THREE.Mesh(
+              new THREE.BoxGeometry(0.014, 0.006, innerW - 0.04),
+              matLed
+            );
+            ledStrip.position.set(ledX, ledY, bz);
+            ledStrip.raycast = NOOP;
+            ledStrip.userData.noXray = true;
+            bookG.add(ledStrip);
+            ledObjects.push(ledStrip);
+
+            // ② 뒷판(벽면)에 비치는 그라데이션 글로우 플레인
+            const glowH = 0.22;
+            const glowPlane = new THREE.Mesh(
+              new THREE.PlaneGeometry(innerW - 0.008, glowH),
+              matGlow
+            );
+            glowPlane.rotation.y = Math.PI / 2;
+            glowPlane.position.set(3.717, shelfBottomY - glowH / 2 + 0.002, bz);
+            glowPlane.raycast = NOOP;
+            glowPlane.userData.noXray = true;
+            bookG.add(glowPlane);
+            ledObjects.push(glowPlane);
+
+            // ③ 아래·안쪽을 향하는 전구색 스포트라이트
+            const spot = new THREE.SpotLight(0xffcf87, 0.52, 0.95, Math.PI * 0.48, 0.85, 1.5);
+            spot.position.set(ledX, ledY - 0.005, bz);
+            spot.target.position.set(ledX - 0.08, ledY - 0.34, bz);
+            bookG.add(spot);
+            bookG.add(spot.target);
+            ledObjects.push(spot);
           }
 
           // 하부 900mm 4짝 양개문 (가구 전체 너비 1.20m에 딱 맞춘 플러시 핏 + 0.004m 줄눈)
@@ -938,388 +1018,200 @@
           }
 
           // 고해상도(512x640) 클래스 패키지 박스 전면 커버 CanvasTexture 생성기 (8종 캐시)
-          const classKitTexCache = new Map();
-          function getClassKitTexture(kitId) {
-            if (classKitTexCache.has(kitId)) return classKitTexCache.get(kitId);
+          function applySafeSRGB(tex) {
+            if ('colorSpace' in tex && THREE.SRGBColorSpace) {
+              tex.colorSpace = THREE.SRGBColorSpace;
+            } else if (THREE.sRGBEncoding) {
+              tex.encoding = THREE.sRGBEncoding;
+            }
+            tex.anisotropy = 4;
+            tex.needsUpdate = true;
+            return tex;
+          }
 
-            const W = 512, H = 640;
-            const c = document.createElement('canvas');
-            c.width = W;
-            c.height = H;
-            const ctx = c.getContext('2d');
+          // 1. 클래스 DP 박스 앞면 그래픽(UI) 생성
+          function createClassBoxFrontTexture(titleLine1, titleLine2, numStr, accentHex, photoBgHex, iconType) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 256;
+            canvas.height = 384;
+            const ctx = canvas.getContext('2d');
 
-            const rr = (x, y, w, h, r) => {
-              ctx.beginPath();
-              ctx.moveTo(x + r, y);
-              ctx.arcTo(x + w, y, x + w, y + h, r);
-              ctx.arcTo(x + w, y + h, x, y + h, r);
-              ctx.arcTo(x, y + h, x, y, r);
-              ctx.arcTo(x, y, x + w, y, r);
-              ctx.closePath();
-            };
+            // 크라프트지 배경 & 노이즈 질감
+            ctx.fillStyle = '#bca182';
+            ctx.fillRect(0, 0, 256, 384);
+            ctx.fillStyle = 'rgba(255,255,255,0.06)';
+            for (let i = 0; i < 60; i++) {
+              ctx.fillRect(Math.random() * 256, Math.random() * 384, 2 + Math.random() * 14, 1);
+            }
 
-            const drawPuff = (x, y, rx, ry, colLight, colShade) => {
-              const g = ctx.createRadialGradient(x - rx * 0.25, y - ry * 0.3, rx * 0.1, x, y, Math.max(rx, ry));
-              g.addColorStop(0, colLight);
-              g.addColorStop(1, colShade);
-              ctx.fillStyle = g;
-              ctx.beginPath();
-              ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
-              ctx.fill();
-            };
+            // 하단 아이콘 & 텍스트 (SEWING FACTORY)
+            ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(178, 354, 18, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fillStyle = 'rgba(255,255,255,0.65)';
+            ctx.beginPath(); ctx.arc(172, 354, 2.5, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(184, 354, 2.5, 0, Math.PI * 2); ctx.fill();
 
-            const KIT_META = {
-              pet1: { t1: 'PET CLASS', t2: '', num: '1', band: '#82b346', bandTop: '#92c453', sub: ['반려견 하네스 · 케이프', '기초 패턴 & 마감 실습'], icon: false },
-              basic1: { t1: 'SEWING BASIC', t2: 'CLASS', num: '1', band: '#82b346', bandTop: '#92c453', sub: ['파우치 · 에코백 제작', '재봉 기초 완벽 마스터'], icon: 'scissors' },
-              dress1: { t1: 'DRESS MAKING', t2: 'CLASS', num: '1', band: '#82b346', bandTop: '#92c453', sub: ['린넨 원피스 · 스커트', '인체 치수 & 봉제 과정'], icon: false },
-              living1: { t1: 'LIVING STYLE', t2: 'CLASS', num: '1', band: '#82b346', bandTop: '#92c453', sub: ['키친 미트 · 티코지 세트', '홈 패브릭 스타일링'], icon: false },
-              quilt1: { t1: 'QUILT', t2: 'CLASS', num: '1', band: '#82b346', bandTop: '#92c453', sub: ['다이아몬드 퀼팅 파우치', '패치워크 & 핸드 퀼팅'], icon: false },
-              emb1: { t1: 'EMBROIDERY', t2: 'CLASS', num: '1', band: '#82b346', bandTop: '#92c453', sub: ['보태니컬 리프 자수', '기본 스티치 기법 입문'], icon: 'needle' },
-              scan1: { t1: 'SCAN & CUT', t2: 'CLASS', num: '1', band: '#82b346', bandTop: '#92c453', sub: ['디지털 커팅 & 페이퍼', '맞춤 라벨·아플리케 제작'], icon: false },
-              emb2: { t1: 'EMBROIDERY', t2: 'CLASS', num: '2', band: '#e08b63', bandTop: '#ee9b73', sub: ['플로럴 리스 심화 자수', '입체 스티치 & 컬러 배색'], icon: false }
-            };
-            const meta = KIT_META[kitId] || KIT_META.pet1;
+            ctx.strokeRect(204, 324, 34, 42);
+            ctx.beginPath(); ctx.moveTo(204, 324); ctx.lineTo(238, 366); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(238, 324); ctx.lineTo(204, 366); ctx.stroke();
 
-            // 1. 상단 스튜디오 포토 존 (y: 0..315)
+            ctx.fillStyle = '#f8f5ef';
+            ctx.font = 'bold 12px Inter, sans-serif';
+            ctx.fillText('SEWING FACTORY', 34, 355);
+            ctx.strokeStyle = '#f8f5ef';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(18, 344, 11, 13);
+
+            // 상단 그린 슬리브 영역
+            const sleeveW = 220;
+            ctx.fillStyle = '#8cb857';
+            ctx.fillRect(0, 0, sleeveW, 316);
+
+            // 상단 곡선 클리핑 & 클래스별 일러스트
             ctx.save();
             ctx.beginPath();
-            ctx.rect(0, 0, W, 315);
+            ctx.moveTo(0, 0);
+            ctx.lineTo(sleeveW, 0);
+            ctx.lineTo(sleeveW, 136);
+            ctx.quadraticCurveTo(sleeveW * 0.5, 162, 0, 148);
+            ctx.closePath();
             ctx.clip();
 
-            if (kitId === 'pet1') {
-              const bg = ctx.createLinearGradient(0, 0, 0, 315);
-              bg.addColorStop(0, '#cbc5be');
-              bg.addColorStop(0.75, '#e2ddd8');
-              bg.addColorStop(1, '#d1cbc3');
-              ctx.fillStyle = bg; ctx.fillRect(0, 0, W, 315);
-              // 바닥 그림자
-              ctx.fillStyle = 'rgba(72,62,54,0.18)';
-              ctx.beginPath(); ctx.ellipse(165, 294, 82, 16, 0, 0, Math.PI * 2); ctx.fill();
-              ctx.beginPath(); ctx.ellipse(345, 290, 82, 16, 0, 0, Math.PI * 2); ctx.fill();
-              // 두 마리 비숑 프리제 강아지
-              const drawBichon = (cx, cy, s) => {
-                // 몸통 털 뭉치
-                [[0, 56, 52, 48], [-34, 48, 30, 34], [34, 48, 30, 34], [-26, 90, 18, 22], [26, 90, 18, 22]].forEach(([ox, oy, rx, ry]) => {
-                  drawPuff(cx + ox * s, cy + oy * s, rx * s, ry * s, '#fbfaf7', '#d8d2ca');
-                });
-                // 그레이-그린 칼라
-                ctx.strokeStyle = '#6f8778'; ctx.lineWidth = 7 * s;
-                ctx.beginPath(); ctx.arc(cx, cy + 16 * s, 30 * s, 0.25, Math.PI - 0.25); ctx.stroke();
-                // 둥근 구름 머리
-                [[0, -14, 48, 42], [-34, -18, 26, 28], [34, -18, 26, 28], [-22, -40, 22, 20], [22, -40, 22, 20], [0, -44, 26, 22], [0, 8, 32, 22]].forEach(([ox, oy, rx, ry]) => {
-                  drawPuff(cx + ox * s, cy + oy * s, rx * s, ry * s, '#ffffff', '#ddd7cf');
-                });
-                // 눈 & 하이라이트
-                [[-15, -14], [15, -14]].forEach(([ex, ey]) => {
-                  ctx.fillStyle = '#1f1b18';
-                  ctx.beginPath(); ctx.arc(cx + ex * s, cy + ey * s, 5.2 * s, 0, Math.PI * 2); ctx.fill();
-                  ctx.fillStyle = '#ffffff';
-                  ctx.beginPath(); ctx.arc(cx + (ex - 1.5) * s, cy + (ey - 1.8) * s, 1.8 * s, 0, Math.PI * 2); ctx.fill();
-                });
-                // 코 & 입
-                ctx.fillStyle = '#292320';
-                ctx.beginPath(); ctx.ellipse(cx, cy - 1 * s, 6.5 * s, 4.8 * s, 0, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = 'rgba(222,160,156,0.45)';
-                ctx.beginPath(); ctx.ellipse(cx, cy + 10 * s, 6 * s, 4 * s, 0, 0, Math.PI * 2); ctx.fill();
-              };
-              drawBichon(165, 190, 1.0);
-              drawBichon(345, 185, 0.96);
-            } else if (kitId === 'basic1') {
-              const bg = ctx.createLinearGradient(0, 0, 0, 315);
-              bg.addColorStop(0, '#9e939a');
-              bg.addColorStop(1, '#bfb6b8');
-              ctx.fillStyle = bg; ctx.fillRect(0, 0, W, 315);
-              // 양쪽에서 들어오는 손목/손
-              const skinG = ctx.createLinearGradient(0, 140, 0, 260);
-              skinG.addColorStop(0, '#edd0bd'); skinG.addColorStop(1, '#d3ad96');
-              ctx.fillStyle = skinG;
-              rr(-10, 140, 145, 72, 32); ctx.fill();
-              rr(375, 145, 145, 72, 32); ctx.fill();
-              // 핸드메이드 패브릭 토트/파우치
-              ctx.fillStyle = 'rgba(40,32,38,0.22)';
-              rr(122, 92, 276, 196, 18); ctx.fill();
-              // 스트랩 손잡이
-              ctx.strokeStyle = '#6c5a55'; ctx.lineWidth = 18;
-              ctx.beginPath(); ctx.arc(255, 118, 56, Math.PI, 0, false); ctx.stroke();
-              // 상단 아이보리 체크 패브릭
-              const topF = ctx.createLinearGradient(115, 75, 395, 220);
-              topF.addColorStop(0, '#f3f0ea'); topF.addColorStop(1, '#dcd7ce');
-              ctx.fillStyle = topF; rr(115, 82, 280, 196, 14); ctx.fill();
-              ctx.strokeStyle = 'rgba(130,122,114,0.22)'; ctx.lineWidth = 2;
-              for (let x = 135; x < 390; x += 22) { ctx.beginPath(); ctx.moveTo(x, 86); ctx.lineTo(x, 220); ctx.stroke(); }
-              for (let y = 102; y < 220; y += 22) { ctx.beginPath(); ctx.moveTo(120, y); ctx.lineTo(390, y); ctx.stroke(); }
-              // 하단 코랄-핑크 포인트 포켓
-              const coralG = ctx.createLinearGradient(115, 200, 115, 278);
-              coralG.addColorStop(0, '#e58e7f'); coralG.addColorStop(1, '#cb6e60');
-              ctx.fillStyle = coralG; rr(115, 198, 280, 82, 12); ctx.fill();
-              ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.setLineDash([6, 5]); ctx.lineWidth = 2;
-              ctx.beginPath(); ctx.moveTo(125, 206); ctx.lineTo(385, 206); ctx.stroke();
-              ctx.setLineDash([]);
-            } else if (kitId === 'dress1') {
-              const bg = ctx.createLinearGradient(0, 0, W, 315);
-              bg.addColorStop(0, '#dfd8cc'); bg.addColorStop(0.6, '#ece7de'); bg.addColorStop(1, '#d9d1c4');
-              ctx.fillStyle = bg; ctx.fillRect(0, 0, W, 315);
-              // 대각선 햇빛 음영
-              ctx.fillStyle = 'rgba(255,250,240,0.32)';
-              ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(290, 0); ctx.lineTo(130, 315); ctx.lineTo(0, 315); ctx.closePath(); ctx.fill();
-              // 단발 머리 실루엣 (턱 아래 크롭 룩북 느낌)
-              ctx.fillStyle = '#332924';
-              ctx.beginPath(); ctx.ellipse(252, 42, 62, 52, 0, 0, Math.PI * 2); ctx.fill();
-              // 목/어깨/팔
-              ctx.fillStyle = '#e7c5ad';
-              ctx.fillRect(232, 48, 42, 52);
-              ctx.beginPath(); ctx.moveTo(192, 92); ctx.lineTo(154, 240); ctx.lineTo(186, 244); ctx.lineTo(214, 118); ctx.closePath(); ctx.fill();
-              ctx.beginPath(); ctx.moveTo(312, 92); ctx.lineTo(352, 238); ctx.lineTo(320, 244); ctx.lineTo(290, 118); ctx.closePath(); ctx.fill();
-              // 틸/제이드 그린 린넨 원피스
-              const drG = ctx.createLinearGradient(165, 88, 345, 315);
-              drG.addColorStop(0, '#449b91'); drG.addColorStop(0.55, '#2f7f78'); drG.addColorStop(1, '#23635d');
-              ctx.fillStyle = drG;
-              ctx.beginPath();
-              ctx.moveTo(205, 88); ctx.quadraticCurveTo(252, 118, 300, 88);
-              ctx.lineTo(318, 178); ctx.lineTo(358, 315); ctx.lineTo(148, 315); ctx.lineTo(188, 178);
-              ctx.closePath(); ctx.fill();
-              // 허리 드레이프 리본 & 주름 하이라이트
-              ctx.fillStyle = '#266963'; ctx.fillRect(184, 182, 138, 14);
-              ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.lineWidth = 4;
-              [210, 242, 276, 308].forEach((fx) => {
-                ctx.beginPath(); ctx.moveTo(fx, 198); ctx.lineTo(fx + (fx - 252) * 0.25, 315); ctx.stroke();
-              });
-            } else if (kitId === 'living1') {
-              ctx.fillStyle = '#d8cec1'; ctx.fillRect(0, 0, W, 220);
-              const oakG = ctx.createLinearGradient(0, 215, 0, 315);
-              oakG.addColorStop(0, '#c8a67f'); oakG.addColorStop(1, '#a98359');
-              ctx.fillStyle = oakG; ctx.fillRect(0, 215, W, 100);
-              // 올리브 세이지 셔츠 소매/상체
-              ctx.fillStyle = '#7c8a66';
-              rr(75, 18, 190, 210, 48); ctx.fill();
-              // 테라코타 레드 퀼팅 티코지/미트
-              const redG = ctx.createRadialGradient(280, 125, 18, 290, 155, 110);
-              redG.addColorStop(0, '#e35d50'); redG.addColorStop(1, '#b83c31');
-              ctx.fillStyle = redG;
-              ctx.beginPath(); ctx.arc(285, 178, 86, Math.PI, 0, false); ctx.lineTo(371, 232); ctx.lineTo(199, 232); ctx.closePath(); ctx.fill();
-              ctx.strokeStyle = 'rgba(255,235,220,0.32)'; ctx.lineWidth = 2;
-              for (let x = 215; x <= 355; x += 24) { ctx.beginPath(); ctx.moveTo(x, 100); ctx.lineTo(x + 28, 230); ctx.stroke(); }
-              // 민트 린넨 천 & 화이트 머그
-              ctx.fillStyle = '#97bfa9'; rr(64, 240, 160, 46, 10); ctx.fill();
-              ctx.fillStyle = '#f5f3ee'; rr(362, 186, 68, 72, 10); ctx.fill();
-              ctx.strokeStyle = '#f5f3ee'; ctx.lineWidth = 10;
-              ctx.beginPath(); ctx.arc(430, 222, 18, -Math.PI / 2, Math.PI / 2); ctx.stroke();
-            } else if (kitId === 'quilt1') {
-              const bg = ctx.createRadialGradient(256, 140, 30, 256, 160, 300);
-              bg.addColorStop(0, '#ebe4d7'); bg.addColorStop(1, '#d8cebc');
-              ctx.fillStyle = bg; ctx.fillRect(0, 0, W, 315);
-              // 우상단 컵 그림자
-              ctx.fillStyle = 'rgba(90,78,62,0.16)'; ctx.beginPath(); ctx.arc(438, 66, 54, 0, Math.PI * 2); ctx.fill();
-              ctx.fillStyle = '#f5f2eb'; ctx.beginPath(); ctx.arc(430, 58, 46, 0, Math.PI * 2); ctx.fill();
-              // 머스타드 옐로우 다이아몬드 퀼팅 파우치 (기울어짐)
-              ctx.save(); ctx.translate(245, 165); ctx.rotate(-0.14);
-              ctx.fillStyle = 'rgba(65,50,25,0.22)'; rr(-112, -74, 232, 162, 20); ctx.fill();
-              const qG = ctx.createLinearGradient(-115, -80, 115, 80);
-              qG.addColorStop(0, '#dfb548'); qG.addColorStop(1, '#bd8f26');
-              ctx.fillStyle = qG; rr(-116, -80, 232, 160, 18); ctx.fill();
-              ctx.strokeStyle = 'rgba(110,78,16,0.38)'; ctx.lineWidth = 2;
-              for (let d = -180; d <= 180; d += 26) {
-                ctx.beginPath(); ctx.moveTo(d, -78); ctx.lineTo(d + 90, 78); ctx.stroke();
-                ctx.beginPath(); ctx.moveTo(d, -78); ctx.lineTo(d - 90, 78); ctx.stroke();
-              }
-              // 브라운 가죽 스트랩 & 우드 단추
-              ctx.fillStyle = '#734b28'; rr(-18, -82, 36, 94, 14); ctx.fill();
-              ctx.fillStyle = '#4c3018'; ctx.beginPath(); ctx.arc(0, -10, 14, 0, Math.PI * 2); ctx.fill();
-              ctx.restore();
-              // 작은 우드 실패 2개
-              ctx.fillStyle = '#b9936a'; rr(82, 244, 34, 42, 6); ctx.fill();
-              ctx.fillStyle = '#e7e2d5'; ctx.fillRect(82, 254, 34, 22);
-              ctx.fillStyle = '#b9936a'; rr(128, 252, 28, 36, 5); ctx.fill();
-              ctx.fillStyle = '#9aa88c'; ctx.fillRect(128, 260, 28, 20);
-            } else if (kitId === 'emb1') {
-              const bg = ctx.createLinearGradient(0, 0, 0, 315);
-              bg.addColorStop(0, '#eae3d8'); bg.addColorStop(1, '#d9cbb8');
-              ctx.fillStyle = bg; ctx.fillRect(0, 0, W, 315);
-              // 화이트 세라믹 볼 & 실타래
-              ctx.fillStyle = 'rgba(70,60,48,0.16)'; ctx.beginPath(); ctx.ellipse(158, 128, 86, 62, 0, 0, Math.PI * 2); ctx.fill();
-              ctx.fillStyle = '#f8f6f2'; ctx.beginPath(); ctx.ellipse(152, 118, 82, 58, 0, 0, Math.PI * 2); ctx.fill();
-              drawPuff(126, 108, 30, 26, '#c7dfd0', '#8fb39c');
-              drawPuff(176, 112, 28, 26, '#ffffff', '#ddd9d0');
-              drawPuff(152, 88, 24, 22, '#f2e8dc', '#d9cab7');
-              // 원형 우드 자수 후프
-              ctx.strokeStyle = '#c59d6c'; ctx.lineWidth = 14;
-              ctx.beginPath(); ctx.arc(348, 168, 84, 0, Math.PI * 2); ctx.stroke();
-              ctx.fillStyle = '#f7f3ea'; ctx.beginPath(); ctx.arc(348, 168, 77, 0, Math.PI * 2); ctx.fill();
-              // 보태니컬 리프 & 레드 베리 자수
-              ctx.strokeStyle = '#3b6b4a'; ctx.lineWidth = 4;
-              ctx.beginPath(); ctx.moveTo(312, 206); ctx.quadraticCurveTo(352, 158, 386, 128); ctx.stroke();
-              [[328, 178], [352, 146], [372, 168], [340, 198]].forEach(([lx, ly]) => {
-                ctx.fillStyle = '#4e825e'; ctx.beginPath(); ctx.ellipse(lx, ly, 16, 8, -0.5, 0, Math.PI * 2); ctx.fill();
-              });
-              [[348, 168], [362, 154], [332, 160]].forEach(([bx, by]) => {
-                ctx.fillStyle = '#c9463c'; ctx.beginPath(); ctx.arc(bx, by, 5, 0, Math.PI * 2); ctx.fill();
-              });
-            } else if (kitId === 'scan1') {
-              ctx.fillStyle = '#e9eef0'; ctx.fillRect(0, 0, W, 232);
-              const deskG = ctx.createLinearGradient(0, 230, 0, 315);
-              deskG.addColorStop(0, '#d8bc97'); deskG.addColorStop(1, '#b8946b');
-              ctx.fillStyle = deskG; ctx.fillRect(0, 230, W, 85);
-              // 스캔앤컷 본체
-              ctx.fillStyle = 'rgba(40,55,68,0.18)'; rr(84, 108, 354, 134, 24); ctx.fill();
-              const bodyG = ctx.createLinearGradient(80, 92, 80, 232);
-              bodyG.addColorStop(0, '#ffffff'); bodyG.addColorStop(1, '#dfe6ea');
-              ctx.fillStyle = bodyG; rr(76, 92, 360, 138, 22); ctx.fill();
-              ctx.fillStyle = '#2d4554'; ctx.fillRect(108, 186, 296, 16);
-              // 틸 LCD 패널
-              ctx.fillStyle = '#2f78a8'; rr(312, 114, 92, 54, 8); ctx.fill();
-              ctx.fillStyle = '#8ad0eb'; ctx.fillRect(322, 124, 72, 34);
-              // 전면 틸 그리드 커팅 매트 & 컷팅 도형
-              ctx.fillStyle = 'rgba(130,206,204,0.82)';
-              ctx.beginPath(); ctx.moveTo(116, 198); ctx.lineTo(396, 198); ctx.lineTo(436, 296); ctx.lineTo(76, 296); ctx.closePath(); ctx.fill();
-              ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 1.5;
-              for (let x = 136; x < 390; x += 36) { ctx.beginPath(); ctx.moveTo(x, 198); ctx.lineTo(x + (x - 256) * 0.28, 296); ctx.stroke(); }
-              ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(195, 248, 22, 0, Math.PI * 2); ctx.fill();
-              ctx.fillStyle = '#e58a78'; ctx.beginPath(); ctx.arc(265, 242, 20, 0, Math.PI * 2); ctx.fill();
-              ctx.fillStyle = '#82b346'; ctx.fillRect(318, 226, 42, 42);
+            ctx.fillStyle = photoBgHex;
+            ctx.fillRect(0, 0, sleeveW, 165);
+
+            ctx.fillStyle = accentHex;
+            if (iconType === 'basic') {
+              ctx.fillStyle = '#e8c4c4'; ctx.fillRect(45, 0, 130, 160);
+              ctx.fillStyle = '#d9d2e9'; ctx.fillRect(70, 56, 80, 62);
+              ctx.fillStyle = '#736f85'; ctx.fillRect(70, 56, 80, 8);
+            } else if (iconType === 'dress') {
+              ctx.fillStyle = '#f2ede4'; ctx.fillRect(0, 0, sleeveW, 160);
+              ctx.fillStyle = '#4c7c7d';
+              ctx.beginPath(); ctx.moveTo(76, 38); ctx.lineTo(144, 38); ctx.lineTo(156, 130); ctx.lineTo(64, 130); ctx.closePath(); ctx.fill();
+            } else if (iconType === 'living') {
+              ctx.fillStyle = '#f5f0e6'; ctx.fillRect(0, 0, sleeveW, 160);
+              ctx.fillStyle = '#6f85a6'; ctx.fillRect(58, 30, 96, 110);
+              ctx.fillStyle = '#d96b52'; ctx.beginPath(); ctx.arc(166, 62, 18, 0, Math.PI * 2); ctx.fill();
+            } else if (iconType === 'pet') {
+              ctx.fillStyle = '#ebe2d5'; ctx.fillRect(0, 0, sleeveW, 160);
+              ctx.fillStyle = '#ffffff';
+              ctx.beginPath(); ctx.arc(76, 78, 28, 0, Math.PI * 2); ctx.fill();
+              ctx.beginPath(); ctx.arc(140, 78, 28, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#e6b8b8';
+              ctx.beginPath(); ctx.moveTo(62, 102); ctx.lineTo(90, 102); ctx.lineTo(76, 122); ctx.closePath(); ctx.fill();
+              ctx.beginPath(); ctx.moveTo(126, 102); ctx.lineTo(154, 102); ctx.lineTo(140, 122); ctx.closePath(); ctx.fill();
+            } else if (iconType === 'quilt') {
+              ctx.fillStyle = '#f7f5f0'; ctx.fillRect(0, 0, sleeveW, 160);
+              ctx.fillStyle = '#b5ab5c';
+              ctx.save(); ctx.translate(108, 80); ctx.rotate(-0.2); ctx.fillRect(-52, -32, 104, 64); ctx.restore();
             } else {
-              // emb2 (코랄-오렌지)
-              const bg = ctx.createLinearGradient(0, 0, 0, 315);
-              bg.addColorStop(0, '#eee6dc'); bg.addColorStop(1, '#d8cab8');
-              ctx.fillStyle = bg; ctx.fillRect(0, 0, W, 315);
-              ctx.fillStyle = 'rgba(72,58,42,0.18)'; ctx.beginPath(); ctx.arc(264, 168, 128, 0, Math.PI * 2); ctx.fill();
-              // 대형 비치우드 자수틀
-              ctx.fillStyle = '#c8a172'; ctx.beginPath(); ctx.arc(256, 158, 122, 0, Math.PI * 2); ctx.fill();
-              ctx.fillStyle = '#f8f4ec'; ctx.beginPath(); ctx.arc(256, 158, 108, 0, Math.PI * 2); ctx.fill();
-              // 상단 조임 나사
-              ctx.fillStyle = '#b4b8be'; ctx.fillRect(242, 24, 28, 14);
-              // 섬세한 원형 보태니컬/레이스 리스
-              ctx.strokeStyle = '#9c8570'; ctx.lineWidth = 3;
-              ctx.beginPath(); ctx.arc(256, 158, 66, 0, Math.PI * 2); ctx.stroke();
-              for (let i = 0; i < 16; i++) {
-                const a = (i / 16) * Math.PI * 2;
-                ctx.fillStyle = i % 2 === 0 ? '#a8b899' : '#d99e82';
-                ctx.beginPath(); ctx.ellipse(256 + Math.cos(a) * 66, 158 + Math.sin(a) * 66, 10, 5, a, 0, Math.PI * 2); ctx.fill();
-              }
-              // 우하단 작은 보빈
-              ctx.fillStyle = '#9e7a52'; ctx.beginPath(); ctx.ellipse(422, 260, 22, 12, -0.4, 0, Math.PI * 2); ctx.fill();
-            }
-
-            // 상단 LED 반사광 & 우상단 작은 브랜드 배지
-            const ledG = ctx.createLinearGradient(0, 0, 0, 24);
-            ledG.addColorStop(0, 'rgba(255,244,214,0.45)');
-            ledG.addColorStop(1, 'rgba(255,244,214,0)');
-            ctx.fillStyle = ledG; ctx.fillRect(0, 0, W, 24);
-
-            ctx.fillStyle = 'rgba(255,255,255,0.92)';
-            rr(446, 18, 42, 24, 5); ctx.fill();
-            ctx.fillStyle = '#2e4438'; ctx.font = 'bold 11px Inter, sans-serif'; ctx.textAlign = 'center';
-            ctx.fillText('SF', 467, 34);
-            ctx.restore();
-
-            // 2. 중단 컬러 정보 밴드 (y: 315..555)
-            const bandG = ctx.createLinearGradient(0, 315, 0, 555);
-            bandG.addColorStop(0, meta.bandTop);
-            bandG.addColorStop(0.22, meta.band);
-            bandG.addColorStop(1, meta.band);
-            ctx.fillStyle = bandG; ctx.fillRect(0, 315, W, 240);
-
-            // 좌측 타이틀 & 커리큘럼 서브 라인
-            ctx.fillStyle = '#ffffff'; ctx.textAlign = 'left';
-            ctx.font = 'bold 28px Inter, sans-serif';
-            ctx.fillText(meta.t1, 24, 366);
-            if (meta.t2) ctx.fillText(meta.t2, 24, 398);
-
-            ctx.fillStyle = 'rgba(255,255,255,0.86)';
-            ctx.font = '500 15px "Noto Sans KR", sans-serif';
-            meta.sub.forEach((line, idx) => ctx.fillText(line, 24, (meta.t2 ? 436 : 412) + idx * 24));
-            ctx.fillStyle = 'rgba(255,255,255,0.46)';
-            ctx.fillRect(24, 488, 170, 3);
-            ctx.fillRect(24, 502, 132, 3);
-            ctx.fillRect(24, 516, 152, 3);
-
-            // 우상단 큰 숫자 1 / 2 + 선택적 라인 아이콘
-            ctx.fillStyle = '#ffffff'; ctx.textAlign = 'right';
-            ctx.font = 'bold 58px Inter, sans-serif';
-            ctx.fillText(meta.num, 480, 382);
-            if (meta.icon === 'scissors') {
-              ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 3;
-              ctx.beginPath(); ctx.moveTo(418, 344); ctx.lineTo(440, 376); ctx.moveTo(440, 344); ctx.lineTo(418, 376); ctx.stroke();
-            } else if (meta.icon === 'needle') {
-              ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 3;
-              ctx.beginPath(); ctx.moveTo(420, 380); ctx.lineTo(442, 342); ctx.stroke();
-            }
-
-            // 우하단 미니 공예 소품 인셋 비네팅 (x: 270..488, y: 405..545)
-            ctx.fillStyle = 'rgba(25,40,20,0.22)';
-            rr(274, 412, 214, 132, 14); ctx.fill();
-            ctx.fillStyle = '#f5f2eb';
-            rr(270, 408, 214, 132, 14); ctx.fill();
-            ctx.save(); rr(270, 408, 214, 132, 14); ctx.clip();
-            if (kitId === 'pet1') {
-              ctx.fillStyle = '#3b434c'; ctx.beginPath(); ctx.moveTo(295, 520); ctx.lineTo(355, 434); ctx.lineTo(415, 520); ctx.closePath(); ctx.fill();
-              drawPuff(428, 494, 24, 22, '#ffffff', '#dcd6ce');
-              ctx.fillStyle = '#82b346'; ctx.beginPath(); ctx.arc(460, 514, 14, 0, Math.PI * 2); ctx.fill();
-            } else if (kitId === 'basic1') {
-              ctx.fillStyle = '#3c4c63'; rr(298, 432, 76, 86, 12); ctx.fill();
-              ctx.fillStyle = '#6c7e96'; rr(392, 452, 70, 68, 10); ctx.fill();
-            } else if (kitId === 'dress1') {
-              ctx.fillStyle = '#40454c'; ctx.beginPath(); ctx.moveTo(310, 426); ctx.lineTo(368, 426); ctx.lineTo(392, 526); ctx.lineTo(286, 526); ctx.closePath(); ctx.fill();
-              ctx.fillStyle = '#92b3a4'; rr(404, 444, 62, 76, 6); ctx.fill();
-            } else if (kitId === 'living1') {
-              ctx.fillStyle = '#7e9485'; rr(296, 440, 82, 72, 8); ctx.fill();
-              ctx.fillStyle = '#c8bfb2'; rr(390, 466, 74, 46, 8); ctx.fill();
-            } else if (kitId === 'quilt1') {
-              const sq = ['#e07a5f', '#d9a441', '#f2e8cf', '#81b29a'];
-              for (let r = 0; r < 2; r++) for (let cl = 0; cl < 4; cl++) {
-                ctx.fillStyle = sq[(r * 2 + cl) % 4]; ctx.fillRect(284 + cl * 46, 424 + r * 50, 44, 48);
-              }
-            } else if (kitId === 'emb1') {
-              ctx.strokeStyle = '#c49d6e'; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(336, 474, 42, 0, Math.PI * 2); ctx.stroke();
-              ctx.fillStyle = '#f2ede2'; ctx.beginPath(); ctx.arc(336, 474, 38, 0, Math.PI * 2); ctx.fill();
-              ctx.fillStyle = '#4f825e'; ctx.beginPath(); ctx.ellipse(336, 474, 16, 8, -0.5, 0, Math.PI * 2); ctx.fill();
-              ctx.fillStyle = '#e0d6c6'; rr(406, 458, 56, 56, 18); ctx.fill();
-            } else if (kitId === 'scan1') {
-              ctx.fillStyle = '#5bb0b5'; ctx.beginPath(); ctx.arc(320, 474, 28, 0, Math.PI * 2); ctx.fill();
-              ctx.fillStyle = '#e58a78'; ctx.beginPath(); ctx.arc(378, 458, 26, 0, Math.PI * 2); ctx.fill();
-              ctx.fillStyle = '#82b346'; ctx.beginPath(); ctx.arc(432, 490, 26, 0, Math.PI * 2); ctx.fill();
-            } else {
-              ctx.strokeStyle = '#d4a373'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(340, 474, 40, 0, Math.PI * 2); ctx.stroke();
-              ctx.fillStyle = '#faedcd'; ctx.beginPath(); ctx.arc(340, 474, 36, 0, Math.PI * 2); ctx.fill();
-              ctx.fillStyle = '#e6c5b3'; rr(402, 444, 62, 68, 10); ctx.fill();
+              ctx.fillStyle = '#eef2ea'; ctx.fillRect(0, 0, sleeveW, 160);
+              ctx.fillStyle = '#c4a47c'; ctx.fillRect(72, 68, 92, 52);
+              ctx.fillStyle = '#ffffff'; ctx.fillRect(82, 42, 22, 42); ctx.fillRect(112, 46, 22, 38);
             }
             ctx.restore();
 
-            // 3. 하단 크래프트 푸터 스트립 (y: 555..640)
-            const footG = ctx.createLinearGradient(0, 555, 0, 640);
-            footG.addColorStop(0, '#b59371');
-            footG.addColorStop(1, '#ab8868');
-            ctx.fillStyle = footG; ctx.fillRect(0, 555, W, 85);
-            ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.fillRect(0, 555, W, 2);
+            // 우측 상단 태그 & 타이틀 텍스트 & 숫자
+            ctx.fillStyle = '#8cb857';
+            ctx.fillRect(184, 12, 24, 30);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(190, 18, 12, 12);
 
-            // 좌측 화이트 라운드 로고 박스
-            ctx.fillStyle = '#f8f5ef';
-            rr(22, 582, 232, 34, 8); ctx.fill();
-            ctx.fillStyle = '#7d5a3b';
+            ctx.fillStyle = '#ffffff';
             ctx.font = 'bold 17px Inter, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('Sewing Factory', 138, 605);
+            ctx.fillText(titleLine1, 18, 198);
+            ctx.fillText(titleLine2, 18, 219);
+            ctx.font = 'bold 28px Inter, sans-serif';
+            ctx.fillText(numStr, 192, 206);
 
-            // 우측 반투명 지오메트릭 퀼팅 패턴 타일
-            ctx.strokeStyle = 'rgba(255,255,255,0.28)';
-            ctx.lineWidth = 2.5;
-            for (let gx = 328; gx < W + 16; gx += 34) {
-              for (let gy = 568; gy < H + 10; gy += 34) {
-                ctx.beginPath(); ctx.arc(gx, gy, 13, 0, Math.PI * 2); ctx.stroke();
-              }
+            // 하단 정보 라인 & 미니 썸네일 UI
+            ctx.fillStyle = 'rgba(255,255,255,0.82)';
+            ctx.fillRect(18, 232, 58, 4);
+            ctx.fillRect(18, 266, 38, 3);
+            ctx.fillRect(18, 274, 46, 3);
+
+            ctx.fillStyle = '#f8f8f5';
+            ctx.fillRect(126, 244, 78, 52);
+            ctx.fillStyle = accentHex;
+            ctx.fillRect(134, 252, 28, 36);
+            ctx.fillStyle = '#3b4a5e';
+            ctx.fillRect(168, 260, 28, 28);
+
+            const tex = new THREE.CanvasTexture(canvas);
+            return applySafeSRGB(tex);
+          }
+
+          // 2. 클래스 DP 박스 옆면 그래픽(바코드/세로 타이틀) 생성
+          function createClassBoxSideTexture(sideTitle) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 128;
+            canvas.height = 384;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = '#bca182';
+            ctx.fillRect(0, 0, 128, 384);
+            ctx.fillStyle = '#8cb857';
+            ctx.fillRect(0, 0, 128, 316);
+
+            // 바코드 그래픽
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(30, 236, 68, 66);
+            ctx.fillStyle = '#1f2421';
+            for (let x = 36; x < 92; x += 4) {
+              ctx.fillRect(x, 242, (x % 8 === 0) ? 2 : 1, 52);
             }
 
-            // 좌우 2px 매트 카드보드 베벨 음영
-            ctx.fillStyle = 'rgba(0,0,0,0.08)';
-            ctx.fillRect(0, 0, 2, H);
-            ctx.fillRect(W - 2, 0, 2, H);
+            // 세로 회전 텍스트
+            ctx.save();
+            ctx.translate(64, 118);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 16px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(sideTitle, 0, 6);
+            ctx.restore();
 
-            const tex = new THREE.CanvasTexture(c);
-            tex.anisotropy = 4;
-            if ('SRGBColorSpace' in THREE) tex.colorSpace = THREE.SRGBColorSpace;
-            else tex.encoding = THREE.sRGBEncoding;
-            tex.needsUpdate = true;
-            classKitTexCache.set(kitId, tex);
-            return tex;
+            const tex = new THREE.CanvasTexture(canvas);
+            return applySafeSRGB(tex);
+          }
+
+          const classKitSpecMap = {
+            pet1: { t1: 'PET CLASS', t2: '', num: '1', accent: '#76a63e', bg: '#ebe2d5', icon: 'pet', side: 'PET CLASS 1' },
+            basic1: { t1: 'SEWING BASIC', t2: 'CLASS', num: '1', accent: '#cf7a6e', bg: '#e8c4c4', icon: 'basic', side: 'SEWING BASIC 1' },
+            dress1: { t1: 'DRESS MAKING', t2: 'CLASS', num: '1', accent: '#4c7c7d', bg: '#f2ede4', icon: 'dress', side: 'DRESS MAKING 1' },
+            living1: { t1: 'LIVING STYLE', t2: 'CLASS', num: '1', accent: '#6f85a6', bg: '#f5f0e6', icon: 'living', side: 'LIVING STYLE 1' },
+            quilt1: { t1: 'QUILT', t2: 'CLASS', num: '1', accent: '#b5ab5c', bg: '#f7f5f0', icon: 'quilt', side: 'QUILT CLASS 1' },
+            emb1: { t1: 'EMBROIDERY', t2: 'CLASS', num: '1', accent: '#8cb857', bg: '#eef2ea', icon: 'emb', side: 'EMBROIDERY 1' },
+            scan1: { t1: 'SCAN & CUT', t2: 'CLASS', num: '1', accent: '#5a9cb5', bg: '#e9eef0', icon: 'scan', side: 'SCAN & CUT 1' },
+            emb2: { t1: 'EMBROIDERY', t2: 'CLASS', num: '2', accent: '#e08b63', bg: '#eee6dc', icon: 'emb', side: 'EMBROIDERY 2' }
+          };
+          const classKitFrontCache = new Map();
+          const classKitSideCache = new Map();
+          function getClassKitFrontMat(kitId) {
+            if (!classKitFrontCache.has(kitId)) {
+              const s = classKitSpecMap[kitId] || classKitSpecMap.pet1;
+              const tex = createClassBoxFrontTexture(s.t1, s.t2, s.num, s.accent, s.bg, s.icon);
+              classKitFrontCache.set(kitId, new THREE.MeshStandardMaterial({
+                map: tex, color: 0xffffff, roughness: 0.58, metalness: 0.02,
+                transparent: false, opacity: 1.0, depthWrite: true
+              }));
+            }
+            return classKitFrontCache.get(kitId);
+          }
+          function getClassKitSideMat(kitId) {
+            if (!classKitSideCache.has(kitId)) {
+              const s = classKitSpecMap[kitId] || classKitSpecMap.pet1;
+              const tex = createClassBoxSideTexture(s.side);
+              classKitSideCache.set(kitId, new THREE.MeshStandardMaterial({
+                map: tex, color: 0xffffff, roughness: 0.62, metalness: 0.02,
+                transparent: false, opacity: 1.0, depthWrite: true
+              }));
+            }
+            return classKitSideCache.get(kitId);
           }
 
           // 사진 기준 3행 × 4열 총 12개 클래스 키트 배치 (좌 → 우)
@@ -1329,9 +1221,9 @@
             ['basic1', 'dress1', 'pet1', 'living1']  // Row 3 (하단 키트단)
           ];
 
-          const sideGreenMat = new THREE.MeshStandardMaterial({ color: 0x76a63e, roughness: 0.72, transparent: false, opacity: 1.0, depthWrite: true });
-          const sideCoralMat = new THREE.MeshStandardMaterial({ color: 0xd47f58, roughness: 0.72, transparent: false, opacity: 1.0, depthWrite: true });
-          const kraftBackMat = new THREE.MeshStandardMaterial({ color: 0xab8868, roughness: 0.78, transparent: false, opacity: 1.0, depthWrite: true });
+          const sideGreenMat = new THREE.MeshStandardMaterial({ color: 0x8cb857, roughness: 0.72, transparent: false, opacity: 1.0, depthWrite: true });
+          const sideCoralMat = new THREE.MeshStandardMaterial({ color: 0xe08b63, roughness: 0.72, transparent: false, opacity: 1.0, depthWrite: true });
+          const kraftBackMat = new THREE.MeshStandardMaterial({ color: 0xbca182, roughness: 0.78, transparent: false, opacity: 1.0, depthWrite: true });
           const kitW = 0.21, kitH = 0.26, kitD = 0.036;
           for (let row = 0; row < 3; row++) {
             const tierIdx = 3 - row; // row 0 -> 최상단(3), row 2 -> 아래쪽(1)
@@ -1339,14 +1231,11 @@
             for (let col = 0; col < 4; col++) {
               const zPos = bz - 0.39 + col * 0.26;
               const kitId = classKits[row][col];
-              const coverTex = getClassKitTexture(kitId);
-              const coverMat = new THREE.MeshStandardMaterial({
-                map: coverTex, color: 0xffffff, roughness: 0.56, metalness: 0.02,
-                transparent: false, opacity: 1.0, depthWrite: true
-              });
+              const frontMat = getClassKitFrontMat(kitId);
+              const sideMat = getClassKitSideMat(kitId);
               const edgeMat = kitId === 'emb2' ? sideCoralMat : sideGreenMat;
-              // +X: 전면 커버, -X: 크래프트 뒷면, 나머지: 그린/코랄 박스 테두리
-              const kitMats = [coverMat, kraftBackMat, edgeMat, edgeMat, edgeMat, edgeMat];
+              // +X: 전면 커버, -X: 크라프트 뒷면, ±Z: 바코드/세로 타이틀 옆면, ±Y: 상/하단 테두리
+              const kitMats = [frontMat, kraftBackMat, edgeMat, edgeMat, sideMat, sideMat];
               const kitMesh = new THREE.Mesh(new THREE.BoxGeometry(kitD, kitH, kitW), kitMats);
               kitMesh.position.set(bx - 0.015, shelfTopY + kitH / 2, zPos);
               kitMesh.castShadow = kitMesh.receiveShadow = true;
