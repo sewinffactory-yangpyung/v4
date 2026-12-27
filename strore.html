@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -129,13 +130,42 @@
           <h3 class="font-bold text-emerald-300 mb-2">2. 하단 메뉴 아이콘 안내 (왼쪽부터)</h3>
           <ul class="space-y-1.5 text-stone-200">
             <li><span class="font-semibold text-white">&lt; / &gt; (메뉴 접기·펴기):</span> 하단 도구모음을 접거나 다시 펼침</li>
-            <li><span class="font-semibold text-white">📐 (치수):</span> 매장 및 통로 치수 표시 ON/OFF</li>
+            <li><span class="font-semibold text-white">📐 (각도):</span> 누를 때마다 45°·평면·정면·측면·바닥 시점으로 전환</li>
             <li><span class="font-semibold text-white">💧 (투명도):</span> 벽·가구 투명도 조절</li>
             <li><span class="font-semibold text-white">💡 (조명):</span> 간접등 및 실내 조명 ON/OFF</li>
             <li><span class="font-semibold text-white">🛍 (소품):</span> 진열 소품·클래스 키트·미싱·의자 ON/OFF</li>
-            <li><span class="font-semibold text-white">📏 (단면/숨김):</span> 벽체나 가구 단면·가림 요소 표시 전환</li>
+            <li><span class="font-semibold text-white">📏 (치수):</span> 바닥치수 표시</li>
             <li><span class="font-semibold text-white">🧱 (벽체):</span> 외벽 및 칸막이 벽체 ON/OFF</li>
-            <li><span class="font-semibold text-white">🏠 (홈/전체 보기):</span> 기본 매장 전체 시점으로 복귀</li>
+            <li class="flex items-center flex-wrap gap-1.5">
+              <span class="inline-flex items-center gap-1 font-semibold text-white">
+                <svg class="w-4 h-4 inline-block shrink-0" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="helpHouseBodyOn" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#f5d6be" />
+                      <stop offset="100%" stop-color="#dfa582" />
+                    </linearGradient>
+                  </defs>
+                  <rect x="24" y="18" width="12" height="24" rx="3" fill="#f03e3e" />
+                  <path d="M18 46 L50 18 L82 46 L82 82 Q82 88 76 88 L24 88 Q18 88 18 82 Z" fill="url(#helpHouseBodyOn)" />
+                  <path d="M11 49 L50 14 L89 49" fill="none" stroke="#f03e3e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span>천장 ON</span>
+              </span>
+              <span class="text-stone-400">/</span>
+              <span class="inline-flex items-center gap-1 font-semibold text-white">
+                <svg class="w-4 h-4 inline-block shrink-0" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="helpHouseBodyOff" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#f5d6be" />
+                      <stop offset="100%" stop-color="#dfa582" />
+                    </linearGradient>
+                  </defs>
+                  <path d="M18 46 L50 18 L82 46 L82 82 Q82 88 76 88 L24 88 Q18 88 18 82 Z" fill="url(#helpHouseBodyOff)" />
+                </svg>
+                <span>천장 OFF:</span>
+              </span>
+              <span>천장 표시 전환</span>
+            </li>
           </ul>
         </section>
 
@@ -200,23 +230,19 @@
           <svg id="icon-ceiling-on" class="w-[22px] h-[22px] block" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
             <defs>
               <linearGradient id="houseBodyOn" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#f7dfc4" />
-                <stop offset="100%" stop-color="#ecc09c" />
-              </linearGradient>
-              <linearGradient id="roofRed" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#ff4d57" />
-                <stop offset="100%" stop-color="#d61528" />
+                <stop offset="0%" stop-color="#f5d6be" />
+                <stop offset="100%" stop-color="#dfa582" />
               </linearGradient>
             </defs>
-            <rect x="24" y="18" width="11" height="22" rx="3" fill="url(#roofRed)" />
+            <rect x="24" y="18" width="12" height="24" rx="3" fill="#f03e3e" />
             <path d="M18 46 L50 18 L82 46 L82 82 Q82 88 76 88 L24 88 Q18 88 18 82 Z" fill="url(#houseBodyOn)" />
-            <path d="M11 49 L50 14 L89 49" fill="none" stroke="url(#roofRed)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M11 49 L50 14 L89 49" fill="none" stroke="#f03e3e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
           <svg id="icon-ceiling-off" class="w-[22px] h-[22px] hidden" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
             <defs>
               <linearGradient id="houseBodyOff" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#f7dfc4" />
-                <stop offset="100%" stop-color="#e7b690" />
+                <stop offset="0%" stop-color="#f5d6be" />
+                <stop offset="100%" stop-color="#dfa582" />
               </linearGradient>
             </defs>
             <path d="M18 46 L50 18 L82 46 L82 82 Q82 88 76 88 L24 88 Q18 88 18 82 Z" fill="url(#houseBodyOff)" />
@@ -2414,4 +2440,4 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initViewer); else initViewer();
   </script>
 </body>
-</html>
+</html
