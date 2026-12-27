@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -2428,7 +2429,7 @@
           }
           doorState.mainProg += ((doorState.mainOpen ? 1 : 0) - doorState.mainProg) * 0.14; doorState.ganSalProg += ((doorState.ganSalOpen ? 1 : 0) - doorState.ganSalProg) * 0.14;
           doorState.slide1Prog += ((doorState.slide1Open ? 1 : 0) - doorState.slide1Prog) * 0.14; doorState.slide2Prog += ((doorState.slide2Open ? 1 : 0) - doorState.slide2Prog) * 0.14;
-          if (doorState.mainPivot) doorState.mainPivot.rotation.y = doorState.mainProg * (Math.PI / 2); if (doorState.ganSal) doorState.ganSal.position.z = 1.40 - doorState.ganSalProg * 0.80;
+          if (doorState.mainPivot) doorState.mainPivot.rotation.y = -doorState.mainProg * (Math.PI / 2); if (doorState.ganSal) doorState.ganSal.position.z = 1.40 - doorState.ganSalProg * 0.80;
           if (doorState.slide1) doorState.slide1.position.z = 3.40 + doorState.slide1Prog * 0.80; if (doorState.slide2) doorState.slide2.position.x = 4.10 + doorState.slide2Prog * 0.80;
           chairStates.forEach((s) => { s.prog += ((s.tucked ? 1 : 0) - s.prog) * 0.14; s.group.position.x = s.baseX + s.dx * s.prog; s.group.position.z = s.baseZ + s.dz * s.prog; });
           renderer.render(scene, camera);
