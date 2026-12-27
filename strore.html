@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -90,6 +91,67 @@
       <span id="view-indicator-sub" style="display: inline-block; font-size: 7.6px; font-weight: 400; color: rgba(255, 255, 255, 0.68); letter-spacing: -0.01em; white-space: nowrap;">(4,800 X 9,800)</span>
     </div>
   </header>
+  <!-- 우측 상단 사용 안내 버튼 (ℹ️) - 박스 없는 투명 아이콘 -->
+  <button id="btn-help" type="button" title="사용 안내 보기" aria-label="사용 안내 보기"
+          style="background: transparent; border: none; box-shadow: none; padding: 6px; line-height: 1;"
+          class="fixed top-3 right-3 z-20 flex items-center justify-center text-2xl text-white hover:opacity-80 active:scale-95 transition cursor-pointer">
+    ℹ️
+  </button>
+
+  <!-- 사용 안내 모달 팝업 -->
+  <div id="help-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-sm">
+    <div id="help-modal-card"
+         style="background-color: #24201c; border: 1px solid rgba(255, 255, 255, 0.16); box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);"
+         class="relative w-full max-w-md max-h-[84vh] overflow-y-auto no-scrollbar rounded-2xl text-stone-100 p-5 sm:p-6">
+      <div class="flex items-center justify-between gap-3 pb-3 mb-4 border-b border-white/15">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center text-base">ℹ️</span>
+          <h2 class="text-sm sm:text-base font-bold tracking-tight text-white">소잉팩토리 양평점 3D 인테리어 뷰어 사용 안내</h2>
+        </div>
+        <button id="btn-help-close" type="button" aria-label="안내 닫기"
+                class="w-8 h-8 rounded-lg flex items-center justify-center text-sm text-stone-300 hover:text-white hover:bg-white/15 transition">
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-4 text-xs sm:text-sm leading-relaxed">
+        <!-- 1. 화면 조작 방법 -->
+        <section class="rounded-xl p-3.5 bg-white/5 border border-white/10">
+          <h3 class="font-bold text-emerald-300 mb-2">1. 화면 조작 방법</h3>
+          <ul class="space-y-1.5 text-stone-200">
+            <li><span class="font-semibold text-white">회전:</span> 마우스 왼쪽 드래그 / 한 손가락 드래그</li>
+            <li><span class="font-semibold text-white">이동:</span> 마우스 오른쪽 드래그 / 두 손가락 드래그</li>
+            <li><span class="font-semibold text-white">확대 · 축소:</span> 마우스 휠 / 두 손가락 모으기·벌리기</li>
+          </ul>
+        </section>
+
+        <!-- 2. 하단 메뉴 아이콘 안내 -->
+        <section class="rounded-xl p-3.5 bg-white/5 border border-white/10">
+          <h3 class="font-bold text-emerald-300 mb-2">2. 하단 메뉴 아이콘 안내 (왼쪽부터)</h3>
+          <ul class="space-y-1.5 text-stone-200">
+            <li><span class="font-semibold text-white">&lt; / &gt; (메뉴 접기·펴기):</span> 하단 도구모음을 접거나 다시 펼침</li>
+            <li><span class="font-semibold text-white">📐 (치수):</span> 매장 및 통로 치수 표시 ON/OFF</li>
+            <li><span class="font-semibold text-white">💧 (투명도):</span> 벽·가구 투명도 조절</li>
+            <li><span class="font-semibold text-white">💡 (조명):</span> 간접등 및 실내 조명 ON/OFF</li>
+            <li><span class="font-semibold text-white">🛍 (소품):</span> 진열 소품·클래스 키트·미싱·의자 ON/OFF</li>
+            <li><span class="font-semibold text-white">📏 (단면/숨김):</span> 벽체나 가구 단면·가림 요소 표시 전환</li>
+            <li><span class="font-semibold text-white">🧱 (벽체):</span> 외벽 및 칸막이 벽체 ON/OFF</li>
+            <li><span class="font-semibold text-white">🏠 (홈/전체 보기):</span> 기본 매장 전체 시점으로 복귀</li>
+          </ul>
+        </section>
+
+        <!-- 3. 확대 보기 및 돌아가기 -->
+        <section class="rounded-xl p-3.5 bg-white/5 border border-white/10">
+          <h3 class="font-bold text-emerald-300 mb-2">3. 확대 보기 및 돌아가기</h3>
+          <ul class="space-y-1.5 text-stone-200">
+            <li><span class="font-semibold text-white">빨간점(360° 핫스팟) 클릭/탭:</span> 해당 위치의 내부 시점으로 이동해 둘러보기</li>
+            <li><span class="font-semibold text-white">가구 클릭/탭:</span> 선택한 가구 단독 확대 보기</li>
+            <li><span class="font-semibold text-white">돌아가기:</span> 우측 하단 <span class="font-semibold text-white">↩</span> 버튼 클릭, <span class="font-semibold text-white">ESC</span> 키 입력, 또는 빈 공간 더블탭</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </div>
 
   <div id="error-banner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 max-w-md w-[92%] bg-red-600 text-white text-xs sm:text-sm px-4 py-3 rounded-2xl shadow-xl"></div>
 
@@ -2185,7 +2247,48 @@
         }
         function returnToDefaultView(fromPopState = false) { angleIdx = 0; updateAngleTitle(); applyPreset('aerial', false, fromPopState); }
         window.addEventListener('popstate', (e) => { if (e.state && e.state.view360 && e.state.hs) { has360History = true; enter360Hotspot(e.state.hs, true); return; } if (is360Mode) { has360History = false; returnToDefaultView(true); } });
-        window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && is360Mode) returnToDefaultView(false); });
+
+        // 사용 안내 모달 (ℹ️) 토글 및 이벤트 전파 차단
+        const btnHelp = document.getElementById('btn-help');
+        const btnHelpClose = document.getElementById('btn-help-close');
+        const helpModal = document.getElementById('help-modal');
+        const helpModalCard = document.getElementById('help-modal-card');
+        const setHelpOpen = (open) => {
+          if (!helpModal) return;
+          helpModal.classList.toggle('hidden', !open);
+        };
+        if (btnHelp) {
+          btnHelp.addEventListener('click', (e) => { e.stopPropagation(); setHelpOpen(helpModal.classList.contains('hidden')); });
+          ['mousedown', 'mousemove', 'mouseup', 'wheel', 'touchstart', 'touchmove', 'touchend'].forEach((evt) => {
+            btnHelp.addEventListener(evt, (e) => { e.stopPropagation(); }, { passive: evt === 'wheel' });
+          });
+        }
+        if (btnHelpClose) {
+          btnHelpClose.addEventListener('click', (e) => { e.stopPropagation(); setHelpOpen(false); });
+        }
+        if (helpModal) {
+          helpModal.addEventListener('click', (e) => {
+            if (e.target === helpModal) setHelpOpen(false);
+          });
+          ['mousedown', 'mousemove', 'mouseup', 'wheel', 'touchstart', 'touchmove', 'touchend'].forEach((evt) => {
+            helpModal.addEventListener(evt, (e) => { e.stopPropagation(); }, { passive: evt === 'wheel' });
+          });
+        }
+        if (helpModalCard) {
+          ['mousedown', 'mousemove', 'mouseup', 'wheel', 'touchstart', 'touchmove', 'touchend'].forEach((evt) => {
+            helpModalCard.addEventListener(evt, (e) => { e.stopPropagation(); }, { passive: true });
+          });
+        }
+
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            if (helpModal && !helpModal.classList.contains('hidden')) {
+              setHelpOpen(false);
+              return;
+            }
+            if (is360Mode) returnToDefaultView(false);
+          }
+        });
         applyPreset('aerial', true);
 
         const dom = renderer.domElement; let isDragging = false, isPanning = false, dragDistance = 0, prevX = 0, prevY = 0, lastPinchDist = 0, lastTouchTime = 0;
