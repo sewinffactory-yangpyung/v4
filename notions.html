@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -1021,19 +1021,135 @@
       g.add(pLedLight);
       ledLights.push(pLedLight);
 
-      // 정수기
+      // 정수기 (Coway 모델 반영, 홈바 선반 위에 맞는 스케일 적용)
       const purifierGroup = new THREE.Group();
-      const pBody = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.38, 0.28), stdMat(0xf4f4f2, 0.25, 0.1));
-      pBody.position.set(0.16, y900 + PANEL_T / 2 + 0.19, 0.02);
-      pBody.castShadow = true;
-      addOutline(pBody);
-      const pTray = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.025, 0.08), stdMat(0x374151, 0.4, 0.6));
-      pTray.position.set(0.16, y900 + PANEL_T / 2 + 0.04, 0.16);
-      addOutline(pTray);
-      const pSpout = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.04, 10), stdMat(0x9ca3af, 0.2, 0.8));
-      pSpout.position.set(0.16, y900 + PANEL_T / 2 + 0.26, 0.17);
-      addOutline(pSpout);
-      purifierGroup.add(pBody, pTray, pSpout);
+      const bodyColor = '#eceae4';
+      const outlineColor = '#2d1a0b';
+      const showOutline = true;
+
+      const wpBodyMat = new THREE.MeshStandardMaterial({
+        color: bodyColor, roughness: 0.72, metalness: 0.04
+      });
+      const wpDarkTrimMat = new THREE.MeshStandardMaterial({
+        color: '#2c2926', roughness: 0.55, metalness: 0.15
+      });
+      const wpChromeMat = new THREE.MeshStandardMaterial({
+        color: '#d8dce0', roughness: 0.22, metalness: 0.88
+      });
+      const wpOutlineMat = new THREE.LineBasicMaterial({
+        color: outlineColor, transparent: true, opacity: 0.45
+      });
+
+      function addWpEdges(mesh, threshold = 22) {
+        if (!showOutline) return;
+        const edges = new THREE.EdgesGeometry(mesh.geometry, threshold);
+        mesh.add(new THREE.LineSegments(edges, wpOutlineMat));
+      }
+
+      function createFrontPanelTexture() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512; canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = bodyColor;
+        ctx.fillRect(0, 0, 512, 512);
+
+        ctx.fillStyle = '#5c5852';
+        ctx.font = 'bold 34px sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('coway', 48, 78);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = 'rgba(255, 255, 255, 0.85)';
+        ctx.shadowBlur = 10;
+        ctx.font = '600 72px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('12:30', 256, 205);
+        ctx.shadowBlur = 0;
+
+        const labels = ['얼음물', '얼음', '온수', '정수', '냉수', '용량'];
+        const startX = 76, stepX = 72;
+        ctx.textAlign = 'center';
+        ctx.strokeStyle = '#7b756c';
+        ctx.fillStyle = '#7b756c';
+        ctx.lineWidth = 2.5;
+        labels.forEach((label, i) => {
+          const cx = startX + i * stepX, cy = 295;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 11, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.font = '500 17px sans-serif';
+          ctx.fillText(label, cx, cy + 32);
+        });
+
+        const hx = 256, hy = 420, r = 24;
+        ctx.strokeStyle = '#ffffff';
+        ctx.shadowColor = 'rgba(255, 255, 255, 0.8)';
+        ctx.shadowBlur = 8;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const angle = (Math.PI / 3) * i - Math.PI / 2;
+          const px = hx + r * Math.cos(angle);
+          const py = hy + r * Math.sin(angle);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.anisotropy = 4;
+        return tex;
+      }
+
+      const wpW = 1.8;
+      const wpUnit = new THREE.Group();
+
+      // 1. 후면 메인 바디
+      const rearBody = new THREE.Mesh(new THREE.BoxGeometry(wpW, 3.4, 1.75), wpBodyMat);
+      rearBody.position.set(0, 1.7, -0.425);
+      rearBody.castShadow = true; rearBody.receiveShadow = true;
+      addWpEdges(rearBody);
+      wpUnit.add(rearBody);
+
+      // 2. 상단 전면 돌출 헤드부
+      const head = new THREE.Mesh(new THREE.BoxGeometry(wpW, 1.55, 0.9), wpBodyMat);
+      head.position.set(0, 2.625, 0.9);
+      head.castShadow = true; head.receiveShadow = true;
+      addWpEdges(head);
+      wpUnit.add(head);
+
+      // 전면 디스플레이 패널
+      const frontMat = new THREE.MeshStandardMaterial({
+        map: createFrontPanelTexture(), roughness: 0.45, metalness: 0.05
+      });
+      const frontPlane = new THREE.Mesh(new THREE.PlaneGeometry(wpW - 0.02, 1.53), frontMat);
+      frontPlane.position.set(0, 2.625, 1.352);
+      wpUnit.add(frontPlane);
+
+      // 3. 크롬 출수구 노즐
+      const nozzle = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.09, 0.28), wpChromeMat);
+      nozzle.position.set(0, 1.81, 0.85);
+      nozzle.castShadow = true;
+      addWpEdges(nozzle);
+      wpUnit.add(nozzle);
+
+      // 4. 하단 드립 트레이 (물받이)
+      const tray = new THREE.Mesh(new THREE.BoxGeometry(wpW, 0.14, 0.92), wpBodyMat);
+      tray.position.set(0, 0.12, 0.91);
+      tray.castShadow = true; tray.receiveShadow = true;
+      addWpEdges(tray);
+      wpUnit.add(tray);
+
+      // 물받이 배수 홈
+      const drainHole = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.02, 24), wpDarkTrimMat);
+      drainHole.position.set(0, 0.191, 1.05);
+      wpUnit.add(drainHole);
+
+      // 탕비장 홈바 선반 크기에 맞게 스케일 및 배치
+      wpUnit.scale.setScalar(0.112);
+      wpUnit.position.set(0.16, y900 + PANEL_T / 2, 0.04);
+      purifierGroup.add(wpUnit);
       purifierGroup.visible = showProps;
       g.add(purifierGroup);
       propGroups.push(purifierGroup);
