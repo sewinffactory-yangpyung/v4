@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -1814,7 +1815,158 @@
           [-0.196, 0.196].forEach((ox) => { addBox(pantry, 0.382, 0.56, 0.018, MAT.oakLight, px + ox, 0.30, frontZ); addBox(pantry, 0.382, 0.28, 0.018, MAT.oakLight, px + ox, 0.75, frontZ); addBox(pantry, 0.382, 0.86, 0.018, MAT.oakLight, px + ox, 1.95, frontZ); });
           [['재활용', '#234739', 32, 0.196], ['일반쓰레기', '#475569', 26, -0.196]].forEach(([txt, bg, fs, ox]) => { const lbl = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.095), new THREE.MeshBasicMaterial({ map: createLabelTexture(txt, bg, '#ffffff', 192, 76, fs) })); lbl.rotation.y = Math.PI; lbl.position.set(px + ox, 0.75, zc - d / 2 - 0.016); pantry.add(lbl); });
           addBox(pantry, pw, 0.60, 0.02, MAT.oak, px, 1.20, ROOM_D - 0.01); [3.7125, 4.4875].forEach((x) => addBox(pantry, 0.025, 0.60, d, MAT.oak, x, 1.20, zc));
-          propObjects.push(addBox(pantry, 0.24, 0.36, 0.26, MAT.machineBody, px - 0.18, 1.08, zc + 0.04)); propObjects.push(addBox(pantry, 0.14, 0.12, 0.02, MAT.darkMetal, px - 0.18, 1.04, zc - 0.095)); addBox(pantry, pw, 0.90, d, MAT.oak, px, 1.95, zc);
+          // 정수기 (coway) UI 교체 — 탕비장 오픈홈바 상판(y = 0.90) 위에 맞춤 스케일 배치
+          const purifierGroup = new THREE.Group();
+          const bodyColor = '#e6dfd5';
+          const outlineColor = 0x5c5349;
+          const showOutline = true;
+
+          const bodyMat = new THREE.MeshStandardMaterial({
+            color: bodyColor,
+            roughness: 0.72,
+            metalness: 0.04,
+          });
+          const darkTrimMat = new THREE.MeshStandardMaterial({
+            color: '#2c2926',
+            roughness: 0.55,
+            metalness: 0.15,
+          });
+          const chromeMat = new THREE.MeshStandardMaterial({
+            color: '#d8dce0',
+            roughness: 0.22,
+            metalness: 0.88,
+          });
+          const portMetalMat = new THREE.MeshStandardMaterial({
+            color: '#b5b8ba',
+            roughness: 0.35,
+            metalness: 0.75,
+          });
+          const outlineMat = new THREE.LineBasicMaterial({
+            color: outlineColor,
+            transparent: true,
+            opacity: 0.65,
+          });
+
+          function addEdges(mesh, threshold = 22) {
+            if (!showOutline) return;
+            const edges = new THREE.EdgesGeometry(mesh.geometry, threshold);
+            const line = new THREE.LineSegments(edges, outlineMat);
+            mesh.add(line);
+          }
+
+          function createFrontPanelTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 512;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = bodyColor;
+            ctx.fillRect(0, 0, 512, 512);
+
+            ctx.fillStyle = '#5c5852';
+            ctx.font = 'bold 34px sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('coway', 48, 78);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.shadowColor = 'rgba(255, 255, 255, 0.85)';
+            ctx.shadowBlur = 10;
+            ctx.font = '600 72px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('12:30', 256, 205);
+            ctx.shadowBlur = 0;
+
+            const labels = ['얼음물', '얼음', '온수', '정수', '냉수', '용량'];
+            const startX = 76;
+            const stepX = 72;
+            ctx.textAlign = 'center';
+            ctx.strokeStyle = '#7b756c';
+            ctx.fillStyle = '#7b756c';
+            ctx.lineWidth = 2.5;
+
+            labels.forEach((label, i) => {
+              const cx = startX + i * stepX;
+              const cy = 295;
+              ctx.beginPath();
+              ctx.arc(cx, cy, 11, 0, Math.PI * 2);
+              ctx.stroke();
+
+              ctx.font = '500 17px sans-serif';
+              ctx.fillText(label, cx, cy + 32);
+            });
+
+            const hx = 256;
+            const hy = 420;
+            const r = 24;
+            ctx.strokeStyle = '#ffffff';
+            ctx.shadowColor = 'rgba(255, 255, 255, 0.8)';
+            ctx.shadowBlur = 8;
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            for (let i = 0; i < 6; i++) {
+              const angle = (Math.PI / 3) * i - Math.PI / 2;
+              const qx = hx + r * Math.cos(angle);
+              const qy = hy + r * Math.sin(angle);
+              if (i === 0) ctx.moveTo(qx, qy);
+              else ctx.lineTo(qx, qy);
+            }
+            ctx.closePath();
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.encoding = THREE.sRGBEncoding;
+            tex.anisotropy = 4;
+            return tex;
+          }
+
+          const pW = 1.8;
+          const rearBody = new THREE.Mesh(new THREE.BoxGeometry(pW, 3.4, 1.75), bodyMat);
+          rearBody.position.set(0, 1.7, -0.425);
+          rearBody.castShadow = true;
+          rearBody.receiveShadow = true;
+          addEdges(rearBody);
+          purifierGroup.add(rearBody);
+
+          const head = new THREE.Mesh(new THREE.BoxGeometry(pW, 1.55, 0.9), bodyMat);
+          head.position.set(0, 2.625, 0.9);
+          head.castShadow = true;
+          head.receiveShadow = true;
+          addEdges(head);
+          purifierGroup.add(head);
+
+          const frontMat = new THREE.MeshStandardMaterial({
+            map: createFrontPanelTexture(),
+            roughness: 0.45,
+            metalness: 0.05,
+          });
+          const frontPlane = new THREE.Mesh(new THREE.PlaneGeometry(pW - 0.02, 1.53), frontMat);
+          frontPlane.position.set(0, 2.625, 1.352);
+          purifierGroup.add(frontPlane);
+
+          const nozzle = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.09, 0.28), chromeMat);
+          nozzle.position.set(0, 1.81, 0.85);
+          nozzle.castShadow = true;
+          addEdges(nozzle);
+          purifierGroup.add(nozzle);
+
+          const tray = new THREE.Mesh(new THREE.BoxGeometry(pW, 0.14, 0.92), bodyMat);
+          tray.position.set(0, 0.12, 0.91);
+          tray.castShadow = true;
+          tray.receiveShadow = true;
+          addEdges(tray);
+          purifierGroup.add(tray);
+
+          const drainHole = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.02, 24), darkTrimMat);
+          drainHole.position.set(0, 0.191, 1.05);
+          purifierGroup.add(drainHole);
+
+          purifierGroup.scale.setScalar(0.105);
+          purifierGroup.position.set(px - 0.18, 0.90, zc + 0.04);
+          purifierGroup.rotation.y = Math.PI;
+          pantry.add(purifierGroup);
+          propObjects.push(purifierGroup);
+          addBox(pantry, pw, 0.90, d, MAT.oak, px, 1.95, zc);
           registerClickable(pantry, { zone: '부자재장·탕비장 구역', name: '탕비장 (가벽 밀착)', size: '800 × 450 × 2,400 mm', desc: '하단 분리수거함 900 + 정수기 오픈홈바 600 + 상부 양개문 수납장 900' });
           const notionNames = ['부자재장 A-3', '부자재장 A-2', '부자재장 A-1'];
           for (let i = 0; i < 3; i++) {
@@ -2327,4 +2479,4 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initViewer); else initViewer();
   </script>
 </body>
-</html>
+</html
