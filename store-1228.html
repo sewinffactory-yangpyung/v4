@@ -1497,6 +1497,7 @@
           propObjects.push(addBox(bookG, 0.123, 0.018, 0.153, whiteBoxMat, bx, tier4Y + 0.076, bz + 0.40));
 
           registerClickable(bookG, { zone: '매장 상단 라인', name: '클래스 DP장', size: '1,200 × 200 × 2,400 mm', desc: '상단 파시아 150 + 오픈 4단 간접조명 진열 1,350 (클래스 키트 12종 & 오브제) + 하부 양개문 900' });
+          pantryWallFurnitureObjects.push(bookG);
 
           // 카운터 (1,600 x 600 x 900 mm)
           const cntG = new THREE.Group(), cx = 4.65, cw = 0.60, cd = 1.60, ch = 0.90;
@@ -1508,6 +1509,7 @@
           addBox(cntG, 0.03, 0.22, 0.32, MAT.posBlack, cx - 0.02, ch + 0.26, 2.02);
           addBox(cntG, 0.01, 0.18, 0.28, MAT.posScreen, cx + 0.001, ch + 0.26, 2.02, true);
           registerClickable(cntG, { zone: '카운터', name: '카운터 (포스기 포함)', size: '1,600 × 600 × 900 mm', desc: '오크 원목 카운터 + POS 모니터 + 루모바텐 PU 가죽 바텐의자 2개' });
+          pantryWallFurnitureObjects.push(cntG);
 
           // 루모바텐 PU 가죽 바텐의자 재질 (완전 불투명)
           const matStoolBrown = new THREE.MeshStandardMaterial({ color: 0x3d2817, roughness: 0.62, metalness: 0.05, transparent: false, opacity: 1.0, depthWrite: true, side: THREE.DoubleSide });
