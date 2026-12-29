@@ -9,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Reflector.js"></script>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: none; text-size-adjust: none; }
     html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; font-family: 'Noto Sans KR', 'Inter', sans-serif; background-color: #ebe6de; user-select: none; -webkit-user-select: none; }
@@ -99,8 +100,9 @@
       // Updated 100mm forward canopy overhang + 100mm fascia shell (skip fascia in 'all' view for seamless one-piece canopy)
       function addCabinetShell(g, uw) {
         const innerW = uw - 0.048;
-        addBox(g, uw, H, 0.02, matBack, 0, H / 2, -D / 2 + 0.01);
-        [-uw / 2 + 0.012, uw / 2 - 0.012].forEach((x) => addBox(g, 0.024, H, D, matBody, x, H / 2, 0));
+        const panelH = selectedUnit === 'all' ? H - 0.024 : H;
+        addBox(g, uw, panelH, 0.02, matBack, 0, panelH / 2, -D / 2 + 0.01);
+        [-uw / 2 + 0.012, uw / 2 - 0.012].forEach((x) => addBox(g, 0.024, panelH, D, matBody, x, panelH / 2, 0));
         addBox(g, innerW, 0.036, 0.02, matBody, 0, 0.018, D / 2 - 0.018);
         addBox(g, innerW, 0.024, D - 0.02, matBody, 0, 0.036, 0.01);
         if (selectedUnit !== 'all') {
@@ -113,9 +115,6 @@
           addBox(g, uw - 0.004, 0.010, 0.022, matLedBar, 0, H - 0.036, D / 2 + OVERHANG * 0.56, true);
           // Downward warm indirect glow wash right beneath the 100mm overhang
           addGlowWash(g, uw - 0.004, 0.28, 0, H - 0.16, D / 2 + OVERHANG * 0.55, 0, false);
-        } else {
-          // Individual cabinet ceiling only; outer overhang & fascia are built as one seamless piece
-          addBox(g, uw, 0.024, D, matBody, 0, H - 0.012, 0);
         }
         return innerW;
       }
@@ -428,8 +427,35 @@
 
       function buildMirrorUnit() {
         const g = new THREE.Group();
-        addBox(g, 0.028, H, 0.30, matBody, 0, H / 2, 0);
-        addBox(g, 0.012, H - 0.08, 0.24, matMirror, 0.018, H / 2, 0, true);
+        const mirrorPanelH = selectedUnit === 'all' ? H - 0.024 : H;
+        // 프레임 없이 얇은 전면거울(실시간 반사 Reflector)만 배치
+        const reflectorGeo = new THREE.PlaneGeometry(0.30, mirrorPanelH);
+        const reflector = new THREE.Reflector(reflectorGeo, {
+          clipBias: 0.003,
+          textureWidth: 1024,
+          textureHeight: 1024,
+          color: 0xc8d2dc
+        });
+        reflector.rotation.y = Math.PI / 2;
+        reflector.position.set(0.002, mirrorPanelH / 2, 0);
+        g.add(reflector);
+
+        // 거울 뒷면(반대쪽에서 볼 때 투명하게 뚫려 보이지 않도록 얇은 은색 마감판)
+        const backGeo = new THREE.PlaneGeometry(0.30, mirrorPanelH);
+        const backMat = new THREE.MeshStandardMaterial({ color: 0xb0b7bf, roughness: 0.5, metalness: 0.4 });
+        const backPlane = new THREE.Mesh(backGeo, backMat);
+        backPlane.rotation.y = -Math.PI / 2;
+        backPlane.position.set(-0.002, mirrorPanelH / 2, 0);
+        g.add(backPlane);
+
+        // 거울 클릭(선택)을 위한 투명 히트박스 (레이캐스팅 안정성)
+        const hitBox = new THREE.Mesh(
+          new THREE.BoxGeometry(0.016, mirrorPanelH, 0.30),
+          new THREE.MeshBasicMaterial({ visible: false })
+        );
+        hitBox.position.set(0, mirrorPanelH / 2, 0);
+        g.add(hitBox);
+
         if (selectedUnit !== 'all') {
           // 상단 100mm 돌출 캐노피 박스 (거울 개별 보기 전용)
           addBox(g, 0.028 + OVERHANG, 0.024, D, matBody, OVERHANG / 2, H - 0.012, 0);
