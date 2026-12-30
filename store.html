@@ -82,17 +82,34 @@
   <!-- 공용 SVG 심볼 정의 (도움말 모달 & 하단 천장 버튼 공유) -->
   <svg class="hidden" aria-hidden="true">
     <defs>
-      <linearGradient id="houseBodyGrad" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#f5d6be" />
-        <stop offset="100%" stop-color="#dfa582" />
-      </linearGradient>
-      <symbol id="sym-house-on" viewBox="0 0 100 100">
-        <rect x="24" y="18" width="12" height="24" rx="3" fill="#f03e3e" />
-        <path d="M18 46 L50 18 L82 46 L82 82 Q82 88 76 88 L24 88 Q18 88 18 82 Z" fill="url(#houseBodyGrad)" />
-        <path d="M11 49 L50 14 L89 49" fill="none" stroke="#f03e3e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+      <!-- 천장조명 숨기기 (OFF / 디폴트): 점선 아이소메트릭 천장 패널 + 벽 윤곽선 + 점선 매입등 5개 -->
+      <symbol id="sym-ceiling-off" viewBox="0 0 100 100">
+        <!-- 하단 점선 벽면 윤곽선 -->
+        <polyline points="12,48 12,78 50,58 88,78 88,48" fill="none" stroke="currentColor" stroke-opacity="0.55" stroke-width="2" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round" />
+        <line x1="50" y1="58" x2="50" y2="24" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.8" stroke-dasharray="4 3" stroke-linecap="round" />
+        <!-- 상단 아이소메트릭 천장 사각형 (점선) -->
+        <polygon points="50,18 88,38 50,58 12,38" fill="none" stroke="currentColor" stroke-width="2.6" stroke-dasharray="4.5 3" stroke-linejoin="round" />
+        <!-- 천장 위 점선 타원 매입등 5개 (중앙 1, 사방 4) -->
+        <ellipse cx="50" cy="38" rx="4.2" ry="2.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2.5 2" />
+        <ellipse cx="33" cy="38" rx="4.2" ry="2.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2.5 2" />
+        <ellipse cx="67" cy="38" rx="4.2" ry="2.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2.5 2" />
+        <ellipse cx="50" cy="28" rx="4.2" ry="2.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2.5 2" />
+        <ellipse cx="50" cy="48" rx="4.2" ry="2.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2.5 2" />
       </symbol>
-      <symbol id="sym-house-off" viewBox="0 0 100 100">
-        <path d="M18 46 L50 18 L82 46 L82 82 Q82 88 76 88 L24 88 Q18 88 18 82 Z" fill="url(#houseBodyGrad)" />
+      <!-- 천장조명 보이기 (ON): 솔리드 아이소메트릭 천장 패널 + 두께 + 실선 매입등 5개 -->
+      <symbol id="sym-ceiling-on" viewBox="0 0 100 100">
+        <!-- 하단 점선 벽면 윤곽선 -->
+        <polyline points="12,48 12,78 50,58 88,78 88,48" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round" />
+        <!-- 상단 아이소메트릭 천장 패널 (입체 두께 포함 솔리드) -->
+        <polygon points="12,38 50,58 50,62 12,42" fill="#cbd5e1" stroke="#162d47" stroke-width="2.2" stroke-linejoin="round" />
+        <polygon points="50,58 88,38 88,42 50,62" fill="#dce4ec" stroke="#162d47" stroke-width="2.2" stroke-linejoin="round" />
+        <polygon points="50,18 88,38 50,58 12,38" fill="#e8eef3" stroke="#162d47" stroke-width="2.8" stroke-linejoin="round" />
+        <!-- 매입등 5개 (실선 타원) -->
+        <ellipse cx="33" cy="38" rx="4.2" ry="2.4" fill="#f8fafc" stroke="#162d47" stroke-width="1.8" />
+        <ellipse cx="67" cy="38" rx="4.2" ry="2.4" fill="#f8fafc" stroke="#162d47" stroke-width="1.8" />
+        <ellipse cx="50" cy="28" rx="4.2" ry="2.4" fill="#f8fafc" stroke="#162d47" stroke-width="1.8" />
+        <ellipse cx="50" cy="48" rx="4.2" ry="2.4" fill="#f8fafc" stroke="#162d47" stroke-width="1.8" />
+        <ellipse cx="50" cy="38" rx="4.2" ry="2.4" fill="#fff3d6" stroke="#94a3b8" stroke-width="1.8" />
       </symbol>
     </defs>
   </svg>
@@ -155,16 +172,17 @@
             <li><span class="font-semibold text-white">🧱 (벽보기):</span> 전체벽보기 → 앞·뒤 통창 제거 → 안쪽 가벽·연결가구 제거 → 바닥만 보기 순 전환</li>
             <li class="flex items-center flex-wrap gap-1.5">
               <span class="inline-flex items-center gap-1 font-semibold text-white">
-                <svg class="w-4 h-4 inline-block shrink-0" viewBox="0 0 100 100" aria-hidden="true"><use href="#sym-house-on" /></svg>
-                <span>천장 ON</span>
+                <svg class="w-4 h-4 inline-block shrink-0" viewBox="0 0 100 100" aria-hidden="true"><use href="#sym-ceiling-on" /></svg>
+                <span>천장조명 보이기</span>
               </span>
               <span class="text-stone-400">/</span>
               <span class="inline-flex items-center gap-1 font-semibold text-white">
-                <svg class="w-4 h-4 inline-block shrink-0" viewBox="0 0 100 100" aria-hidden="true"><use href="#sym-house-off" /></svg>
-                <span>천장 OFF:</span>
+                <svg class="w-4 h-4 inline-block shrink-0 text-stone-200" viewBox="0 0 100 100" aria-hidden="true"><use href="#sym-ceiling-off" /></svg>
+                <span>천장조명 숨기기(디폴트):</span>
               </span>
-              <span>천장 표시 전환</span>
+              <span>천장조명 표시 전환</span>
             </li>
+            <li><span class="font-semibold text-white">원목 색상 스위치 (내츄럴 오크 / 딥오크):</span> 매장 전체 원목 가구·가벽의 톤을 내츄럴 오크(현재 색)와 딥오크(원본)로 즉시 전환</li>
           </ul>
         </section>
 
@@ -183,9 +201,9 @@
 
   <div id="error-banner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 max-w-md w-[92%] bg-red-600 text-white text-xs sm:text-sm px-4 py-3 rounded-2xl shadow-xl"></div>
 
-  <!-- 하단 도구모음 메뉴 (총 8개 버튼) -->
-  <nav class="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 max-w-[96vw]">
-    <div class="dock-bar rounded-2xl p-1.5 flex items-center">
+  <!-- 하단 도구모음 메뉴 (좌측 하단 정렬 + 우측 끝 원목 톤 스위치 포함 총 9개 버튼) -->
+  <nav id="bottom-toolbar" class="fixed bottom-4 left-4 z-20 max-w-[calc(100vw-32px)] flex justify-start">
+    <div class="dock-bar rounded-2xl p-1.5 flex items-center justify-start">
       <!-- 1. 도구 접기/펴기: < / > -->
       <button id="btn-tool-toggle" type="button" title="도구모음 접기/펴기"
               class="dock-btn active w-9 h-9 p-0 aspect-square rounded-xl flex items-center justify-center shrink-0 text-sm font-bold">
@@ -261,11 +279,19 @@
             <polygon points="50,28 88,50 50,72 12,50" fill="none" stroke="#162d47" stroke-width="3.2" stroke-linejoin="round" />
           </svg>
         </button>
-        <!-- 8. 천장(지붕 ON/OFF): 1:1 정사각형 인라인 SVG -->
-        <button id="btn-ceiling" type="button" title="천장 있음/없음"
-                class="dock-btn active w-9 h-9 p-0 aspect-square rounded-xl flex items-center justify-center shrink-0">
-          <svg id="icon-ceiling-on" class="w-[22px] h-[22px] block" viewBox="0 0 100 100" aria-hidden="true"><use href="#sym-house-on" /></svg>
-          <svg id="icon-ceiling-off" class="w-[22px] h-[22px] hidden" viewBox="0 0 100 100" aria-hidden="true"><use href="#sym-house-off" /></svg>
+        <!-- 8. 천장(조명 보이기/숨기기): 1:1 정사각형 아이소메트릭 인라인 SVG -->
+        <button id="btn-ceiling" type="button" title="천장조명 숨기기 (디폴트)"
+                class="dock-btn w-9 h-9 p-0 aspect-square rounded-xl flex items-center justify-center shrink-0">
+          <svg id="icon-ceiling-on" class="w-[22px] h-[22px] hidden" viewBox="0 0 100 100" aria-hidden="true"><use href="#sym-ceiling-on" /></svg>
+          <svg id="icon-ceiling-off" class="w-[22px] h-[22px] block" viewBox="0 0 100 100" aria-hidden="true"><use href="#sym-ceiling-off" /></svg>
+        </button>
+        <!-- 9. 원목 톤 스위치: 내츄럴 오크 (디폴트) / 딥오크 (원본) -->
+        <button id="btn-wood-tone" type="button" title="원목 색상 전환 (내츄럴 오크 / 딥오크)"
+                class="dock-btn active h-9 px-2.5 rounded-xl flex items-center gap-1.5 shrink-0 text-xs font-semibold whitespace-nowrap cursor-pointer">
+          <span id="wood-tone-swatch"
+                style="background-color: #a57b4f; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.65), 0 1px 3px rgba(0,0,0,0.3);"
+                class="w-3.5 h-3.5 rounded-full shrink-0 transition-colors"></span>
+          <span id="wood-tone-label">내츄럴 오크</span>
         </button>
       </div>
     </div>
@@ -325,16 +351,16 @@
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 0.8;
+        renderer.toneMappingExposure = 0.78;
         renderer.outputEncoding = THREE.sRGBEncoding;
         container.appendChild(renderer.domElement);
 
-        const ambientLight = new THREE.AmbientLight(0xffdaa8, 0.196);
+        const ambientLight = new THREE.AmbientLight(0xffe4bd, 0.25);
         scene.add(ambientLight);
-        const hemiLight = new THREE.HemisphereLight(0xffe1bc, 0x5c4430, 0.196);
+        const hemiLight = new THREE.HemisphereLight(0xffe9cc, 0x7c6348, 0.26);
         hemiLight.position.set(ROOM_W / 2, 10, ROOM_D / 2);
         scene.add(hemiLight);
-        const sunLight = new THREE.DirectionalLight(0xffd291, 0.504);
+        const sunLight = new THREE.DirectionalLight(0xffdaa6, 0.56);
         sunLight.position.set(14.5, 11.0, 7.2);
         sunLight.target.position.set(4.8, 0, 2.4);
         sunLight.castShadow = true;
@@ -342,7 +368,7 @@
         Object.assign(sunLight.shadow.camera, { near: 1, far: 32, left: -10, right: 10, top: 7, bottom: -7 });
         sunLight.shadow.bias = -0.0005;
         scene.add(sunLight, sunLight.target);
-        const fillLight = new THREE.DirectionalLight(0xe5cfa8, 0.154);
+        const fillLight = new THREE.DirectionalLight(0xedd8b8, 0.20);
         fillLight.position.set(-6.5, 7.5, -3.5);
         fillLight.target.position.set(3.5, 0.8, 2.4);
         scene.add(fillLight, fillLight.target);
@@ -356,32 +382,49 @@
           if (repeatX || repeatY) { tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(repeatX || 1, repeatY || 1); }
           return tex;
         }
-        function createOakTexture(baseHex, grainHex, stripeHex) {
+        function createOakTexture(baseHex, grainHex, stripeHex, contrast = 0.21) {
           return makeCanvasTex(512, 512, (ctx) => {
             ctx.fillStyle = baseHex; ctx.fillRect(0, 0, 512, 512);
-            for (let i = 0; i < 140; i++) {
-              const x = (i / 140) * 512 + Math.sin(i * 3.1) * 4;
-              ctx.strokeStyle = i % 3 === 0 ? stripeHex : grainHex; ctx.globalAlpha = i % 5 === 0 ? 0.24 : 0.13; ctx.lineWidth = 1 + (i % 4) * 0.6;
-              ctx.beginPath(); ctx.moveTo(x, 0); ctx.bezierCurveTo(x + Math.sin(i) * 8, 170, x - Math.cos(i) * 8, 340, x + Math.sin(i * 1.7) * 5, 512); ctx.stroke();
+            // 은은한 세로 베이스 톤 변화
+            for (let b = 0; b < 18; b++) {
+              const bx = (b / 18) * 512, bw = 18 + (b % 4) * 10;
+              const grad = ctx.createLinearGradient(bx, 0, bx + bw, 0);
+              grad.addColorStop(0, 'rgba(0,0,0,0)');
+              grad.addColorStop(0.5, b % 2 === 0 ? 'rgba(184, 142, 98, 0.14)' : 'rgba(122, 84, 46, 0.09)');
+              grad.addColorStop(1, 'rgba(0,0,0,0)');
+              ctx.fillStyle = grad;
+              ctx.fillRect(bx, 0, bw, 512);
             }
-            ctx.globalAlpha = 0.20; ctx.strokeStyle = '#2d1a0b'; ctx.lineWidth = 1.2;
+            // 부드럽고 낮은 대비의 세로 나뭇결
+            for (let i = 0; i < 160; i++) {
+              const x = (i / 160) * 512 + Math.sin(i * 3.1) * 3.5;
+              ctx.strokeStyle = i % 3 === 0 ? stripeHex : grainHex;
+              ctx.globalAlpha = (i % 5 === 0 ? 0.85 : 0.52) * contrast;
+              ctx.lineWidth = 0.9 + (i % 4) * 0.55;
+              ctx.beginPath();
+              ctx.moveTo(x, 0);
+              ctx.bezierCurveTo(x + Math.sin(i) * 6, 170, x - Math.cos(i) * 6, 340, x + Math.sin(i * 1.7) * 4, 512);
+              ctx.stroke();
+            }
+            ctx.globalAlpha = 0.09; ctx.strokeStyle = '#6b4928'; ctx.lineWidth = 1.0;
             for (let x = 128; x < 512; x += 128) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 512); ctx.stroke(); }
+            ctx.globalAlpha = 1.0;
           }, 1, 1);
         }
         const terrazzoTex = makeCanvasTex(512, 512, (ctx) => {
-          ctx.fillStyle = '#c9c2b8'; ctx.fillRect(0, 0, 512, 512); ctx.strokeStyle = '#aba397'; ctx.lineWidth = 2;
+          ctx.fillStyle = '#d6cfc4'; ctx.fillRect(0, 0, 512, 512); ctx.strokeStyle = '#bab2a6'; ctx.lineWidth = 2;
           [[1, 1], [256, 1], [1, 256], [256, 256]].forEach(([x, y]) => ctx.strokeRect(x, y, 255, 255));
-          const chips = ['#b8a894', '#8e7e6c', '#d5c7b2', '#6e655b', '#a89378', '#466153', '#c89b72']; let seed = 42;
+          const chips = ['#c2b4a2', '#9e9080', '#dfd3c0', '#847b70', '#b7a48c', '#63786b', '#d0a884']; let seed = 42;
           const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
           for (let i = 0; i < 420; i++) {
-            const x = rand() * 512, y = rand() * 512, r = 1.6 + rand() * 5.2, sides = 4 + Math.floor(rand() * 3);
-            ctx.fillStyle = chips[Math.floor(rand() * chips.length)]; ctx.globalAlpha = 0.55 + rand() * 0.35; ctx.beginPath(); ctx.moveTo(x + r, y);
+            const x = rand() * 512, y = rand() * 512, r = 1.6 + rand() * 5.0, sides = 4 + Math.floor(rand() * 3);
+            ctx.fillStyle = chips[Math.floor(rand() * chips.length)]; ctx.globalAlpha = 0.42 + rand() * 0.30; ctx.beginPath(); ctx.moveTo(x + r, y);
             for (let s = 1; s < sides; s++) { const ang = (s / sides) * Math.PI * 2 + rand() * 0.4, rr = r * (0.65 + rand() * 0.45); ctx.lineTo(x + Math.cos(ang) * rr, y + Math.sin(ang) * rr); }
             ctx.closePath(); ctx.fill();
           }
         }, 8, 4);
         const pegboardTex = makeCanvasTex(256, 256, (ctx) => {
-          ctx.fillStyle = '#b99f7e'; ctx.fillRect(0, 0, 256, 256); ctx.fillStyle = '#4e3822';
+          ctx.fillStyle = '#d4ba99'; ctx.fillRect(0, 0, 256, 256); ctx.fillStyle = '#7c5c3c';
           for (let y = 8; y < 256; y += 16) for (let x = 8; x < 256; x += 16) { ctx.beginPath(); ctx.arc(x, y, 2.3, 0, Math.PI * 2); ctx.fill(); }
         }, 3, 3);
         const warmGlowTex = makeCanvasTex(128, 256, (ctx) => {
@@ -397,26 +440,57 @@
           });
         }
 
+        // 내츄럴 오크(현재 색깔) & 딥오크(원본) 텍스처 프리셋 사전 캐싱 (지연 없는 즉시 스위치)
+        const WOOD_THEMES = {
+          natural: {
+            label: '내츄럴 오크',
+            swatch: '#a57b4f',
+            exposure: 0.78,
+            outlineHex: 0x5a3c1e,
+            wallHex: 0xc6bcab,
+            roughness: { oak: 0.86, light: 0.84, dark: 0.88, chair: 0.84 },
+            oakTex: createOakTexture('#a57b4f', '#875f36', '#b88e62', 0.19),
+            oakLightTex: createOakTexture('#ad8356', '#8c6339', '#bf966a', 0.19),
+            oakDarkTex: createOakTexture('#7a542e', '#614122', '#8c6339', 0.21),
+            chairBase: ['#a57b4f', '#875f36', '#b88e62'],
+            chairDark: ['#8c6339', '#7a542e', '#a57b4f']
+          },
+          deep: {
+            label: '딥오크',
+            swatch: '#8a5a34',
+            exposure: 0.68,
+            outlineHex: 0x3b2310,
+            wallHex: 0xa59884,
+            roughness: { oak: 0.62, light: 0.60, dark: 0.65, chair: 0.60 },
+            oakTex: createOakTexture('#8a5a34', '#5c381c', '#a16e45', 0.25),
+            oakLightTex: createOakTexture('#a16e45', '#6e4524', '#b8845a', 0.24),
+            oakDarkTex: createOakTexture('#5c381c', '#402510', '#6e4524', 0.26),
+            chairBase: ['#8a5a34', '#5c381c', '#a16e45'],
+            chairDark: ['#6e4524', '#4d2d14', '#8a5a34']
+          }
+        };
+
         const MAT = {
-          oak: new THREE.MeshStandardMaterial({ map: createOakTexture('#8c5b34', '#5c371a', '#a16d42'), roughness: 0.48, metalness: 0.06 }),
-          oakLight: new THREE.MeshStandardMaterial({ map: createOakTexture('#9e6b41', '#6b4222', '#b58052'), roughness: 0.46, metalness: 0.06 }),
-          oakDark: new THREE.MeshStandardMaterial({ map: createOakTexture('#633d20', '#3d220e', '#7a4e2b'), roughness: 0.52, metalness: 0.07 }),
-          terrazzo: new THREE.MeshStandardMaterial({ map: terrazzoTex, roughness: 0.54, metalness: 0.06 }),
-          wall: new THREE.MeshStandardMaterial({ color: 0x9c826e, roughness: 0.88 }),
-          pegboard: new THREE.MeshStandardMaterial({ map: pegboardTex, roughness: 0.72 }),
-          darkMetal: new THREE.MeshStandardMaterial({ color: 0x1e1d1b, roughness: 0.42, metalness: 0.65 }),
+          oak: new THREE.MeshStandardMaterial({ map: WOOD_THEMES.natural.oakTex, roughness: 0.86, metalness: 0.01 }),
+          oakLight: new THREE.MeshStandardMaterial({ map: WOOD_THEMES.natural.oakLightTex, roughness: 0.84, metalness: 0.01 }),
+          oakDark: new THREE.MeshStandardMaterial({ map: WOOD_THEMES.natural.oakDarkTex, roughness: 0.88, metalness: 0.01 }),
+          dpOutline: new THREE.LineBasicMaterial({ color: WOOD_THEMES.natural.outlineHex, transparent: true, opacity: 0.48, toneMapped: false }),
+          terrazzo: new THREE.MeshStandardMaterial({ map: terrazzoTex, roughness: 0.56, metalness: 0.04 }),
+          wall: new THREE.MeshStandardMaterial({ color: 0xc6bcab, roughness: 0.90 }),
+          pegboard: new THREE.MeshStandardMaterial({ map: pegboardTex, roughness: 0.70 }),
+          darkMetal: new THREE.MeshStandardMaterial({ color: 0x22252a, roughness: 0.44, metalness: 0.62 }),
           chrome: new THREE.MeshStandardMaterial({ color: 0xbec2c7, roughness: 0.24, metalness: 0.88 }),
           brass: new THREE.MeshStandardMaterial({ color: 0xb88636, roughness: 0.34, metalness: 0.72 }),
-          trackWhite: new THREE.MeshStandardMaterial({ color: 0xc8c0b4, roughness: 0.48, metalness: 0.15 }),
-          deepGreen: new THREE.MeshStandardMaterial({ color: 0x193d30, roughness: 0.65 }),
-          machineBody: new THREE.MeshStandardMaterial({ color: 0xebe4d9, roughness: 0.38, metalness: 0.10 }),
-          machineAccent: new THREE.MeshStandardMaterial({ color: 0x1d4033, roughness: 0.45 }),
+          trackWhite: new THREE.MeshStandardMaterial({ color: 0xd8d0c4, roughness: 0.48, metalness: 0.12 }),
+          deepGreen: new THREE.MeshStandardMaterial({ color: 0x2d6b55, roughness: 0.65 }),
+          machineBody: new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.36, metalness: 0.08 }),
+          machineAccent: new THREE.MeshStandardMaterial({ color: 0x3b6e5c, roughness: 0.45 }),
           posBlack: new THREE.MeshStandardMaterial({ color: 0x18191d, roughness: 0.35, metalness: 0.3 }),
           posScreen: new THREE.MeshBasicMaterial({ color: 0x265870 }),
           glass: new THREE.MeshPhysicalMaterial({ color: 0xb8ced9, transparent: true, opacity: 0.26, roughness: 0.08, metalness: 0.1, depthWrite: false }),
-          ledBarBright: new THREE.MeshBasicMaterial({ color: 0xffe4a3 }),
-          classroomGlow: new THREE.MeshBasicMaterial({ map: warmGlowTex, color: 0xffb84d, transparent: true, opacity: 0.616, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false }),
-          boardCork: new THREE.MeshStandardMaterial({ color: 0x9c7b55, roughness: 0.85 })
+          ledBarBright: new THREE.MeshBasicMaterial({ color: 0xffe6ad }),
+          classroomGlow: new THREE.MeshBasicMaterial({ map: warmGlowTex, color: 0xffc46b, transparent: true, opacity: 0.56, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false }),
+          boardCork: new THREE.MeshStandardMaterial({ color: 0xb59268, roughness: 0.85 })
         };
         const VIVID_MATS = [0xd9483b, 0xe88b2e, 0xe5b82e, 0x2f7d57, 0x2a699c, 0x784c9e, 0xd65b84, 0x3b9a8e, 0xc9633e, 0x5c8a38, 0x465896, 0xbf3e56, 0xd99b26, 0x265c4b].map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.74, metalness: 0.03 }));
 
@@ -547,19 +621,25 @@
           const createFabricTextures = () => {
             const size = 256, cC = document.createElement('canvas'); cC.width = cC.height = size; const cCtx = cC.getContext('2d');
             const bC = document.createElement('canvas'); bC.width = bC.height = size; const bCtx = bC.getContext('2d');
-            cCtx.fillStyle = '#b5a89d'; cCtx.fillRect(0, 0, size, size); bCtx.fillStyle = '#808080'; bCtx.fillRect(0, 0, size, size);
+            cCtx.fillStyle = '#dad1c5'; cCtx.fillRect(0, 0, size, size); bCtx.fillStyle = '#808080'; bCtx.fillRect(0, 0, size, size);
             for (let y = 0; y < size; y += 4) for (let x = 0; x < size; x += 4) {
-              const checker = ((x / 4) + (y / 4)) % 2 === 0, noise = (Math.random() - 0.5) * 18;
-              cCtx.fillStyle = `rgb(${(176 + noise + (checker ? 6 : -6)) | 0}, ${(164 + noise + (checker ? 6 : -6)) | 0}, ${(152 + noise + (checker ? 6 : -6)) | 0})`; cCtx.fillRect(x, y, 4, 4);
+              const checker = ((x / 4) + (y / 4)) % 2 === 0, noise = (Math.random() - 0.5) * 14;
+              cCtx.fillStyle = `rgb(${(218 + noise + (checker ? 5 : -5)) | 0}, ${(209 + noise + (checker ? 5 : -5)) | 0}, ${(197 + noise + (checker ? 5 : -5)) | 0})`; cCtx.fillRect(x, y, 4, 4);
               const bVal = checker ? 155 + noise * 0.6 : 105 + noise * 0.6; bCtx.fillStyle = `rgb(${bVal | 0}, ${bVal | 0}, ${bVal | 0})`; bCtx.fillRect(x, y, 4, 4);
             }
             const colorTex = new THREE.CanvasTexture(cC); colorTex.wrapS = colorTex.wrapT = THREE.RepeatWrapping; colorTex.repeat.set(3.5, 3.5); colorTex.encoding = THREE.sRGBEncoding;
             const bumpTex = new THREE.CanvasTexture(bC); bumpTex.wrapS = bumpTex.wrapT = THREE.RepeatWrapping; bumpTex.repeat.set(3.5, 3.5); return { colorTex, bumpTex };
           };
-          const woodTex = createWoodTexture('#8d5524', '#5c310f', '#bd8146'), woodTexDark = createWoodTexture('#7c491d', '#4d270a', '#a36b35'), woodBump = createWoodBumpTexture(), fabricTex = createFabricTextures();
+          const woodTexNat = createWoodTexture(...WOOD_THEMES.natural.chairBase), woodTexDarkNat = createWoodTexture(...WOOD_THEMES.natural.chairDark);
+          const woodTexDeep = createWoodTexture(...WOOD_THEMES.deep.chairBase), woodTexDarkDeep = createWoodTexture(...WOOD_THEMES.deep.chairDark);
+          WOOD_THEMES.natural.chairWoodTex = woodTexNat;
+          WOOD_THEMES.natural.chairWoodDarkTex = woodTexDarkNat;
+          WOOD_THEMES.deep.chairWoodTex = woodTexDeep;
+          WOOD_THEMES.deep.chairWoodDarkTex = woodTexDarkDeep;
+          const woodBump = createWoodBumpTexture(), fabricTex = createFabricTextures();
           cachedWoodChairMats = {
-            wood: new THREE.MeshStandardMaterial({ map: woodTex, bumpMap: woodBump, bumpScale: 0.025, roughness: 0.44, metalness: 0.04 }),
-            woodDark: new THREE.MeshStandardMaterial({ map: woodTexDark, bumpMap: woodBump, bumpScale: 0.025, roughness: 0.48, metalness: 0.04 }),
+            wood: new THREE.MeshStandardMaterial({ map: woodTexNat, bumpMap: woodBump, bumpScale: 0.018, roughness: 0.84, metalness: 0.01 }),
+            woodDark: new THREE.MeshStandardMaterial({ map: woodTexDarkNat, bumpMap: woodBump, bumpScale: 0.018, roughness: 0.86, metalness: 0.01 }),
             cushion: new THREE.MeshStandardMaterial({ map: fabricTex.colorTex, bumpMap: fabricTex.bumpTex, bumpScale: 0.03, color: 0xffffff, roughness: 0.88, metalness: 0.0 }),
             tag: new THREE.MeshStandardMaterial({ color: 0x3b3530, roughness: 0.6, metalness: 0.2 })
           };
@@ -614,6 +694,33 @@
           cushGeo.computeVertexNormals(); const cushionMesh = new THREE.Mesh(cushGeo, mats.cushion); cushionMesh.position.set(0, 4.35, 0.25); cushionMesh.castShadow = cushionMesh.receiveShadow = true; chairGroup.add(cushionMesh);
           chairGroup.scale.set(0.1, 0.1, 0.1); chairGroup.position.set(x, 0, z); chairGroup.rotation.y = rotY; propObjects.push(chairGroup); scene.add(chairGroup); return chairGroup;
         }
+        function createWoodRoundStool(x, z) {
+          const sg = new THREE.Group();
+          const seatH = 0.52, seatT = 0.034, seatR = 0.16;
+          const seat = addCyl(sg, seatR, seatR, seatT, 20, MAT.oakLight, 0, seatH - seatT / 2, 0, 0, 0, 0, true);
+          seat.receiveShadow = true;
+          addCyl(sg, seatR * 0.72, seatR * 0.72, 0.014, 16, MAT.darkMetal, 0, seatH - seatT - 0.007, 0);
+          const topR = 0.105, botR = 0.15;
+          for (let i = 0; i < 4; i++) {
+            const ang = (i * Math.PI) / 2 + Math.PI / 4;
+            const topP = new THREE.Vector3(Math.cos(ang) * topR, seatH - seatT - 0.006, Math.sin(ang) * topR);
+            const botP = new THREE.Vector3(Math.cos(ang) * botR, 0.004, Math.sin(ang) * botR);
+            const dir = new THREE.Vector3().subVectors(topP, botP);
+            const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.0085, dir.length(), 8), MAT.darkMetal);
+            leg.position.copy(botP).addScaledVector(dir, 0.5);
+            leg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+            leg.castShadow = leg.receiveShadow = true;
+            sg.add(leg);
+          }
+          const footRing = new THREE.Mesh(new THREE.TorusGeometry(0.132, 0.0065, 8, 24), MAT.darkMetal);
+          footRing.rotation.x = Math.PI / 2;
+          footRing.position.y = 0.17;
+          sg.add(footRing);
+          sg.position.set(x, 0, z);
+          propObjects.push(sg);
+          scene.add(sg);
+          return sg;
+        }
 
         function buildArchitecture() {
           const floor = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_W, ROOM_D), MAT.terrazzo); floor.rotation.x = -Math.PI / 2; floor.position.set(ROOM_W / 2, 0, ROOM_D / 2); floor.receiveShadow = true; scene.add(floor);
@@ -624,18 +731,30 @@
         }
         function buildCurtainWall(xPos, hasMainDoor) {
           const cw = new THREE.Group(), frameD = 0.06, transomY = 2.04;
-          const lowerBarY = hasMainDoor ? 0.72 : 0.936; // 클래스룸 통창 하단 벽 높이 = 재단테이블 높이(936mm)
-          addBox(cw, frameD, 0.05, ROOM_D, MAT.darkMetal, xPos, 0.025, ROOM_D / 2); addBox(cw, frameD, 0.06, ROOM_D, MAT.darkMetal, xPos, ROOM_H - 0.03, ROOM_D / 2); addBox(cw, frameD, 0.045, ROOM_D, MAT.darkMetal, xPos, transomY, ROOM_D / 2);
-          [0.025, 1.20, 2.40, 3.88, ROOM_D - 0.025].forEach((zm) => addBox(cw, frameD, ROOM_H, 0.05, MAT.darkMetal, xPos, ROOM_H / 2, zm));
-          addBox(cw, frameD * 0.8, 0.035, 3.85, MAT.darkMetal, xPos, lowerBarY, 1.94);
+          const lowerBarY = hasMainDoor ? 0.72 : 0.936; // 클래스룸 통창 하단 가벽 높이 = 재단테이블 높이(936mm)
+          addBox(cw, frameD, 0.06, ROOM_D, MAT.darkMetal, xPos, ROOM_H - 0.03, ROOM_D / 2);
+          addBox(cw, frameD, 0.045, ROOM_D, MAT.darkMetal, xPos, transomY, ROOM_D / 2);
           const addGlassPane = (parent, wZ, hY, x, y, z, clickableGlass = false) => { const pane = addBox(parent, 0.014, hY, wZ, MAT.glass, x, y, z, true); pane.userData.noXray = true; if (!clickableGlass) pane.raycast = NOOP; };
           if (!hasMainDoor) {
-            // 클래스룸 통창 하단(0 ~ 936mm, Z=0~3.88m): 내부 가벽 재질(MAT.wall) / 외부 검은 철제(MAT.darkMetal)
-            const lowerW = 3.86, lowerCz = 1.94;
-            addBox(cw, 0.026, lowerBarY, lowerW, MAT.wall, xPos + 0.013, lowerBarY / 2, lowerCz);
-            addBox(cw, 0.026, lowerBarY, lowerW, MAT.darkMetal, xPos - 0.013, lowerBarY / 2, lowerCz);
-            addGlassPane(cw, 3.82, ROOM_H - lowerBarY - 0.06, xPos, (ROOM_H + lowerBarY) / 2, 1.95, false);
+            // 클래스룸 하단(0 ~ 936mm, Z=0~3.855m): 창 경계(프레임) 없이 매끄러운 일체형 가벽 마감
+            const lowerEndZ = 3.855, lowerCz = lowerEndZ / 2;
+            const doorBottomW = ROOM_D - lowerEndZ;
+            addBox(cw, frameD, 0.05, doorBottomW, MAT.darkMetal, xPos, 0.025, lowerEndZ + doorBottomW / 2);
+            // 상부 창 영역(936 ~ 3,000mm)에만 세로 창틀 배치, 우측 문틀(3.88, 4.775)만 전체 높이 유지
+            const upperH = ROOM_H - lowerBarY, upperCy = (ROOM_H + lowerBarY) / 2;
+            [0.025, 1.20, 2.40].forEach((zm) => addBox(cw, frameD, upperH, 0.05, MAT.darkMetal, xPos, upperCy, zm));
+            [3.88, ROOM_D - 0.025].forEach((zm) => addBox(cw, frameD, ROOM_H, 0.05, MAT.darkMetal, xPos, ROOM_H / 2, zm));
+            const sillH = 0.036;
+            addBox(cw, frameD, sillH, lowerEndZ, MAT.darkMetal, xPos, lowerBarY + sillH / 2, lowerCz);
+            // 내부(+X) 일체형 가벽 재질 / 외부(-X) 매끄러운 다크 메탈 마감
+            addBox(cw, 0.029, lowerBarY, lowerEndZ, MAT.wall, xPos + 0.0145, lowerBarY / 2, lowerCz);
+            addBox(cw, 0.030, lowerBarY, lowerEndZ, MAT.darkMetal, xPos - 0.015, lowerBarY / 2, lowerCz);
+            const glassBot = lowerBarY + sillH, glassTop = ROOM_H - 0.06;
+            addGlassPane(cw, 3.805, glassTop - glassBot, xPos, (glassTop + glassBot) / 2, (0.05 + lowerEndZ) / 2, false);
           } else {
+            addBox(cw, frameD, 0.05, ROOM_D, MAT.darkMetal, xPos, 0.025, ROOM_D / 2);
+            [0.025, 1.20, 2.40, 3.88, ROOM_D - 0.025].forEach((zm) => addBox(cw, frameD, ROOM_H, 0.05, MAT.darkMetal, xPos, ROOM_H / 2, zm));
+            addBox(cw, frameD * 0.8, 0.035, 3.85, MAT.darkMetal, xPos, lowerBarY, 1.94);
             addGlassPane(cw, 3.82, ROOM_H - 0.12, xPos, ROOM_H / 2, 1.95, false);
           }
           addGlassPane(cw, 0.88, ROOM_H - transomY - 0.08, xPos, (ROOM_H + transomY) / 2, 4.34, false);
@@ -758,9 +877,11 @@
               g.position.set(cx, 0, zCenter);
               g.rotation.y = rotY;
 
-              // 원목 곡면 의자
-              const sewingChair = createCurvedWoodChair(cx, zCenter + faceDir * 0.48, isTop ? Math.PI : 0);
-              registerChairToggle(sewingChair, 0, isTop ? -0.26 : 0.26, 'sewing');
+              // 재봉테이블은 원목 곡면 의자, 가벽 측 오버록테이블 2곳은 원형 스툴 배치
+              const sewingSeat = u.type === 'overlock'
+                ? createWoodRoundStool(cx, zCenter + faceDir * 0.48)
+                : createCurvedWoodChair(cx, zCenter + faceDir * 0.48, isTop ? Math.PI : 0);
+              registerChairToggle(sewingSeat, 0, isTop ? -0.26 : 0.26, 'sewing');
 
               registerClickable(g, {
                 zone: '작업실 (클래스룸)',
@@ -1196,41 +1317,8 @@
           propObjects.push(addBox(g, 0.14, 0.018, 0.20, VIVID_MATS[1], cx + 0.01, h + 0.027, cz));
           propObjects.push(addCyl(g, 0.035, 0.032, 0.085, 14, MAT.deepGreen, cx - 0.02, h + 0.0425, cz + 0.28, 0, 0, 0, true));
 
-          // 우측 통창 테이블용 원형 스툴 (높이 520mm, 원목 좌판 + 매트 블랙 스틸 다리 & 원형 발걸이)
-          function createWindowStool(x, z) {
-            const sg = new THREE.Group();
-            const seatH = 0.52, seatT = 0.034, seatR = 0.16;
-            // 원목 원형 좌판
-            const seat = addCyl(sg, seatR, seatR, seatT, 20, MAT.oakLight, 0, seatH - seatT / 2, 0, 0, 0, 0, true);
-            seat.receiveShadow = true;
-            // 좌판 하부 지지 링
-            addCyl(sg, seatR * 0.72, seatR * 0.72, 0.014, 16, MAT.darkMetal, 0, seatH - seatT - 0.007, 0);
-            // 살짝 벌어진 스틸 4다리
-            const topR = 0.105, botR = 0.15;
-            for (let i = 0; i < 4; i++) {
-              const ang = (i * Math.PI) / 2 + Math.PI / 4;
-              const topP = new THREE.Vector3(Math.cos(ang) * topR, seatH - seatT - 0.006, Math.sin(ang) * topR);
-              const botP = new THREE.Vector3(Math.cos(ang) * botR, 0.004, Math.sin(ang) * botR);
-              const dir = new THREE.Vector3().subVectors(topP, botP);
-              const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.0085, dir.length(), 8), MAT.darkMetal);
-              leg.position.copy(botP).addScaledVector(dir, 0.5);
-              leg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
-              leg.castShadow = leg.receiveShadow = true;
-              sg.add(leg);
-            }
-            // 원형 발걸이 링
-            const footRing = new THREE.Mesh(new THREE.TorusGeometry(0.132, 0.0065, 8, 24), MAT.darkMetal);
-            footRing.rotation.x = Math.PI / 2;
-            footRing.position.y = 0.17;
-            sg.add(footRing);
-
-            sg.position.set(x, 0, z);
-            return sg;
-          }
-
-          const stool1 = createWindowStool(9.18, 0.28), stool2 = createWindowStool(9.18, 0.92);
-          registerChairToggle(stool1, 0.24, 0, 'window'); registerChairToggle(stool2, 0.24, 0, 'window');
-          propObjects.push(stool1, stool2); scene.add(stool1, stool2);
+          const stool1 = createWoodRoundStool(9.18, 0.28), stool2 = createWoodRoundStool(9.18, 0.92);
+          registerChairToggle(stool1, 0.46, 0, 'window'); registerChairToggle(stool2, 0.46, 0, 'window');
           registerClickable(g, { zone: '우측 통창 존', name: '테이블 (통창 밀착)', size: '1,200 × 300 × 800 mm', desc: '우측 전면 통창 안쪽 밀착 상담·휴게 테이블 + 원목 원형 스툴 2개' });
         }
 
@@ -1856,12 +1944,7 @@
           });
 
           // DP박스 2종 (A: 후면 상단 900x450x1,000, B: 전면 하단 900x400x700) + 전용 고디테일 미싱 3종 & 아크릴 스탠드
-          const dpBoxOutlineMat = new THREE.LineBasicMaterial({
-            color: 0x2d1a0b,
-            transparent: true,
-            opacity: 0.5,
-            toneMapped: false
-          });
+          const dpBoxOutlineMat = MAT.dpOutline;
           const machineMats = {
             body: new THREE.MeshStandardMaterial({ color: 0xf7f7f5, roughness: 0.32, metalness: 0.04 }),
             bodySub: new THREE.MeshStandardMaterial({ color: 0xeaecee, roughness: 0.38, metalness: 0.05 }),
@@ -2863,33 +2946,165 @@
         }
         btnLight.addEventListener('click', () => { lightsVisible = !lightsVisible; applySceneVisibility(); });
         let ceilingVisible = false; const btnCeiling = document.getElementById('btn-ceiling'), iconCeilingOn = document.getElementById('icon-ceiling-on'), iconCeilingOff = document.getElementById('icon-ceiling-off');
-        function setCeilingVisible(visible) { ceilingVisible = visible; ceilingGroup.visible = ceilingVisible; if (ceilingSlabMesh) ceilingSlabMesh.visible = ceilingVisible && is360Mode; btnCeiling.classList.toggle('active', ceilingVisible); iconCeilingOn.classList.toggle('hidden', !ceilingVisible); iconCeilingOff.classList.toggle('hidden', ceilingVisible); }
+        function setCeilingVisible(visible) {
+          ceilingVisible = visible;
+          ceilingGroup.visible = ceilingVisible;
+          if (ceilingSlabMesh) ceilingSlabMesh.visible = ceilingVisible && is360Mode;
+          btnCeiling.classList.toggle('active', ceilingVisible);
+          btnCeiling.title = ceilingVisible ? '천장조명 보이기 (클릭 시 숨기기)' : '천장조명 숨기기 (클릭 시 보이기)';
+          iconCeilingOn.classList.toggle('hidden', !ceilingVisible);
+          iconCeilingOff.classList.toggle('hidden', ceilingVisible);
+        }
         setCeilingVisible(false); btnCeiling.addEventListener('click', () => { setCeilingVisible(!ceilingVisible); });
         btnProps.addEventListener('click', () => { propsVisible = !propsVisible; applySceneVisibility(); });
         applySceneVisibility();
         let dimVisible = true; const btnDim = document.getElementById('btn-dim'); btnDim.addEventListener('click', () => { dimVisible = !dimVisible; dimGroup.visible = dimVisible; btnDim.classList.toggle('active', dimVisible); });
 
-        function handleResize() { const w = container.clientWidth || window.innerWidth, h = container.clientHeight || window.innerHeight; if (w <= 0 || h <= 0) return; camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h); fitIndicatorWidth(); }
-        window.addEventListener('resize', handleResize); if (typeof ResizeObserver !== 'undefined') new ResizeObserver(handleResize).observe(container);
-        function animate() {
-          requestAnimationFrame(animate);
-          if (is360Mode) {
-            cam360.currentPos.lerp(cam360.targetPos, 0.14); cam360.yaw += (cam360.desiredYaw - cam360.yaw) * 0.18; cam360.pitch += (cam360.desiredPitch - cam360.pitch) * 0.18;
-            if (Math.abs(cam360.desiredFov - cam360.fov) > 0.02) { cam360.fov += (cam360.desiredFov - cam360.fov) * 0.18; camera.fov = cam360.fov; camera.updateProjectionMatrix(); }
-            camera.position.copy(cam360.currentPos); camera.rotation.order = 'YXZ'; camera.rotation.y = cam360.yaw; camera.rotation.x = cam360.pitch; camera.rotation.z = 0;
-          } else {
-            if (Math.abs(camera.fov - DEFAULT_FOV) > 0.02) { camera.fov += (DEFAULT_FOV - camera.fov) * 0.16; camera.updateProjectionMatrix(); }
-            const a = camState.isAnimatingPreset ? 0.085 : 0.16;
-            camState.target.lerp(camState.desiredTarget, a); camState.spherical.radius += (camState.desiredSpherical.radius - camState.spherical.radius) * a; camState.spherical.phi += (camState.desiredSpherical.phi - camState.spherical.phi) * a;
-            let dTheta = camState.desiredSpherical.theta - camState.spherical.theta; while (dTheta > Math.PI) dTheta -= Math.PI * 2; while (dTheta < -Math.PI) dTheta += Math.PI * 2; camState.spherical.theta += dTheta * a; updateCameraTransform();
+        // 원목 색상 스위치 (내츄럴 오크 <-> 딥오크)
+        let woodToneKey = 'natural';
+        const btnWoodTone = document.getElementById('btn-wood-tone');
+        const woodToneSwatch = document.getElementById('wood-tone-swatch');
+        const woodToneLabel = document.getElementById('wood-tone-label');
+        function applyWoodTone(nextKey) {
+          const theme = WOOD_THEMES[nextKey] || WOOD_THEMES.natural;
+          woodToneKey = nextKey === 'deep' ? 'deep' : 'natural';
+
+          // 1. 원목 가구 · 외곽선 · 벽/가벽/벌크헤드 공용 재질 즉시 업데이트
+          MAT.oak.map = theme.oakTex; MAT.oak.roughness = theme.roughness.oak; MAT.oak.metalness = woodToneKey === 'natural' ? 0.01 : 0.03; MAT.oak.needsUpdate = true;
+          MAT.oakLight.map = theme.oakLightTex; MAT.oakLight.roughness = theme.roughness.light; MAT.oakLight.metalness = woodToneKey === 'natural' ? 0.01 : 0.03; MAT.oakLight.needsUpdate = true;
+          MAT.oakDark.map = theme.oakDarkTex; MAT.oakDark.roughness = theme.roughness.dark; MAT.oakDark.metalness = woodToneKey === 'natural' ? 0.01 : 0.03; MAT.oakDark.needsUpdate = true;
+          MAT.dpOutline.color.setHex(theme.outlineHex); MAT.dpOutline.needsUpdate = true;
+          MAT.wall.color.setHex(theme.wallHex); MAT.wall.needsUpdate = true;
+
+          // 천장 슬래브(MAT.wall 복제본) 색상 동기화
+          if (ceilingSlabMesh && ceilingSlabMesh.material) {
+            ceilingSlabMesh.material.color.setHex(theme.wallHex);
+            ceilingSlabMesh.material.needsUpdate = true;
           }
-          doorState.mainProg += ((doorState.mainOpen ? 1 : 0) - doorState.mainProg) * 0.14; doorState.leftProg += ((doorState.leftOpen ? 1 : 0) - doorState.leftProg) * 0.14; doorState.ganSalProg += ((doorState.ganSalOpen ? 1 : 0) - doorState.ganSalProg) * 0.14;
-          doorState.slide1Prog += ((doorState.slide1Open ? 1 : 0) - doorState.slide1Prog) * 0.14; doorState.slide2Prog += ((doorState.slide2Open ? 1 : 0) - doorState.slide2Prog) * 0.14;
-          if (doorState.mainPivot) doorState.mainPivot.rotation.y = -doorState.mainProg * (Math.PI / 2); if (doorState.leftPivot) doorState.leftPivot.rotation.y = doorState.leftProg * (Math.PI / 2); if (doorState.ganSal) doorState.ganSal.position.z = 1.40 - doorState.ganSalProg * 0.80;
-          if (doorState.slide1) doorState.slide1.position.z = 3.40 + doorState.slide1Prog * 0.80; if (doorState.slide2) doorState.slide2.position.x = 4.10 + doorState.slide2Prog * 0.80;
-          chairStates.forEach((s) => { s.prog += ((s.tucked ? 1 : 0) - s.prog) * 0.14; s.group.position.x = s.baseX + s.dx * s.prog; s.group.position.z = s.baseZ + s.dz * s.prog; });
+
+          // 모든 외벽 · 가벽 · 상부 벌크헤드 메쉬에 최신 벽색 강제 동기화
+          const wallGroups = [
+            ...backWallObjects,
+            ...frontWallObjects,
+            ...backClassroomSoffitObjects,
+            ...frontClassroomSoffitObjects,
+            ...innerPartitionObjects
+          ];
+          wallGroups.forEach((root) => {
+            if (!root) return;
+            root.traverse((obj) => {
+              if (!obj.isMesh || !obj.material) return;
+              if (obj.material === MAT.wall) {
+                obj.material.color.setHex(theme.wallHex);
+                obj.material.needsUpdate = true;
+              }
+            });
+          });
+
+          if (cachedWoodChairMats && theme.chairWoodTex) {
+            cachedWoodChairMats.wood.map = theme.chairWoodTex; cachedWoodChairMats.wood.roughness = theme.roughness.chair; cachedWoodChairMats.wood.metalness = woodToneKey === 'natural' ? 0.01 : 0.03; cachedWoodChairMats.wood.needsUpdate = true;
+            cachedWoodChairMats.woodDark.map = theme.chairWoodDarkTex; cachedWoodChairMats.woodDark.roughness = theme.roughness.chair + 0.02; cachedWoodChairMats.woodDark.metalness = woodToneKey === 'natural' ? 0.01 : 0.03; cachedWoodChairMats.woodDark.needsUpdate = true;
+          }
+
+          // 투시도(X-ray) 복제 재질도 원목 텍스처 · 벽 색상 모두 동기화
+          xrayEntries.forEach(({ origMat, transMat }) => {
+            if (!origMat || !transMat) return;
+            if (origMat.map && origMat.map !== transMat.map) {
+              transMat.map = origMat.map;
+              transMat.needsUpdate = true;
+            }
+            if (origMat === MAT.wall || (ceilingSlabMesh && origMat === ceilingSlabMesh.material)) {
+              transMat.color.setHex(theme.wallHex);
+              transMat.needsUpdate = true;
+            }
+          });
+
+          renderer.toneMappingExposure = theme.exposure;
+          if (woodToneSwatch) woodToneSwatch.style.backgroundColor = theme.swatch;
+          if (woodToneLabel) woodToneLabel.textContent = theme.label;
+          if (btnWoodTone) btnWoodTone.classList.toggle('active', woodToneKey === 'natural');
+          updateMirror();
           renderer.render(scene, camera);
         }
+
+        if (btnWoodTone) {
+          btnWoodTone.addEventListener('click', () => {
+            applyWoodTone(woodToneKey === 'natural' ? 'deep' : 'natural');
+          });
+        }
+
+        window.addEventListener('resize', () => {
+          const w = container.clientWidth || window.innerWidth || 800;
+          const h = container.clientHeight || window.innerHeight || 600;
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h);
+          fitIndicatorWidth();
+        });
+
+        function animate() {
+          requestAnimationFrame(animate);
+
+          // 문 열림/닫힘 부드러운 보간
+          const lerpDoor = (prog, open, speed = 0.1) => prog + ((open ? 1 : 0) - prog) * speed;
+          if (doorState.mainPivot) {
+            doorState.mainProg = lerpDoor(doorState.mainProg, doorState.mainOpen);
+            doorState.mainPivot.rotation.y = doorState.mainProg * (Math.PI / 2);
+          }
+          if (doorState.leftPivot) {
+            doorState.leftProg = lerpDoor(doorState.leftProg, doorState.leftOpen);
+            doorState.leftPivot.rotation.y = doorState.leftProg * (Math.PI / 2);
+          }
+          if (doorState.ganSal) {
+            doorState.ganSalProg = lerpDoor(doorState.ganSalProg, doorState.ganSalOpen);
+            doorState.ganSal.position.z = 1.40 - doorState.ganSalProg * 0.72;
+          }
+          if (doorState.slide1) {
+            doorState.slide1Prog = lerpDoor(doorState.slide1Prog, doorState.slide1Open);
+            doorState.slide1.position.z = 3.40 + doorState.slide1Prog * 0.72;
+          }
+          if (doorState.slide2) {
+            doorState.slide2Prog = lerpDoor(doorState.slide2Prog, doorState.slide2Open);
+            doorState.slide2.position.x = 4.10 + doorState.slide2Prog * 0.72;
+          }
+
+          // 의자 넣기/빼기 부드러운 보간
+          chairStates.forEach((s) => {
+            const target = s.tucked ? 1 : 0;
+            s.prog += (target - s.prog) * 0.12;
+            s.group.position.x = s.baseX + s.dx * s.prog;
+            s.group.position.z = s.baseZ + s.dz * s.prog;
+          });
+
+          // 카메라 이동 및 회전 보간 (360° 내부 시점 vs 일반 궤도 시점)
+          if (is360Mode) {
+            cam360.currentPos.lerp(cam360.targetPos, 0.08);
+            cam360.yaw += (cam360.desiredYaw - cam360.yaw) * 0.12;
+            cam360.pitch += (cam360.desiredPitch - cam360.pitch) * 0.12;
+            cam360.fov += (cam360.desiredFov - cam360.fov) * 0.12;
+            if (Math.abs(camera.fov - cam360.fov) > 0.01) {
+              camera.fov = cam360.fov;
+              camera.updateProjectionMatrix();
+            }
+            camera.position.copy(cam360.currentPos);
+            camera.rotation.order = 'YXZ';
+            camera.rotation.set(cam360.pitch, cam360.yaw, 0);
+          } else {
+            const lerpAmt = camState.isAnimatingPreset ? 0.085 : 0.12;
+            camState.target.lerp(camState.desiredTarget, lerpAmt);
+            camState.spherical.radius += (camState.desiredSpherical.radius - camState.spherical.radius) * lerpAmt;
+            camState.spherical.phi += (camState.desiredSpherical.phi - camState.spherical.phi) * lerpAmt;
+            camState.spherical.theta += (camState.desiredSpherical.theta - camState.spherical.theta) * lerpAmt;
+            if (Math.abs(camera.fov - DEFAULT_FOV) > 0.01) {
+              camera.fov += (DEFAULT_FOV - camera.fov) * 0.12;
+              camera.updateProjectionMatrix();
+            }
+            updateCameraTransform();
+          }
+
+          renderer.render(scene, camera);
+        }
+
         renderer.render(scene, camera); animate();
       } catch (err) { console.error(err); showError(err?.message || String(err)); }
     }
