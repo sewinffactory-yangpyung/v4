@@ -682,11 +682,23 @@
         }
         function buildCurtainWall(xPos, hasMainDoor) {
           const cw = new THREE.Group(), frameD = 0.06, transomY = 2.04;
+          const lowerBarY = hasMainDoor ? 0.72 : 0.936; // 클래스룸 통창 하단 벽 높이 = 재단테이블 높이(936mm)
           addBox(cw, frameD, 0.05, ROOM_D, MAT.darkMetal, xPos, 0.025, ROOM_D / 2); addBox(cw, frameD, 0.06, ROOM_D, MAT.darkMetal, xPos, ROOM_H - 0.03, ROOM_D / 2); addBox(cw, frameD, 0.045, ROOM_D, MAT.darkMetal, xPos, transomY, ROOM_D / 2);
           [0.025, 1.20, 2.40, 3.88, ROOM_D - 0.025].forEach((zm) => addBox(cw, frameD, ROOM_H, 0.05, MAT.darkMetal, xPos, ROOM_H / 2, zm));
-          addBox(cw, frameD * 0.8, 0.035, 3.85, MAT.darkMetal, xPos, 0.72, 1.94);
+          addBox(cw, frameD * 0.8, 0.035, 3.85, MAT.darkMetal, xPos, lowerBarY, 1.94);
           const addGlassPane = (parent, wZ, hY, x, y, z, clickableGlass = false) => { const pane = addBox(parent, 0.014, hY, wZ, MAT.glass, x, y, z, true); pane.userData.noXray = true; if (!clickableGlass) pane.raycast = NOOP; };
-          addGlassPane(cw, 3.82, ROOM_H - 0.12, xPos, ROOM_H / 2, 1.95, false); addGlassPane(cw, 0.88, ROOM_H - transomY - 0.08, xPos, (ROOM_H + transomY) / 2, 4.34, false);
+          if (!hasMainDoor) {
+            // 클래스룸 통창 하단(0 ~ 936mm, Z=0~3.88m): 내부 가벽 재질(MAT.wall) / 외부 검은 철제(MAT.darkMetal)
+            const lowerW = 3.86;
+            const lowerCz = 1.94;
+            addBox(cw, 0.026, lowerBarY, lowerW, MAT.wall, xPos + 0.013, lowerBarY / 2, lowerCz);
+            addBox(cw, 0.026, lowerBarY, lowerW, MAT.darkMetal, xPos - 0.013, lowerBarY / 2, lowerCz);
+            // 하단 벽 위(936 ~ 3,000mm) 상부 유리만 배치
+            addGlassPane(cw, 3.82, ROOM_H - lowerBarY - 0.06, xPos, (ROOM_H + lowerBarY) / 2, 1.95, false);
+          } else {
+            addGlassPane(cw, 3.82, ROOM_H - 0.12, xPos, ROOM_H / 2, 1.95, false);
+          }
+          addGlassPane(cw, 0.88, ROOM_H - transomY - 0.08, xPos, (ROOM_H + transomY) / 2, 4.34, false);
           if (hasMainDoor) {
             const doorW = 0.88, doorH = transomY - 0.03, pivot = new THREE.Group(); pivot.position.set(xPos, 0, 4.76);
             addBox(pivot, 0.045, doorH, 0.045, MAT.darkMetal, 0, doorH / 2, -0.0225); addBox(pivot, 0.045, doorH, 0.045, MAT.darkMetal, 0, doorH / 2, -doorW + 0.0225);
