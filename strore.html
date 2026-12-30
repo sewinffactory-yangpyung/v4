@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -219,10 +218,58 @@
                 class="dock-btn active w-9 h-9 p-0 aspect-square rounded-xl flex items-center justify-center text-base shrink-0">
           📏
         </button>
-        <!-- 7. 외벽: 🧱 -->
-        <button id="btn-wall" type="button" title="외벽·통창·출입문 있음/없음"
-                class="dock-btn active w-9 h-9 p-0 aspect-square rounded-xl flex items-center justify-center text-base shrink-0">
-          🧱
+        <!-- 7. 외벽: 4단계 아이소메트릭 SVG 아이콘 -->
+        <button id="btn-wall" type="button" title="벽체: 벽 전체 보기"
+                class="dock-btn active w-9 h-9 p-0 aspect-square rounded-xl flex items-center justify-center shrink-0">
+          <!-- Step 0: 벽 전체 보기 -->
+          <svg id="icon-wall-0" class="w-[22px] h-[22px] block" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+            <polygon points="50,44 76,60 50,76 24,60" fill="#dfe5eb" />
+            <polygon points="20,34 50,16 50,44 20,62" fill="#7c8f9e" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
+            <polygon points="50,16 80,34 80,62 50,44" fill="#a8b7c4" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
+            <polygon points="10,34 50,58 50,86 10,62" fill="#9eb0be" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
+            <polygon points="50,58 90,34 90,62 50,86" fill="#c68b61" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
+            <path d="M50,10 L90,34 L50,58 L10,34 Z M50,16 L20,34 L50,52 L80,34 Z" fill="#e4e9ee" fill-rule="evenodd" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
+          </svg>
+          <!-- Step 1: 전면 벽 제거 -->
+          <svg id="icon-wall-1" class="w-[22px] h-[22px] hidden" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+            <polygon points="50,38 86,60 50,82 14,60" fill="#e2e8ee" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
+            <polygon points="10,60 50,84 50,90 10,66" fill="#a6b5c2" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
+            <polygon points="50,84 90,60 90,66 50,90" fill="#c68b61" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
+            <polygon points="15,37 50,16 50,42 15,63" fill="#8c9fae" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
+            <polygon points="50,16 85,37 85,63 50,42" fill="#aebbc7" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
+            <polygon points="10,34 15,37 15,63 10,60" fill="#a6b5c2" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
+            <polygon points="85,37 90,34 90,60 85,63" fill="#c68b61" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
+            <polygon points="10,34 50,10 90,34 85,37 50,16 15,37" fill="#e4e9ee" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
+            <polygon points="46,39 68,26 68,53 46,66" fill="#c68b61" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
+            <polygon points="42,37 46,39 46,66 42,64" fill="#e4e9ee" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
+            <polygon points="42,37 64,24 68,26 46,39" fill="#e4e9ee" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
+          </svg>
+          <!-- Step 2: 안쪽 가벽 제거 -->
+          <svg id="icon-wall-2" class="w-[22px] h-[22px] hidden" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+            <polygon points="50,38 86,60 50,82 14,60" fill="#e2e8ee" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
+            <polygon points="10,60 50,84 50,90 10,66" fill="#a6b5c2" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
+            <polygon points="50,84 90,60 90,66 50,90" fill="#c68b61" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
+            <polygon points="15,37 50,16 50,42 15,63" fill="#8c9fae" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
+            <polygon points="50,16 85,37 85,63 50,42" fill="#aebbc7" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
+            <polygon points="10,34 15,37 15,63 10,60" fill="#a6b5c2" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
+            <polygon points="85,37 90,34 90,60 85,63" fill="#c68b61" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
+            <polygon points="10,34 50,10 90,34 85,37 50,16 15,37" fill="#e4e9ee" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
+          </svg>
+          <!-- Step 3: 바닥만 보기 -->
+          <svg id="icon-wall-3" class="w-[22px] h-[22px] hidden" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+            <polygon points="50,26 90,50 50,74 10,50" fill="#e2e8ee" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
+            <g stroke="#aebbc7" stroke-width="2.2">
+              <line x1="40" y1="32" x2="80" y2="56" />
+              <line x1="30" y1="38" x2="70" y2="62" />
+              <line x1="20" y1="44" x2="60" y2="68" />
+              <line x1="60" y1="32" x2="20" y2="56" />
+              <line x1="70" y1="38" x2="30" y2="62" />
+              <line x1="80" y1="44" x2="40" y2="68" />
+            </g>
+            <polygon points="50,26 90,50 50,74 10,50" fill="none" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
+            <polygon points="10,50 50,74 50,81 10,57" fill="#a6b5c2" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
+            <polygon points="50,74 90,50 90,57 50,81" fill="#8c9fae" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
+          </svg>
         </button>
         <!-- 8. 천장(지붕 ON/OFF): 1:1 정사각형 인라인 SVG -->
         <button id="btn-ceiling" type="button" title="천장 있음/없음"
@@ -319,7 +366,7 @@
         sunLight.position.set(14.5, 11.0, 7.2);
         sunLight.target.position.set(4.8, 0, 2.4);
         sunLight.castShadow = true;
-        sunLight.shadow.mapSize.set(2048, 2048);
+        sunLight.shadow.mapSize.set(1024, 1024);
         Object.assign(sunLight.shadow.camera, { near: 1, far: 32, left: -10, right: 10, top: 7, bottom: -7 });
         sunLight.shadow.bias = -0.0005;
         scene.add(sunLight, sunLight.target);
@@ -401,7 +448,8 @@
         };
         const VIVID_MATS = [0xd9483b, 0xe88b2e, 0xe5b82e, 0x2f7d57, 0x2a699c, 0x784c9e, 0xd65b84, 0x3b9a8e, 0xc9633e, 0x5c8a38, 0x465896, 0xbf3e56, 0xd99b26, 0x265c4b].map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.74, metalness: 0.03 }));
 
-        const clickableObjects = [], wallWindowObjects = [], indirectLightObjects = [], floorObjects = [], propObjects = [], doorObjects = [], hotspotObjects = [];
+        const clickableObjects = [], indirectLightObjects = [], floorObjects = [], propObjects = [], doorObjects = [], hotspotObjects = [];
+        const backWallObjects = [], frontWallObjects = [], leftCurtainWallObjects = [], rightCurtainWallObjects = [], innerPartitionObjects = [], backClassroomSoffitObjects = [], frontClassroomSoffitObjects = [], frontWallFurnitureObjects = [], frontWallProps = [], frontWallLinkedLights = [], pantryWallFurnitureObjects = [];
         const ceilingGroup = new THREE.Group(); let ceilingSlabMesh = null;
         const dimGroup = new THREE.Group(); dimGroup.userData.noXray = true;
         const chairStates = [];
@@ -456,7 +504,7 @@
             const ang = (i / 7) * Math.PI * 2, leaf = new THREE.Mesh(new THREE.SphereGeometry(0.095 * s, 10, 8), leafMats[i % 3]);
             leaf.scale.set(1.1, 1.5, 0.7); leaf.position.set(Math.cos(ang) * 0.08 * s, (0.34 + (i % 3) * 0.07) * s, Math.sin(ang) * 0.08 * s); leaf.castShadow = true; g.add(leaf);
           }
-          g.position.set(x, 0, z); propObjects.push(g); scene.add(g);
+          g.position.set(x, 0, z); propObjects.push(g); scene.add(g); return g;
         }
 
         let cachedWoodChairMats = null;
@@ -534,14 +582,14 @@
             createTaperedChairLeg(new THREE.Vector3(-1.88, 3.96, -1.58), new THREE.Vector3(1.88, 3.96, -1.58), 0.28, 0.28, 0.38, 0.38, mats.woodDark)
           );
           const tagMesh = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.14, 0.06), mats.tag); tagMesh.position.set(-1.35, 3.92, 2.18); chairGroup.add(tagMesh);
-          const backGeo = new THREE.BoxGeometry(1, 1, 0.24, 64, 20, 2), bPos = backGeo.attributes.position;
+          const backGeo = new THREE.BoxGeometry(1, 1, 0.24, 32, 10, 1), bPos = backGeo.attributes.position;
           for (let i = 0; i < bPos.count; i++) {
             const u = bPos.getX(i) + 0.5, v = bPos.getY(i) + 0.5, w = bPos.getZ(i), angle = (u - 0.5) * 1.62, arch = Math.cos(angle * 1.15);
             const localHeight = 1.62 + Math.max(0, arch) * 0.36, yBottomOffset = -Math.max(0, arch) * 0.08, r = 3.12 + w + v * 0.28;
             bPos.setXYZ(i, Math.sin(angle) * r, 5.42 + yBottomOffset + v * localHeight, 0.62 - Math.cos(angle) * r);
           }
           backGeo.computeVertexNormals(); const backMesh = new THREE.Mesh(backGeo, mats.wood); backMesh.castShadow = backMesh.receiveShadow = true; chairGroup.add(backMesh);
-          const cushGeo = new THREE.BoxGeometry(4.62, 0.54, 4.18, 32, 12, 32), cPos = cushGeo.attributes.position;
+          const cushGeo = new THREE.BoxGeometry(4.62, 0.54, 4.18, 18, 8, 18), cPos = cushGeo.attributes.position;
           for (let i = 0; i < cPos.count; i++) {
             let cx = cPos.getX(i), cy = cPos.getY(i), cz = cPos.getZ(i); const nx = cx / 2.31, nz = cz / 2.09, ny = cy / 0.27;
             cx *= (nz < 0 ? 1.0 + nz * 0.14 : 1.0 - nz * 0.02); const rSq = Math.pow(Math.abs(nx), 2.5) + Math.pow(Math.abs(nz), 2.4);
@@ -637,8 +685,10 @@
 
         function buildArchitecture() {
           const floor = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_W, ROOM_D), MAT.terrazzo); floor.rotation.x = -Math.PI / 2; floor.position.set(ROOM_W / 2, 0, ROOM_D / 2); floor.receiveShadow = true; scene.add(floor); floorObjects.push(floor);
-          const outerWalls = new THREE.Group(), wallT = 0.12, totalWallW = ROOM_W + 0.12 + wallT * 2;
-          addBox(outerWalls, totalWallW, ROOM_H, wallT, MAT.wall, ROOM_W / 2, ROOM_H / 2, -wallT / 2); addBox(outerWalls, totalWallW, ROOM_H, wallT, MAT.wall, ROOM_W / 2, ROOM_H / 2, ROOM_D + wallT / 2); scene.add(outerWalls); wallWindowObjects.push(outerWalls);
+          const wallT = 0.12, totalWallW = ROOM_W + 0.12 + wallT * 2;
+          const backWall = addBox(scene, totalWallW, ROOM_H, wallT, MAT.wall, ROOM_W / 2, ROOM_H / 2, -wallT / 2);
+          const frontWall = addBox(scene, totalWallW, ROOM_H, wallT, MAT.wall, ROOM_W / 2, ROOM_H / 2, ROOM_D + wallT / 2);
+          backWallObjects.push(backWall); frontWallObjects.push(frontWall);
         }
         function buildCurtainWall(xPos, hasMainDoor) {
           const cw = new THREE.Group(), frameD = 0.06, transomY = 2.04;
@@ -656,7 +706,7 @@
             addDoorHitBox(pivot, 0.28, doorH, doorW, 0, doorH / 2, -doorW / 2); pivot.userData.doorKey = 'main'; cw.add(pivot); doorObjects.push(pivot); doorState.mainPivot = pivot;
             registerDoorZone(cw, 'main', 0.34, doorH, doorW - 0.04, xPos, doorH / 2, 4.76 - doorW / 2, 0.42, doorW - 0.04);
           } else { addGlassPane(cw, 0.88, transomY - 0.06, xPos, transomY / 2, 4.34, false); }
-          scene.add(cw); wallWindowObjects.push(cw);
+          scene.add(cw); (hasMainDoor ? rightCurtainWallObjects : leftCurtainWallObjects).push(cw);
         }
         function buildPartitionAndSlideDoors() {
           const partG = new THREE.Group(); partG.userData.isPartitionWall = true; const px = 3.65, pt = 0.10, wallH = 2.40;
@@ -671,37 +721,200 @@
           for (let i = 0; i < slatCount; i++) addBox(ganSalDoor, ganSalT, slatH, slatW, MAT.oakLight, 0, slatCenterY, -slatSpan / 2 + (i / (slatCount - 1)) * slatSpan);
           addBox(ganSalDoor, ganSalT + 0.008, 0.16, 0.018, MAT.darkMetal, 0, 1.05, doorW / 2 - slatW / 2); addDoorHitBox(ganSalDoor, 0.28, 2.36, doorW, 0.02, 1.18, 0);
           ganSalDoor.position.set(ganSalX, 0, 1.40); ganSalDoor.userData.doorKey = 'ganSal'; scene.add(ganSalDoor); doorObjects.push(ganSalDoor); doorState.ganSal = ganSalDoor;
-          registerDoorZone(scene, 'ganSal', 0.30, 2.36, 0.76, px, 1.18, 1.40, 0.38, 0.76);
+          const ganSalZone = registerDoorZone(scene, 'ganSal', 0.30, 2.36, 0.76, px, 1.18, 1.40, 0.38, 0.76);
           const slide1Door = new THREE.Group(); addBox(slide1Door, doorT, doorH, doorW, MAT.oakLight, 0, doorH / 2, 0); addDoorHitBox(slide1Door, 0.28, 2.36, doorW, 0.02, 1.18, 0);
           slide1Door.position.set(doorX, 0, 3.40); slide1Door.userData.doorKey = 'slide1'; scene.add(slide1Door); doorObjects.push(slide1Door); doorState.slide1 = slide1Door;
-          registerDoorZone(scene, 'slide1', 0.30, 2.36, 0.76, px, 1.18, 3.40, 0.38, 0.76);
+          const slide1Zone = registerDoorZone(scene, 'slide1', 0.30, 2.36, 0.76, px, 1.18, 3.40, 0.38, 0.76);
+          innerPartitionObjects.push(partG, ganSalDoor, ganSalZone, slide1Door, slide1Zone);
         }
 
         function buildClassroomRow(isTop) {
-          const d = 0.50, zCenter = isTop ? d / 2 : ROOM_D - d / 2, faceDir = isTop ? 1 : -1, deskH = 0.90, upperY1 = 1.60, upperH = 0.80;
+          const PANEL_T = 0.018; // 18mm 합판
+          const BACK_T = 0.009;  // 9mm 뒷판
+          const rowW = 3.60;     // 1200 + 300 + 1200 + 300 + 600 = 3,600mm
+          const d = 0.50;        // 깊이 500mm
+          const H = 1.80;        // 하부 가구 높이 1,800mm (작업대 800 + 오픈 1,000)
+          const DESK_TOP_Y = 0.80; // 작업대 상판 윗면 800mm
+          const DP_H = 0.60;     // 상부 샘플 DP 공간 높이 600mm (1,800~2,400mm)
+          const SOFFIT_H = 0.60; // 상부 가벽 높이 600mm (2,400~3,000mm)
+          const BAFFLE_H = 0.050; // 간접등 매립 가림막 50mm
+          const zCenter = isTop ? d / 2 : ROOM_D - d / 2;
+          const faceDir = isTop ? 1 : -1;
+          const rotY = isTop ? 0 : Math.PI;
+
           const units = isTop
-            ? [{ x1: 0.00, w: 1.20, type: 'sewing', name: '재봉테이블 3' }, { x1: 1.20, w: 0.30, type: 'closet', name: '옷장 3' }, { x1: 1.50, w: 1.20, type: 'sewing', name: '재봉테이블 4' }, { x1: 2.70, w: 0.30, type: 'closet', name: '옷장 4' }, { x1: 3.00, w: 0.60, type: 'overlock', name: '오버록테이블 2' }]
-            : [{ x1: 0.00, w: 1.20, type: 'sewing', name: '재봉테이블 2' }, { x1: 1.20, w: 0.30, type: 'closet', name: '옷장 2' }, { x1: 1.50, w: 1.20, type: 'sewing', name: '재봉테이블 1' }, { x1: 2.70, w: 0.30, type: 'closet', name: '옷장 1' }, { x1: 3.00, w: 0.60, type: 'overlock', name: '오버록테이블 1' }];
+            ? [
+                { x1: 0.00, w: 1.20, type: 'sewing',   name: '재봉테이블 3' },
+                { x1: 1.20, w: 0.30, type: 'closet',   name: '옷장 3' },
+                { x1: 1.50, w: 1.20, type: 'sewing',   name: '재봉테이블 4' },
+                { x1: 2.70, w: 0.30, type: 'closet',   name: '옷장 4' },
+                { x1: 3.00, w: 0.60, type: 'overlock', name: '오버록테이블 2' }
+              ]
+            : [
+                { x1: 0.00, w: 1.20, type: 'sewing',   name: '재봉테이블 2' },
+                { x1: 1.20, w: 0.30, type: 'closet',   name: '옷장 2' },
+                { x1: 1.50, w: 1.20, type: 'sewing',   name: '재봉테이블 1' },
+                { x1: 2.70, w: 0.30, type: 'closet',   name: '옷장 1' },
+                { x1: 3.00, w: 0.60, type: 'overlock', name: '오버록테이블 1' }
+              ];
+
+          // 1. 하부 5개 모듈 (y = 0.00 ~ 1.80m, 로컬 좌표계 기준 +Z 정면 제작 후 배치)
           units.forEach((u) => {
-            const g = new THREE.Group(), cx = u.x1 + u.w / 2;
+            const g = new THREE.Group();
+            const cx = u.x1 + u.w / 2;
+            const w = u.w;
+            const innerW = w - 2 * PANEL_T;
+
+            // 공통 외곽 측판(18T, y = 0 ~ 1.80m)
+            addBox(g, PANEL_T, H, d, MAT.oak, -w / 2 + PANEL_T / 2, H / 2, 0);
+            addBox(g, PANEL_T, H, d, MAT.oak,  w / 2 - PANEL_T / 2, H / 2, 0);
+
             if (u.type === 'closet') {
-              addBox(g, u.w - 0.004, 2.40, d, MAT.oak, cx, 1.20, zCenter); addBox(g, u.w - 0.02, 2.34, 0.018, MAT.oakLight, cx, 1.20, zCenter + faceDir * (d / 2 + 0.004));
-              registerClickable(g, { zone: '작업실 (클래스룸)', name: u.name, size: '300 × 500 × 2,400 mm', desc: '수강생 외투·가방 보관용 슬림 원목 키큰 옷장' });
+              // 옷장 (300 × 500 × 1,800 mm): 18T 상·하판, 9T 뒷판, 전체 높이 통도어 + 옷봉
+              addBox(g, innerW, PANEL_T, d, MAT.oak, 0, PANEL_T / 2, 0);
+              addBox(g, innerW, PANEL_T, d, MAT.oak, 0, H - PANEL_T / 2, 0);
+              addBox(g, w - 0.004, H - 0.004, BACK_T, MAT.oakDark, 0, H / 2, -d / 2 + BACK_T / 2);
+              addCyl(g, 0.012, 0.012, innerW - 0.01, 12, MAT.chrome, 0, 1.65, 0, 0, 0, Math.PI / 2);
+
+              const doorW = innerW - 0.004;
+              const doorH = 1.76; // y = 0.02 ~ 1.78m
+              addBox(g, doorW, doorH, PANEL_T, MAT.oakLight, 0, 0.90, d / 2 - PANEL_T / 2);
+              addBox(g, 0.011, 0.14, 0.022, MAT.darkMetal, doorW / 2 - 0.026, 0.96, d / 2 + 0.012);
+
+              g.position.set(cx, 0, zCenter);
+              g.rotation.y = rotY;
+              registerClickable(g, {
+                zone: '작업실 (클래스룸)',
+                name: u.name,
+                size: '300 × 500 × 1,800 mm',
+                desc: '수강생 외투·가방 보관용 슬림 원목 통도어 옷장 (18T 합판 · 내부 옷봉 포함)'
+              });
+              if (!isTop) frontWallFurnitureObjects.push(g);
             } else {
-              addBox(g, u.w, 0.036, d, MAT.oak, cx, deskH - 0.018, zCenter); [u.x1 + 0.012, u.x1 + u.w - 0.012].forEach((lx) => addBox(g, 0.024, deskH - 0.036, d, MAT.oak, lx, (deskH - 0.036) / 2, zCenter));
-              addBox(g, u.w - 0.048, deskH - 0.036, 0.02, MAT.oakLight, cx, (deskH - 0.036) / 2, zCenter - faceDir * (d / 2 - 0.01)); addBox(g, u.w, upperY1 - deskH, 0.022, MAT.oakLight, cx, (deskH + upperY1) / 2, zCenter - faceDir * (d / 2 - 0.011));
-              addBox(g, u.w - 0.004, upperH, d, MAT.oak, cx, upperY1 + upperH / 2, zCenter);
-              const doorCols = u.w >= 1.0 ? 3 : 2, dw = (u.w - 0.02) / doorCols;
-              for (let c = 0; c < doorCols; c++) addBox(g, dw - 0.008, upperH - 0.03, 0.018, MAT.oakLight, u.x1 + 0.01 + dw * (c + 0.5), upperY1 + upperH / 2, zCenter + faceDir * (d / 2 + 0.004));
-              const rotY = isTop ? 0 : Math.PI;
-              addBox(g, u.w - 0.04, 0.016, 0.028, MAT.ledBarBright, cx, upperY1 - 0.008, zCenter + faceDir * (d / 2 - 0.055), true);
-              addGlowWash(g, u.w - 0.03, 0.68, cx, upperY1 - 0.34, zCenter - faceDir * (d / 2 - 0.030), 0, rotY, 0); addGlowWash(g, u.w - 0.03, 0.66, cx, upperY1 - 0.33, zCenter + faceDir * (d / 2 - 0.058), 0, rotY, 0);
-              const machine = createSewingMachine(u.type === 'overlock'); machine.position.set(cx, deskH, zCenter + faceDir * 0.02); machine.rotation.y = rotY; g.add(machine);
-              const sewingChair = createCurvedWoodChair(cx, zCenter + faceDir * 0.48, isTop ? Math.PI : 0); registerChairToggle(sewingChair, 0, isTop ? -0.26 : 0.26, 'sewing');
-              registerClickable(g, { zone: '작업실 (클래스룸)', name: u.name, size: `${Math.round(u.w * 1000)} × 500 × 2,400 mm`, desc: '작업 테이블 900 + 오픈 벽면 700 + 상부 수납장 800 + 상·하단 간접등' });
+              // 재봉테이블(1,200) / 오버록테이블(600): 작업대 800 + 오픈 공간 1,000 + 50mm 간접등 매립 가림막
+              addBox(g, w - 0.004, H - 0.004, BACK_T, MAT.oakLight, 0, H / 2, -d / 2 + BACK_T / 2);
+              // 작업대 상판 (윗면 y = 0.80m, 18T)
+              addBox(g, innerW, PANEL_T, d - BACK_T, MAT.oak, 0, DESK_TOP_Y - PANEL_T / 2, BACK_T / 2);
+
+              // 상단 50mm 간접등 매립 가림막 (y = 1.75 ~ 1.80m)
+              addBox(g, innerW, BAFFLE_H, PANEL_T, MAT.oak, 0, H - BAFFLE_H / 2, d / 2 - PANEL_T / 2);
+
+              // 매립 LED 간접등 + 하향 글로우 워시
+              const ledY = H - 0.012;
+              const ledZ = d / 2 - PANEL_T - 0.035;
+              addBox(g, innerW - 0.04, 0.016, 0.028, MAT.ledBarBright, 0, ledY, ledZ, true);
+              addGlowWash(g, innerW - 0.02, 0.94, 0, DESK_TOP_Y + 0.50, -d / 2 + BACK_T + 0.008, 0, 0, 0);
+              addGlowWash(g, innerW - 0.02, 0.84, 0, DESK_TOP_Y + 0.54, ledZ, 0, 0, 0);
+
+              // 미싱 / 오버록 소품 (상판 y = 0.80m 위)
+              const machine = createSewingMachine(u.type === 'overlock');
+              machine.position.set(0, DESK_TOP_Y, 0.02);
+              g.add(machine);
+
+              g.position.set(cx, 0, zCenter);
+              g.rotation.y = rotY;
+
+              // 원목 곡면 의자
+              const sewingChair = createCurvedWoodChair(cx, zCenter + faceDir * 0.48, isTop ? Math.PI : 0);
+              registerChairToggle(sewingChair, 0, isTop ? -0.26 : 0.26, 'sewing');
+              if (!isTop) frontWallProps.push(sewingChair);
+
+              registerClickable(g, {
+                zone: '작업실 (클래스룸)',
+                name: u.name,
+                size: `${Math.round(u.w * 1000)} × 500 × 1,800 mm`,
+                desc: u.type === 'sewing'
+                  ? '작업대 800 + 오픈 작업 공간 1,000 + 상단 50mm 간접등 매립 가림막 (18T 합판)'
+                  : '오버록 작업대 800 + 오픈 작업 공간 1,000 + 상단 50mm 간접등 매립 가림막 (18T 합판)'
+              });
+              if (!isTop) frontWallFurnitureObjects.push(g);
             }
           });
-          if (isTop) buildTopAngledIndirectLight(1.80, 3.52, 0.135, 0.000, -1, true); else buildTopAngledIndirectLight(1.80, 3.52, 4.665, 4.800, 1, true);
+
+          // 2. 상부 샘플 DP 공간 (3,600 × 500 × 600 mm, y = 1.80 ~ 2.40m)
+          const dpG = new THREE.Group();
+          const dpInnerW = rowW - 2 * PANEL_T;
+          // 18T 좌·우 측판, 하판(y = 1.809), 상판(y = 2.391), 9T 뒷판(MAT.oakLight)
+          addBox(dpG, PANEL_T, DP_H, d, MAT.oak, -rowW / 2 + PANEL_T / 2, DP_H / 2, 0);
+          addBox(dpG, PANEL_T, DP_H, d, MAT.oak,  rowW / 2 - PANEL_T / 2, DP_H / 2, 0);
+          addBox(dpG, dpInnerW, PANEL_T, d, MAT.oak, 0, PANEL_T / 2, 0);
+          addBox(dpG, dpInnerW, PANEL_T, d, MAT.oak, 0, DP_H - PANEL_T / 2, 0);
+          addBox(dpG, rowW - 0.004, DP_H - 0.004, BACK_T, MAT.oakLight, 0, DP_H / 2, -d / 2 + BACK_T / 2);
+
+          // 상부 50mm 전면 가림막 (y = 2.332 ~ 2.382m, local y = 0.532 ~ 0.582m) + 전폭 숨김 LED 간접등
+          const dpBaffleCenterY = DP_H - PANEL_T - BAFFLE_H / 2;
+          addBox(dpG, dpInnerW, BAFFLE_H, PANEL_T, MAT.oak, 0, dpBaffleCenterY, d / 2 - PANEL_T / 2);
+          const dpLedY = DP_H - PANEL_T - 0.012;
+          const dpLedZ = d / 2 - PANEL_T - 0.035;
+          addBox(dpG, dpInnerW - 0.04, 0.016, 0.028, MAT.ledBarBright, 0, dpLedY, dpLedZ, true);
+          addGlowWash(dpG, dpInnerW - 0.02, 0.54, 0, DP_H / 2, -d / 2 + BACK_T + 0.008, 0, 0, 0);
+          addGlowWash(dpG, dpInnerW - 0.02, 0.44, 0, DP_H / 2 + 0.02, dpLedZ, 0, 0, 0);
+
+          // 샘플 DP 소품 (가방, 복주머니 파우치, 원단 볼트, 실 스풀, 수납박스 · 🛍 토글 연동)
+          const dpPropsGroup = new THREE.Group();
+          const baseY = PANEL_T; // world y = 1.818m
+          const fabricColors = [0xd4a373, 0x2e4438, 0xe9edc9, 0xa3b18a, 0xb5838d, 0x6d6875];
+          const fabricMats = fabricColors.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.82 }));
+
+          // 핸드메이드 토트백 2종
+          [
+            { x: -1.52, color: 0xc9a86a, w: 0.22, h: 0.24 },
+            { x:  0.88, color: 0x3b4d42, w: 0.24, h: 0.26 }
+          ].forEach((b) => {
+            const bMat = new THREE.MeshStandardMaterial({ color: b.color, roughness: 0.80 });
+            addBox(dpPropsGroup, b.w, b.h, 0.10, bMat, b.x, baseY + b.h / 2, 0.02);
+            const handle = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.009, 8, 16, Math.PI), bMat);
+            handle.position.set(b.x, baseY + b.h, 0.02);
+            handle.castShadow = true;
+            dpPropsGroup.add(handle);
+          });
+
+          // 드로스트링 파우치 2종
+          [
+            { x: -1.18, color: 0x252d3a },
+            { x:  1.22, color: 0x8f4f5a }
+          ].forEach((p) => {
+            const pMat = new THREE.MeshStandardMaterial({ color: p.color, roughness: 0.84 });
+            addCyl(dpPropsGroup, 0.065, 0.095, 0.19, 14, pMat, p.x, baseY + 0.095, 0.02, 0, 0, 0, true);
+            addCyl(dpPropsGroup, 0.075, 0.055, 0.04, 14, pMat, p.x, baseY + 0.205, 0.02, 0, 0, 0, true);
+          });
+
+          // 원단 볼트 스택
+          [-0.82, -0.52, 0.24, 0.54].forEach((fx, i) => {
+            for (let row = 0; row < 3; row++) {
+              addBox(dpPropsGroup, 0.22, 0.072, 0.28, fabricMats[(i + row) % fabricMats.length], fx, baseY + 0.036 + row * 0.075, -0.02);
+            }
+          });
+
+          // 실 스풀
+          [-0.22, -0.09, 0.04].forEach((sx, i) => {
+            const mat = fabricMats[(i + 2) % fabricMats.length];
+            addCyl(dpPropsGroup, 0.030, 0.040, 0.13, 14, mat, sx, baseY + 0.065, 0.04, 0, 0, 0, true);
+            addCyl(dpPropsGroup, 0.030, 0.040, 0.13, 14, mat, sx, baseY + 0.195, -0.05, 0, 0, 0, true);
+          });
+
+          // 수납박스
+          const boxMat = new THREE.MeshStandardMaterial({ color: 0xc2a88d, roughness: 0.85 });
+          addBox(dpPropsGroup, 0.28, 0.19, 0.28, boxMat, 1.54, baseY + 0.095, -0.02);
+
+          propObjects.push(dpPropsGroup);
+          dpG.add(dpPropsGroup);
+
+          dpG.position.set(rowW / 2, H, zCenter);
+          dpG.rotation.y = rotY;
+          registerClickable(dpG, {
+            zone: '작업실 (클래스룸)',
+            name: '상부 샘플 DP 공간',
+            size: '3,600 × 500 × 600 mm',
+            desc: '3,600mm 전폭 오픈 샘플 DP 진열장 (가방·파우치·원단·실·수납박스) + 50mm 간접등 매립 가림막'
+          });
+          if (!isTop) frontWallFurnitureObjects.push(dpG);
+
+          // 3. 상부 가벽 (벌크헤드, 3,600 × 500 × 600 mm, y = 2.40 ~ 3.00m, 가벽 재질 동일)
+          const soffitG = new THREE.Group();
+          addBox(soffitG, rowW, SOFFIT_H, d, MAT.wall, rowW / 2, H + DP_H + SOFFIT_H / 2, zCenter);
+          scene.add(soffitG);
+          (isTop ? backClassroomSoffitObjects : frontClassroomSoffitObjects).push(soffitG);
         }
         function buildCuttingTable() {
           const g = new THREE.Group(), w = 2.40, d = 1.20, cabH = 0.90, topT = 0.036, h = cabH + topT, cx = w / 2, cz = ROOM_D / 2;
@@ -814,7 +1027,8 @@
           addBox(headerG, 0.036, ROOM_H, 0.963, MAT.wall, 8.381, ROOM_H / 2, 0.4815); scene.add(headerG);
           const slide2Door = new THREE.Group(); addBox(slide2Door, s2W, s2H, s2T, MAT.oakLight, 0, s2H / 2, 0); addBox(slide2Door, 0.028, 0.18, s2T + 0.014, MAT.darkMetal, -s2W / 2 + 0.06, 1.05, 0);
           addDoorHitBox(slide2Door, s2W, 2.36, 0.24, 0, 1.18, 0.02); slide2Door.position.set(4.10, 0, s2Z); slide2Door.userData.doorKey = 'slide2'; scene.add(slide2Door); doorObjects.push(slide2Door); doorState.slide2 = slide2Door;
-          registerDoorZone(scene, 'slide2', 0.76, 2.36, 0.22, 4.10, 1.18, 0.96, 0.76, 0.20);
+          const slide2Zone = registerDoorZone(scene, 'slide2', 0.76, 2.36, 0.22, 4.10, 1.18, 0.96, 0.76, 0.20);
+          innerPartitionObjects.push(headerG, slide2Door, slide2Zone);
         }
 
         const fabricSoftGlowMat = new THREE.MeshBasicMaterial({ map: softEdgeGlowTex, color: 0xffc45e, transparent: true, opacity: 0.224, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false });
@@ -823,60 +1037,143 @@
           plane.raycast = NOOP; plane.userData.noXray = true; indirectLightObjects.push(plane); parent.add(plane); return plane;
         }
         function buildFabricWall() {
-          const d = 0.30, h = 2.40, zc = 1.00 + d / 2, fasciaH = 0.15, openG = new THREE.Group(), ox1 = 4.50, ow = 0.60, oInnerW = ow - 0.048, ocx = ox1 + ow / 2;
-          addBox(openG, ow, h, 0.02, MAT.oakDark, ocx, h / 2, 1.01); [ox1 + 0.012, ox1 + ow - 0.012].forEach((x) => addBox(openG, 0.024, h, d, MAT.oak, x, h / 2, zc));
-          addBox(openG, oInnerW, 0.036, 0.02, MAT.oak, ocx, 0.018, 1.282); addBox(openG, oInnerW, 0.024, d - 0.02, MAT.oak, ocx, 0.036, zc + 0.01); addBox(openG, oInnerW, 0.024, d, MAT.oak, ocx, h - 0.012, zc);
-          [0.468, 0.900, 1.2375, 1.575, 1.9125].forEach((sy) => addBox(openG, oInnerW, 0.024, d - 0.02, MAT.oak, ocx, sy, zc + 0.01));
-          addBox(openG, oInnerW, fasciaH, 0.020, MAT.oak, ocx, h - fasciaH / 2, 1.290); addBox(openG, oInnerW, 0.018, d - 0.04, MAT.oak, ocx, h - fasciaH + 0.024, 1.140);
-          addBox(openG, oInnerW - 0.04, 0.012, 0.034, MAT.oakDark, ocx, h - fasciaH + 0.013, 1.225); addBox(openG, oInnerW - 0.052, 0.012, 0.024, MAT.ledBarBright, ocx, h - fasciaH + 0.006, 1.225, true);
-          addGlowWash(openG, oInnerW - 0.01, 0.32, ocx, 2.09, 1.024, 0, 0, 0); addFabricSoftWash(openG, d - 0.04, 0.31, ox1 + 0.026, 2.095, zc + 0.005, Math.PI / 2); addFabricSoftWash(openG, d - 0.04, 0.31, ox1 + ow - 0.026, 2.095, zc + 0.005, -Math.PI / 2);
-          registerClickable(openG, { zone: '매장 상단 라인', name: '카운터장', size: '600 × 300 × 2,400 mm', desc: '상단 간접매립등 공간 150 + 상부 4단 오픈 선반 + 하부 900mm' });
-          const tierSpecs = [{ botY: 0.048, boltH: 0.75 }, { botY: 0.912, boltH: 0.56 }, { botY: 1.587, boltH: 0.56 }];
+          const d = 0.30, h = 2.40, overhang = 0.10, fasciaH = 0.10;
+          const zc = 1.00 + d / 2; // 1.15 (뒷면 Z=1.00, 앞면 Z=1.30)
+          const startX = 4.50, rightX = 8.70; // 카운터장(600) + 원단장A1~A6(3600) = 4,200mm
+
+          // 1) 카운터장 (600 × 300 × 2,400 mm)
+          const openG = new THREE.Group(), ox1 = startX, ow = 0.60, oInnerW = ow - 0.048, ocx = ox1 + ow / 2;
+          const panelH = h - 0.024;
+          addBox(openG, ow, panelH, 0.02, MAT.oakDark, ocx, panelH / 2, 1.01);
+          [ox1 + 0.012, ox1 + ow - 0.012].forEach((x) => addBox(openG, 0.024, panelH, d, MAT.oak, x, panelH / 2, zc));
+          addBox(openG, oInnerW, 0.036, 0.02, MAT.oak, ocx, 0.018, 1.282);
+          addBox(openG, oInnerW, 0.024, d - 0.02, MAT.oak, ocx, 0.036, zc + 0.01);
+          [0.468, 0.900, 1.250, 1.600, 1.950, 2.300].forEach((sy) => addBox(openG, oInnerW, 0.024, d - 0.02, MAT.oak, ocx, sy, zc + 0.01));
+          addFabricSoftWash(openG, oInnerW - 0.01, 0.34, ocx, 2.13, 1.318, 0);
+          registerClickable(openG, { zone: '매장 상단 라인', name: '카운터장', size: '600 × 300 × 2,400 mm', desc: '100mm 전면 돌출 일체형 캐노피 + 6단 오픈 선반' });
+          pantryWallFurnitureObjects.push(openG);
+
+          // 2) 원단장 A-1 ~ A-6 (600 × 300 × 2,400 mm, 900/700/700/100)
+          const tierSpecs = [{ botY: 0.048, boltH: 0.80 }, { botY: 0.912, boltH: 0.60 }, { botY: 1.612, boltH: 0.60 }];
           for (let i = 0; i < 6; i++) {
-            const g = new THREE.Group(), fw = 0.60, innerW = fw - 0.048, x1 = 5.10 + i * fw, cx = x1 + fw / 2;
-            addBox(g, fw, h, 0.02, MAT.oakDark, cx, h / 2, 1.01); [x1 + 0.012, x1 + fw - 0.012].forEach((x) => addBox(g, 0.024, h, d, MAT.oak, x, h / 2, zc));
-            addBox(g, innerW, 0.036, 0.02, MAT.oak, cx, 0.018, 1.282); addBox(g, innerW, 0.024, d - 0.02, MAT.oak, cx, 0.036, zc + 0.01); addBox(g, innerW, 0.024, d, MAT.oak, cx, h - 0.012, zc);
-            [0.900, 1.575].forEach((sy) => addBox(g, innerW, 0.024, d - 0.02, MAT.oak, cx, sy, zc + 0.01));
-            addBox(g, innerW, fasciaH, 0.020, MAT.oak, cx, h - fasciaH / 2, 1.290); addBox(g, innerW, 0.018, d - 0.04, MAT.oak, cx, h - fasciaH + 0.024, 1.140);
-            addBox(g, innerW - 0.04, 0.012, 0.034, MAT.oakDark, cx, h - fasciaH + 0.013, 1.225); addBox(g, innerW - 0.052, 0.012, 0.024, MAT.ledBarBright, cx, h - fasciaH + 0.006, 1.225, true);
-            addGlowWash(g, innerW - 0.01, 0.62, cx, 1.94, 1.024, 0, 0, 0); addFabricSoftWash(g, innerW - 0.01, 0.42, cx, 2.04, 1.262, 0);
-            addFabricSoftWash(g, d - 0.04, 0.52, x1 + 0.026, 1.99, zc + 0.005, Math.PI / 2); addFabricSoftWash(g, d - 0.04, 0.52, x1 + fw - 0.026, 1.99, zc + 0.005, -Math.PI / 2);
+            const g = new THREE.Group(), fw = 0.60, innerW = fw - 0.048, x1 = startX + 0.60 + i * fw, cx = x1 + fw / 2;
+            addBox(g, fw, panelH, 0.02, MAT.oakDark, cx, panelH / 2, 1.01);
+            [x1 + 0.012, x1 + fw - 0.012].forEach((x) => addBox(g, 0.024, panelH, d, MAT.oak, x, panelH / 2, zc));
+            addBox(g, innerW, 0.036, 0.02, MAT.oak, cx, 0.018, 1.282);
+            addBox(g, innerW, 0.024, d - 0.02, MAT.oak, cx, 0.036, zc + 0.01);
+            [0.900, 1.600, 2.300].forEach((sy) => addBox(g, innerW, 0.024, d - 0.02, MAT.oak, cx, sy, zc + 0.01));
+            addGlowWash(g, innerW - 0.01, 0.72, cx, 1.95, 1.318, 0, 0, 0);
+            addFabricSoftWash(g, innerW - 0.01, 0.60, cx, 1.32, 1.318, 0);
             const bolts = 7, stepX = (fw - 0.12) / (bolts - 1);
-            tierSpecs.forEach((tier, tIdx) => { for (let b = 0; b < bolts; b++) propObjects.push(addBox(g, 0.054, tier.boltH, 0.21, VIVID_MATS[(i * 5 + tIdx * 3 + b) % VIVID_MATS.length], x1 + 0.06 + b * stepX, tier.botY + tier.boltH / 2, zc + 0.005)); });
-            registerClickable(g, { zone: '매장 상단 라인', name: '원단장 A-' + (i + 1), size: '600 × 300 × 2,400 mm', desc: '상단 간접매립등 공간 150 + 3단(상 675 / 중 675 / 하 900) 컬러 원단 볼트 세로 진열장' });
+            tierSpecs.forEach((tier, tIdx) => {
+              for (let b = 0; b < bolts; b++) {
+                propObjects.push(addBox(g, 0.054, tier.boltH, 0.21, VIVID_MATS[(i * 5 + tIdx * 3 + b) % VIVID_MATS.length], x1 + 0.06 + b * stepX, tier.botY + tier.boltH / 2, zc + 0.005));
+              }
+            });
+            registerClickable(g, { zone: '매장 상단 라인', name: '원단장 A-' + (i + 1), size: '600 × 300 × 2,400 mm', desc: '100mm 전면 돌출 캐노피 + 3단(900/700/700) 컬러 원단 볼트 세로 진열장' });
+            pantryWallFurnitureObjects.push(g);
           }
-          buildTopAngledIndirectLight(6.45, 3.82, 1.135, 1.000, -1, false, 'X', 0.838, 0.038);
+
+          // 3) Seamless L자 일체형 상판 캐노피(100mm 돌출) + 앞 가림막(100mm) + 매립 LED + 글로우
+          const canopyG = new THREE.Group();
+          const frontLen = (rightX - startX) + 0.028 + overhang;
+          const frontCx = startX + frontLen / 2;
+          const zFront = 1.30 + overhang;
+          addBox(canopyG, frontLen, 0.024, d + overhang, MAT.oak, frontCx, h - 0.012, zc + overhang / 2);
+          addBox(canopyG, frontLen, fasciaH, 0.020, MAT.oak, frontCx, h - fasciaH / 2, zFront - 0.010);
+          addBox(canopyG, frontLen - 0.04, 0.012, 0.032, MAT.oakDark, frontCx, h - 0.030, 1.30 + overhang * 0.56);
+          addBox(canopyG, frontLen - 0.04, 0.010, 0.022, MAT.ledBarBright, frontCx, h - 0.036, 1.30 + overhang * 0.56, true);
+          addGlowWash(canopyG, frontLen - 0.04, 0.28, frontCx, h - 0.16, 1.30 + overhang * 0.55, 0, 0, 0);
+
+          // 우측 윙 (거울 + 원단장 B·C)
+          const sideStartZ = zFront, sideEndZ = 0.0, sideLen = sideStartZ - sideEndZ, sideCz = (sideStartZ + sideEndZ) / 2;
+          const sideOuterX = rightX + 0.028 + overhang;
+          addBox(canopyG, d + overhang, 0.024, sideLen, MAT.oak, sideOuterX - (d + overhang) / 2, h - 0.012, sideCz);
+          addBox(canopyG, 0.020, fasciaH, sideLen, MAT.oak, sideOuterX - 0.010, h - fasciaH / 2, sideCz);
+          const sideLedX = rightX + 0.028 + overhang * 0.56;
+          addBox(canopyG, 0.032, 0.012, sideLen - 0.04, MAT.oakDark, sideLedX, h - 0.030, sideCz);
+          addBox(canopyG, 0.022, 0.010, sideLen - 0.04, MAT.ledBarBright, sideLedX, h - 0.036, sideCz, true);
+          addGlowWash(canopyG, sideLen - 0.04, 0.28, sideLedX, h - 0.16, sideCz, 0, Math.PI / 2, 0);
+
+          scene.add(canopyG);
+          pantryWallFurnitureObjects.push(canopyG);
         }
+
         function buildFabricAndHangerUnit() {
-          const x1 = 8.40, d = 0.30, xc = x1 + d / 2, unitW = 0.50, innerW = unitW - 0.048, h = 2.40, fasciaH = 0.15, hangerH = 1.575;
-          const addSideUnitTopLightBox = (targetG, zCenter, zStart) => {
-            addBox(targetG, 0.020, fasciaH, innerW, MAT.oak, x1 + d - 0.010, h - fasciaH / 2, zCenter); addBox(targetG, d - 0.04, 0.018, innerW, MAT.oak, x1 + 0.140, h - fasciaH + 0.024, zCenter);
-            addBox(targetG, 0.034, 0.012, innerW - 0.04, MAT.oakDark, x1 + 0.225, h - fasciaH + 0.013, zCenter); addBox(targetG, 0.024, 0.012, innerW - 0.052, MAT.ledBarBright, x1 + 0.225, h - fasciaH + 0.006, zCenter, true);
-            addGlowWash(targetG, innerW - 0.01, 0.62, x1 + 0.024, 1.94, zCenter, 0, Math.PI / 2, 0); addFabricSoftWash(targetG, innerW - 0.01, 0.42, x1 + 0.262, 2.04, zCenter, Math.PI / 2);
-            addFabricSoftWash(targetG, d - 0.04, 0.52, xc + 0.005, 1.99, zStart + 0.026, 0); addFabricSoftWash(targetG, d - 0.04, 0.52, xc + 0.005, 1.99, zStart + unitW - 0.026, Math.PI);
+          const x1 = 8.40, d = 0.30, xc = x1 + d / 2, unitW = 0.50, innerW = unitW - 0.048, h = 2.40, panelH = h - 0.024;
+
+          const addMiniSewing = (parent, x, y, z) => {
+            const mg = new THREE.Group(), white = new THREE.MeshStandardMaterial({ color: 0xf4f2ee, roughness: 0.35 }), accent = new THREE.MeshStandardMaterial({ color: 0x3b6e5c, roughness: 0.4 });
+            propObjects.push(addBox(mg, 0.14, 0.04, 0.24, white, 0, 0.02, 0));
+            propObjects.push(addBox(mg, 0.12, 0.15, 0.07, white, 0, 0.10, -0.08));
+            propObjects.push(addBox(mg, 0.11, 0.06, 0.18, white, 0, 0.16, 0.01));
+            propObjects.push(addBox(mg, 0.09, 0.06, 0.05, accent, 0.01, 0.13, 0.08));
+            propObjects.push(addCyl(mg, 0.025, 0.025, 0.02, 12, accent, 0, 0.15, -0.125, Math.PI / 2, 0, 0));
+            mg.position.set(x, y, z); parent.add(mg);
           };
+
+          // 원단장 C (Z = 0.00 ~ 0.50): 브로셔 2단 + 미싱 3단 + 소품샘플 1단
           const fabricCG = new THREE.Group(), z4c = 0.25;
-          addBox(fabricCG, 0.02, h, unitW, MAT.oakDark, x1 + 0.01, h / 2, z4c); [0.012, unitW - 0.012].forEach((z) => addBox(fabricCG, d, h, 0.024, MAT.oak, xc, h / 2, z));
-          addBox(fabricCG, 0.02, 0.036, innerW, MAT.oak, x1 + d - 0.018, 0.018, z4c); addBox(fabricCG, d - 0.02, 0.024, innerW, MAT.oak, xc + 0.01, 0.036, z4c); addBox(fabricCG, d, 0.024, innerW, MAT.oak, xc, h - 0.012, z4c);
-          [0.900, 1.575].forEach((sy) => addBox(fabricCG, d - 0.02, 0.024, innerW, MAT.oak, xc + 0.01, sy, z4c)); addSideUnitTopLightBox(fabricCG, z4c, 0.00);
-          [{ botY: 0.048, boltH: 0.75 }, { botY: 0.912, boltH: 0.56 }, { botY: 1.587, boltH: 0.56 }].forEach((tier, tIdx) => { for (let b = 0; b < 5; b++) propObjects.push(addBox(fabricCG, 0.21, tier.boltH, 0.056, VIVID_MATS[(tIdx * 4 + b + 2) % VIVID_MATS.length], xc + 0.005, tier.botY + tier.boltH / 2, 0.08 + b * 0.082)); });
-          registerClickable(fabricCG, { zone: '매장 상단 라인', name: '원단장 C', size: '500 × 300 × 2,400 mm', desc: '상단 간접매립등 공간 150 + 1열 × 3단(상 675 / 중 675 / 하 900) 세로 원단 볼트 진열장' });
+          addBox(fabricCG, 0.02, panelH, unitW, MAT.oakDark, x1 + 0.01, panelH / 2, z4c);
+          [0.012, unitW - 0.012].forEach((z) => addBox(fabricCG, d, panelH, 0.024, MAT.oak, xc, panelH / 2, z));
+          addBox(fabricCG, 0.02, 0.036, innerW, MAT.oak, x1 + d - 0.018, 0.018, z4c);
+          addBox(fabricCG, d - 0.02, 0.024, innerW, MAT.oak, xc + 0.01, 0.036, z4c);
+          [0.450, 0.900, 1.250, 1.600, 1.950, 2.300].forEach((sy) => addBox(fabricCG, d - 0.02, 0.024, innerW, MAT.oak, xc + 0.01, sy, z4c));
+          addGlowWash(fabricCG, innerW - 0.01, 0.48, x1 + d + 0.018, 2.10, z4c, 0, Math.PI / 2, 0);
+          [0.048, 0.462].forEach((by) => {
+            [0xffffff, 0xe9e4da, 0x2e4438, 0xd8cfc4].forEach((c, idx) => {
+              const b = addBox(fabricCG, 0.02, 0.24, 0.08, new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 }), xc + 0.02, by + 0.12, z4c - innerW * 0.33 + idx * 0.095);
+              b.rotation.z = 0.18; propObjects.push(b);
+            });
+          });
+          [0.912, 1.262, 1.612].forEach((my) => addMiniSewing(fabricCG, xc + 0.01, my, z4c));
+          [0xd9a79c, 0x8ea89b, 0xe0c896].forEach((c, idx) => propObjects.push(addBox(fabricCG, 0.08, 0.10 + (idx % 2) * 0.03, 0.09, new THREE.MeshStandardMaterial({ color: c, roughness: 0.8 }), xc + 0.01, 1.962 + 0.06, z4c - innerW / 3 + idx * (innerW / 3))));
+          registerClickable(fabricCG, { zone: '매장 상단 라인', name: '원단장 C', size: '500 × 300 × 2,400 mm', desc: '브로셔 2단 + 미싱 진열 3단 + 소품샘플' });
+          pantryWallFurnitureObjects.push(fabricCG);
+
+          // 원단장 B (Z = 0.50 ~ 1.00): 행거 + 의류샘플 4벌 + 미싱 1단 + 소품샘플 1단
           const sampleBG = new THREE.Group(), zSc = 0.75;
-          addBox(sampleBG, 0.02, h, unitW, MAT.oakDark, x1 + 0.01, h / 2, zSc); [0.512, 0.988].forEach((z) => addBox(sampleBG, d, h, 0.024, MAT.oak, xc, h / 2, z));
-          addBox(sampleBG, 0.02, 0.036, innerW, MAT.oak, x1 + d - 0.018, 0.018, zSc); addBox(sampleBG, d - 0.02, 0.024, innerW, MAT.oak, xc + 0.01, 0.036, zSc); addBox(sampleBG, d, 0.024, innerW, MAT.oak, xc, h - 0.012, zSc);
-          addBox(sampleBG, d - 0.02, 0.024, innerW, MAT.oak, xc + 0.01, hangerH, zSc); addSideUnitTopLightBox(sampleBG, zSc, 0.50);
-          for (let b = 0; b < 5; b++) propObjects.push(addBox(sampleBG, 0.21, 0.56, 0.056, VIVID_MATS[(b * 2 + 5) % VIVID_MATS.length], xc + 0.005, 1.587 + 0.28, 0.58 + b * 0.082));
-          const barY = 1.465; addCyl(sampleBG, 0.011, 0.011, 0.45, 12, MAT.chrome, xc + 0.02, barY, zSc, Math.PI / 2);
-          [0xd9483b, 0x2f7d57, 0xe5b82e, 0x2a699c, 0x784c9e].forEach((color, idx) => { const gz = 0.57 + idx * 0.09, mat = new THREE.MeshStandardMaterial({ color, roughness: 0.78 }); propObjects.push(addCyl(sampleBG, 0.003, 0.003, 0.09, 6, MAT.chrome, xc + 0.02, barY - 0.045, gz)); propObjects.push(addBox(sampleBG, 0.21, 0.72 + (idx % 2) * 0.08, 0.048, mat, xc + 0.02, barY - 0.45 - (idx % 2) * 0.04, gz)); });
-          registerClickable(sampleBG, { zone: '매장 상단 라인', name: '원단장 B (원단+샘플장)', size: '500 × 300 × 2,400 mm', desc: '상단 간접매립등 공간 150 + 원단 진열 675 + 하단 의류 샘플 행거 1,575mm' });
-          buildTopAngledIndirectLight(0.50, 0.92, 8.535, 8.400, -1, false, 'Z');
+          addBox(sampleBG, 0.02, panelH, unitW, MAT.oakDark, x1 + 0.01, panelH / 2, zSc);
+          [0.512, 0.988].forEach((z) => addBox(sampleBG, d, panelH, 0.024, MAT.oak, xc, panelH / 2, z));
+          addBox(sampleBG, 0.02, 0.036, innerW, MAT.oak, x1 + d - 0.018, 0.018, zSc);
+          addBox(sampleBG, d - 0.02, 0.024, innerW, MAT.oak, xc + 0.01, 0.036, zSc);
+          [1.600, 1.950, 2.300].forEach((sy) => addBox(sampleBG, d - 0.02, 0.024, innerW, MAT.oak, xc + 0.01, sy, zSc));
+          addGlowWash(sampleBG, innerW - 0.01, 0.52, x1 + d + 0.018, 2.08, zSc, 0, Math.PI / 2, 0);
+          addMiniSewing(sampleBG, xc + 0.01, 1.612, zSc);
+          [0xd9a79c, 0x8ea89b, 0xe0c896].forEach((c, idx) => propObjects.push(addBox(sampleBG, 0.08, 0.10 + (idx % 2) * 0.03, 0.09, new THREE.MeshStandardMaterial({ color: c, roughness: 0.8 }), xc + 0.01, 1.962 + 0.06, zSc - innerW / 3 + idx * (innerW / 3))));
+          const barY = 1.485;
+          addCyl(sampleBG, 0.011, 0.011, 0.45, 12, MAT.chrome, xc + 0.02, barY, zSc, Math.PI / 2);
+          [0xd9483b, 0x2f7d57, 0xe5b82e, 0x2a699c].forEach((color, idx) => {
+            const gz = zSc - 0.15 + idx * 0.10;
+            propObjects.push(addCyl(sampleBG, 0.003, 0.003, 0.09, 6, MAT.chrome, xc + 0.02, barY - 0.045, gz));
+            propObjects.push(addBox(sampleBG, 0.21, 0.74 + (idx % 2) * 0.08, 0.052, new THREE.MeshStandardMaterial({ color, roughness: 0.78 }), xc + 0.02, barY - 0.46 - (idx % 2) * 0.04, gz));
+          });
+          registerClickable(sampleBG, { zone: '매장 상단 라인', name: '원단장 B (원단+샘플장)', size: '500 × 300 × 2,400 mm', desc: '상단 소품샘플·미싱진열 + 하단 의류 샘플 행거(4벌)' });
+          pantryWallFurnitureObjects.push(sampleBG);
+
+          // 전면거울 (프레임 없는 슬림 전면거울 + CubeCamera 반사 유지)
           const mirrorG = new THREE.Group(), sideX = 8.714;
-          const mirrorCubeRT = new THREE.WebGLCubeRenderTarget(256, { format: THREE.RGBAFormat, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); mirrorCubeRT.texture.encoding = THREE.sRGBEncoding;
-          const mirrorCubeCam = new THREE.CubeCamera(0.05, 40, mirrorCubeRT); mirrorCubeCam.position.set(sideX + 0.04, h / 2, 1.15); scene.add(mirrorCubeCam);
-          const mirrorMat = new THREE.MeshStandardMaterial({ color: 0xf5f8fa, roughness: 0.03, metalness: 0.96, envMap: mirrorCubeRT.texture, envMapIntensity: 1.1 });
-          addBox(mirrorG, 0.028, h, 0.30, MAT.oak, sideX, h / 2, 1.15); const mirrorGlassMesh = addBox(mirrorG, 0.012, h - 0.08, 0.24, mirrorMat, sideX + 0.018, h / 2, 1.15, true); mirrorGlassMesh.userData.noXray = true;
-          registerClickable(mirrorG, { zone: '매장 상단 라인', name: '전면거울 (원단장 A-6 측면)', size: '300 × 28 × 2,400 mm', desc: '원단장 A-6 측면에 부착된 원목 프레임 전면거울' });
-          return () => { const prevVis = mirrorGlassMesh.visible, prevHotspots = hotspotObjects.map((h) => h.visible); mirrorGlassMesh.visible = false; hotspotObjects.forEach((h) => { h.visible = false; }); mirrorCubeCam.update(renderer, scene); mirrorGlassMesh.visible = prevVis; hotspotObjects.forEach((h, idx) => { h.visible = prevHotspots[idx]; }); };
+          const mirrorCubeRT = new THREE.WebGLCubeRenderTarget(128, { format: THREE.RGBAFormat, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
+          mirrorCubeRT.texture.encoding = THREE.sRGBEncoding;
+          const mirrorCubeCam = new THREE.CubeCamera(0.05, 40, mirrorCubeRT);
+          mirrorCubeCam.position.set(sideX + 0.04, panelH / 2, 1.15);
+          scene.add(mirrorCubeCam);
+          const mirrorMat = new THREE.MeshStandardMaterial({ color: 0xc8d2dc, roughness: 0.04, metalness: 0.94, envMap: mirrorCubeRT.texture, envMapIntensity: 1.25 });
+          const mirrorGlassMesh = addBox(mirrorG, 0.012, panelH, 0.30, mirrorMat, sideX + 0.002, panelH / 2, 1.15, true);
+          mirrorGlassMesh.userData.noXray = true;
+          const backMat = new THREE.MeshStandardMaterial({ color: 0xb0b7bf, roughness: 0.5, metalness: 0.4 });
+          addBox(mirrorG, 0.004, panelH, 0.30, backMat, sideX - 0.006, panelH / 2, 1.15, true);
+          registerClickable(mirrorG, { zone: '매장 상단 라인', name: '전면거울 (원단장 A-6 측면)', size: '300 × 28 × 2,400 mm', desc: '프레임 없는 슬림 전면거울' });
+          pantryWallFurnitureObjects.push(mirrorG);
+
+          return () => {
+            const prevVis = mirrorGlassMesh.visible, prevHotspots = hotspotObjects.map((hs) => hs.visible);
+            mirrorGlassMesh.visible = false;
+            hotspotObjects.forEach((hs) => { hs.visible = false; });
+            mirrorCubeCam.update(renderer, scene);
+            mirrorGlassMesh.visible = prevVis;
+            hotspotObjects.forEach((hs, idx) => { hs.visible = prevHotspots[idx]; });
+          };
         }
         function buildWindowTable() {
           const g = new THREE.Group(), wZ = 1.20, dX = 0.30, h = 0.80, cx = ROOM_W - dX / 2, cz = wZ / 2;
@@ -886,10 +1183,43 @@
           propObjects.push(addBox(g, 0.16, 0.018, 0.22, VIVID_MATS[3], cx, h + 0.009, cz - 0.02));
           propObjects.push(addBox(g, 0.14, 0.018, 0.20, VIVID_MATS[1], cx + 0.01, h + 0.027, cz));
           propObjects.push(addCyl(g, 0.035, 0.032, 0.085, 14, MAT.deepGreen, cx - 0.02, h + 0.0425, cz + 0.28, 0, 0, 0, true));
-          const royChair1 = createRoyFabricChair(9.18, 0.28, Math.PI / 2), royChair2 = createRoyFabricChair(9.18, 0.92, Math.PI / 2);
-          registerChairToggle(royChair1, 0.24, 0, 'window'); registerChairToggle(royChair2, 0.24, 0, 'window');
-          propObjects.push(royChair1, royChair2); scene.add(royChair1, royChair2);
-          registerClickable(g, { zone: '우측 통창 존', name: '테이블 (통창 밀착)', size: '1,200 × 300 × 800 mm', desc: '우측 전면 통창 안쪽 밀착 상담·휴게 테이블 + C4780 로이 패브릭 체어(월넛) 2개' });
+
+          // 우측 통창 테이블용 원형 스툴 (높이 520mm, 원목 좌판 + 매트 블랙 스틸 다리 & 원형 발걸이)
+          function createWindowStool(x, z) {
+            const sg = new THREE.Group();
+            const seatH = 0.52, seatT = 0.034, seatR = 0.16;
+            // 원목 원형 좌판
+            const seat = addCyl(sg, seatR, seatR, seatT, 20, MAT.oakLight, 0, seatH - seatT / 2, 0, 0, 0, 0, true);
+            seat.receiveShadow = true;
+            // 좌판 하부 지지 링
+            addCyl(sg, seatR * 0.72, seatR * 0.72, 0.014, 16, MAT.darkMetal, 0, seatH - seatT - 0.007, 0);
+            // 살짝 벌어진 스틸 4다리
+            const topR = 0.105, botR = 0.15;
+            for (let i = 0; i < 4; i++) {
+              const ang = (i * Math.PI) / 2 + Math.PI / 4;
+              const topP = new THREE.Vector3(Math.cos(ang) * topR, seatH - seatT - 0.006, Math.sin(ang) * topR);
+              const botP = new THREE.Vector3(Math.cos(ang) * botR, 0.004, Math.sin(ang) * botR);
+              const dir = new THREE.Vector3().subVectors(topP, botP);
+              const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.0085, dir.length(), 8), MAT.darkMetal);
+              leg.position.copy(botP).addScaledVector(dir, 0.5);
+              leg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+              leg.castShadow = leg.receiveShadow = true;
+              sg.add(leg);
+            }
+            // 원형 발걸이 링
+            const footRing = new THREE.Mesh(new THREE.TorusGeometry(0.132, 0.0065, 8, 24), MAT.darkMetal);
+            footRing.rotation.x = Math.PI / 2;
+            footRing.position.y = 0.17;
+            sg.add(footRing);
+
+            sg.position.set(x, 0, z);
+            return sg;
+          }
+
+          const stool1 = createWindowStool(9.18, 0.28), stool2 = createWindowStool(9.18, 0.92);
+          registerChairToggle(stool1, 0.24, 0, 'window'); registerChairToggle(stool2, 0.24, 0, 'window');
+          propObjects.push(stool1, stool2); scene.add(stool1, stool2);
+          registerClickable(g, { zone: '우측 통창 존', name: '테이블 (통창 밀착)', size: '1,200 × 300 × 800 mm', desc: '우측 전면 통창 안쪽 밀착 상담·휴게 테이블 + 원목 원형 스툴 2개' });
         }
 
         function buildBookcaseAndCounter() {
@@ -1277,17 +1607,62 @@
           propObjects.push(addBox(bookG, 0.123, 0.018, 0.153, whiteBoxMat, bx, tier4Y + 0.076, bz + 0.40));
 
           registerClickable(bookG, { zone: '매장 상단 라인', name: '클래스 DP장', size: '1,200 × 200 × 2,400 mm', desc: '상단 파시아 150 + 오픈 4단 간접조명 진열 1,350 (클래스 키트 12종 & 오브제) + 하부 양개문 900' });
+          pantryWallFurnitureObjects.push(bookG);
 
-          // 카운터 (1,600 x 600 x 900 mm)
-          const cntG = new THREE.Group(), cx = 4.65, cw = 0.60, cd = 1.60, ch = 0.90;
-          addBox(cntG, cw, ch, cd, MAT.oak, cx, ch / 2, 1.80);
-          addBox(cntG, cw + 0.04, 0.036, cd + 0.04, MAT.oakLight, cx, ch + 0.018, 1.80);
-          // 포스기 (모니터 + 본체 + 스탠드)
-          addBox(cntG, 0.22, 0.04, 0.30, MAT.posBlack, cx - 0.02, ch + 0.056, 2.02);
-          addBox(cntG, 0.06, 0.16, 0.06, MAT.posBlack, cx - 0.02, ch + 0.14, 2.02);
-          addBox(cntG, 0.03, 0.22, 0.32, MAT.posBlack, cx - 0.02, ch + 0.26, 2.02);
-          addBox(cntG, 0.01, 0.18, 0.28, MAT.posScreen, cx + 0.001, ch + 0.26, 2.02, true);
-          registerClickable(cntG, { zone: '카운터', name: '카운터 (포스기 포함)', size: '1,600 × 600 × 900 mm', desc: '오크 원목 카운터 + POS 모니터 + 루모바텐 PU 가죽 바텐의자 2개' });
+          // 카운터 (1,600 x 600 x 900 mm) - 좌측(Z=1.30~1.90) 600mm 오픈 좌석 + 우측(Z=1.90~2.90) 1,000mm 수납장
+const cntG = new THREE.Group();
+const cx = 4.80, cw = 0.60, cd = 1.60, ch = 0.90, czCnt = 2.10; // Z = 1.30 ~ 2.90
+const panelT = 0.018;
+const topT = 0.036;
+
+// 상판 (1,600 x 600 x 36 mm)
+addBox(cntG, cw + 0.04, topT, cd + 0.04, MAT.oakLight, cx, ch + topT / 2, czCnt);
+
+// 1. 오픈 좌석 공간 (600mm: Z = 1.30 ~ 1.90, 카운터장 앞면 밀착)
+const seatEndZ = czCnt - cd / 2 + panelT / 2; // Z = 1.309 (카운터장 쪽 끝단 가림판)
+const legPanelX = cx - cw / 2 + panelT / 2;   // 안쪽 측판 가림판
+const seatCenterZ = czCnt - cd / 2 + 0.30;    // 1.60
+addBox(cntG, cw, ch, panelT, MAT.oak, cx, ch / 2, seatEndZ);
+addBox(cntG, panelT, ch, 0.60, MAT.oak, legPanelX, ch / 2, seatCenterZ);
+
+// 2. 수납장 (1,000mm: Z = 1.90 ~ 2.90, 중심 2.40)
+const cabW = 1.00;
+const cabCz = czCnt + cd / 2 - cabW / 2; // 2.40
+const drawerH = 0.20;
+const doorH = ch - drawerH; // 0.70
+
+// 수납장 몸통 (측판과의 Z-fighting 방지를 위해 내부 통박스 폭 cw - panelT * 2 적용)
+addBox(cntG, cw - panelT * 2, ch, cabW, MAT.oakDark, cx, ch / 2, cabCz);
+addBox(cntG, panelT, ch, cabW, MAT.oak, cx + cw / 2 - panelT / 2, ch / 2, cabCz);
+addBox(cntG, panelT, ch, cabW, MAT.oak, cx - cw / 2 + panelT / 2, ch / 2, cabCz);
+
+          // 정면(+X 방향: 매장 안쪽) 상단 서랍 2개(200) + 하단 양개문 2짝(700)
+          const frontX = cx + cw / 2 + 0.004;
+          const handleX = cx + cw / 2 + 0.018;
+          const halfCabW = cabW / 2 - 0.004;
+
+          [-cabW / 4, cabW / 4].forEach((oz) => {
+            addBox(cntG, panelT, drawerH - 0.008, halfCabW, MAT.oakLight, frontX, ch - drawerH / 2, cabCz + oz);
+            addBox(cntG, 0.014, 0.014, 0.12, MAT.brass, handleX, ch - drawerH / 2, cabCz + oz);
+            addBox(cntG, panelT, doorH - 0.008, halfCabW, MAT.oakLight, frontX, doorH / 2, cabCz + oz);
+          });
+          [-0.035, 0.035].forEach((oz) => {
+            addBox(cntG, 0.014, 0.14, 0.014, MAT.brass, handleX, doorH / 2 + 0.12, cabCz + oz);
+          });
+
+          registerClickable(cntG, {
+            zone: '카운터',
+            name: '카운터 (포스기 포함)',
+            size: '1,600 × 600 × 900 mm',
+            desc: '카운터장 측 600mm 오픈 좌석 공간 + 바깥쪽 1,000mm 수납장(상단 서랍 2개 200 · 하단 양개문 700)'
+          });
+          pantryWallFurnitureObjects.push(cntG);
+
+          // 포스기 (수납장 상판 위, cabCz = 2.40)
+          addBox(cntG, 0.22, 0.04, 0.30, MAT.posBlack, cx - 0.02, ch + topT + 0.02, cabCz);
+          addBox(cntG, 0.06, 0.16, 0.06, MAT.posBlack, cx - 0.02, ch + topT + 0.10, cabCz);
+          addBox(cntG, 0.03, 0.22, 0.32, MAT.posBlack, cx - 0.02, ch + topT + 0.22, cabCz);
+          addBox(cntG, 0.01, 0.18, 0.28, MAT.posScreen, cx + 0.001, ch + topT + 0.22, cabCz, true);
 
           // 루모바텐 PU 가죽 바텐의자 재질 (완전 불투명)
           const matStoolBrown = new THREE.MeshStandardMaterial({ color: 0x3d2817, roughness: 0.62, metalness: 0.05, transparent: false, opacity: 1.0, depthWrite: true, side: THREE.DoubleSide });
@@ -1338,7 +1713,7 @@
             g.add(plate);
 
             // 도톰한 원형 좌판 쿠션 + 하단 파이핑 테두리
-            const seatPadGeo = new THREE.SphereGeometry(0.205, 32, 18);
+            const seatPadGeo = new THREE.SphereGeometry(0.205, 20, 12);
             const spPos = seatPadGeo.attributes.position;
             for (let i = 0; i < spPos.count; i++) {
               const vx = spPos.getX(i), vy = spPos.getY(i), vz = spPos.getZ(i);
@@ -1359,7 +1734,7 @@
 
             // 일체형 U자 배럴 등받이/팔걸이 로프트 (+10% 높이, 이음새 없는 closed-end, welded seam normals)
             const barrelGroup = new THREE.Group();
-            const uSegs = 80, vSegs = 32;
+            const uSegs = 44, vSegs = 16;
             const startAng = Math.PI * 0.02, endAng = Math.PI - startAng;
             const positions = [], indices = [];
             for (let iu = 0; iu <= uSegs; iu++) {
@@ -1395,6 +1770,16 @@
         }
 
         function buildCenterIsland() {
+          const islandSet = new THREE.Group();
+          islandSet.position.x = -0.075; // 카운터(5.10)~외측통창(9.80) 정중앙 배치 (좌·우 여백 1,025mm 균등)
+          scene.add(islandSet);
+          const registerIsland = (group, spec) => {
+            group.userData.spec = spec;
+            clickableObjects.push(group);
+            islandSet.add(group);
+            return group;
+          };
+
           const cz = 2.75, threadG = new THREE.Group(), threadLocal = new THREE.Group(), tW = 0.90, tD = 0.30, pT = 0.018, sT = 0.014, bT = 0.009, iW = tW - 2 * pT;
           const upperPalette11 = [0x242424, 0xeae6df, 0xa63a35, 0xcc723c, 0x5d8751, 0x608ab5, 0x2d416e, 0x683f85, 0xb89336, 0xb8a3c4, 0xd6909c];
           const coneTop13 = [0x1a243d, 0x8f2027, 0xe5dfcc, 0xd9b841, 0xe8d778, 0xebe7db, 0x6b442a, 0xb36835, 0x40291b, 0x2d736e, 0x236647, 0x439644, 0x563270];
@@ -1424,7 +1809,7 @@
             }
           }
           threadLocal.rotation.y = -Math.PI / 2; threadLocal.position.set(6.35, 0, cz); threadG.add(threadLocal);
-          registerClickable(threadG, { zone: '중앙 아일랜드', name: '실진열장', size: '900 × 300 × 1,500 mm', desc: '상단 13단(아크릴창·11칸) 900 + 중단 오버록 콘 2단 300 + 하단 서랍 2통 300' });
+          registerIsland(threadG, { zone: '중앙 아일랜드', name: '실진열장', size: '900 × 300 × 1,500 mm', desc: '상단 13단(아크릴창·11칸) 900 + 중단 오버록 콘 2단 300 + 하단 서랍 2통 300' });
 
           [{ name: '부자재장 B-2 (1500 부자재장 · 원단장 측)', zc: cz - 0.225, fd: -1 }, { name: '부자재장 B-1 (1500 부자재장 · 부자재장A 측)', zc: cz + 0.225, fd: 1 }].forEach((side, sIdx) => {
             const g = new THREE.Group(), bx = 7.25, bw = 1.50, bd = 0.45, bh = 1.50, fasciaH = 0.15, { zc, fd } = side;
@@ -1433,379 +1818,75 @@
             const pegZ = zc - fd * (bd / 2 - 0.025); addBox(g, bw - 0.036, 1.05, 0.018, MAT.pegboard, bx, 0.825, pegZ); addBox(g, bw - 0.036, fasciaH, 0.018, MAT.oak, bx, bh - fasciaH / 2, zc + fd * (bd / 2 - 0.009));
             addBox(g, bw - 0.08, 0.016, 0.028, MAT.ledBarBright, bx, bh - fasciaH - 0.008, zc + fd * (bd / 2 - 0.05), true); addGlowWash(g, bw - 0.08, 0.96, bx, 0.84, pegZ + fd * 0.014, 0, fd === 1 ? 0 : Math.PI, 0);
             for (let r = 0; r < 3; r++) for (let c = 0; c < 7; c++) if ((r + c + sIdx) % 6 !== 0) propObjects.push(addBox(g, 0.11, 0.14, 0.028, VIVID_MATS[(sIdx * 5 + r * 3 + c) % VIVID_MATS.length], 6.64 + c * 0.20, 0.49 + r * 0.30, pegZ + fd * 0.045));
-            registerClickable(g, { zone: '중앙 아일랜드', name: side.name, size: '1,500 × 450 × 1,500 mm', desc: '하단 서랍 300 + 타공판 진열 1,050 + 상단 타이틀·간접등 150 (양면 등맞댐)' });
+            registerIsland(g, { zone: '중앙 아일랜드', name: side.name, size: '1,500 × 450 × 1,500 mm', desc: '하단 서랍 300 + 타공판 진열 1,050 + 상단 타이틀·간접등 150 (양면 등맞댐)' });
           });
 
-          const houseG = new THREE.Group(), partW = 0.90, partH = 1.95, partWallH = 1.50, partD = 0.018, baseD = 0.70, baseT = 0.018;
-          const shape = new THREE.Shape(); shape.moveTo(-partW / 2, 0); shape.lineTo(partW / 2, 0); shape.lineTo(partW / 2, partWallH); shape.lineTo(0, partH); shape.lineTo(-partW / 2, partWallH); shape.closePath();
-          const extrudeGeo = new THREE.ExtrudeGeometry(shape, { depth: partD, bevelEnabled: false }); extrudeGeo.rotateY(Math.PI / 2);
-          const houseMesh = new THREE.Mesh(extrudeGeo, MAT.oak); houseMesh.position.set(8.00, 0, cz); houseMesh.castShadow = houseMesh.receiveShadow = true; houseG.add(houseMesh);
-          addBox(houseG, baseD - partD, baseT, partW, MAT.oak, 8.00 + partD + (baseD - partD) / 2, baseT / 2, cz);
-          registerClickable(houseG, { zone: '중앙 아일랜드', name: '하우스 파티션', size: '900 × 18 × 1,950 mm', desc: '벽 처마 1,500 + 박공 지붕 450 = 1,950mm · 하부 베이스판(900×700×18mm)' });
-
-          const acrylicMat = new THREE.MeshPhysicalMaterial({ color: 0xeef6f9, transparent: true, opacity: 0.34, roughness: 0.08, metalness: 0.05, depthWrite: false });
-          function createAcrylicSign(modelName, spec1, spec2, priceStr) {
-            const g = new THREE.Group(), frameW = 0.115, frameH = 0.165;
-            const tex = makeCanvasTex(256, 360, (ctx) => {
-              ctx.fillStyle = '#f8f6f2'; ctx.fillRect(0, 0, 256, 360); ctx.fillStyle = '#0f4c4c'; ctx.fillRect(0, 0, 256, 98);
-              ctx.fillStyle = '#cfe5df'; ctx.font = 'bold 14px "Noto Sans KR", sans-serif'; ctx.textAlign = 'center'; ctx.fillText('SEWING FACTORY DP', 128, 32);
-              ctx.fillStyle = '#ffffff'; ctx.font = 'bold 26px "Noto Sans KR", sans-serif'; ctx.fillText(modelName, 128, 72);
-              ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#d1d5db'; ctx.lineWidth = 2; ctx.fillRect(18, 118, 220, 116); ctx.strokeRect(18, 118, 220, 116);
-              ctx.fillStyle = '#374151'; ctx.font = '600 15px "Noto Sans KR", sans-serif'; ctx.fillText('주요 스펙', 128, 146);
-              ctx.fillStyle = '#1f2937'; ctx.font = '500 16px "Noto Sans KR", sans-serif'; ctx.fillText(spec1, 128, 180); ctx.fillText(spec2, 128, 210);
-              ctx.fillStyle = '#6b7280'; ctx.font = '600 14px "Noto Sans KR", sans-serif'; ctx.textAlign = 'left'; ctx.fillText('판매가', 22, 274);
-              ctx.fillStyle = '#c83e2b'; ctx.font = 'bold 34px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(priceStr, 128, 318);
+          // DP박스 2종 (A: 후면 상단 900x450x1,000, B: 전면 하단 900x400x700) - 하우스 파티션 제외
+          function createDpNameTagTex(modelName, subText, priceText) {
+            return makeCanvasTex(256, 192, (ctx) => {
+              ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 256, 192);
+              ctx.strokeStyle = '#2e4438'; ctx.lineWidth = 6; ctx.strokeRect(3, 3, 250, 186);
+              ctx.fillStyle = '#2e4438'; ctx.fillRect(0, 0, 256, 52);
+              ctx.fillStyle = '#ffffff'; ctx.font = 'bold 26px "Noto Sans KR", sans-serif'; ctx.textAlign = 'center';
+              ctx.fillText(modelName, 128, 36);
+              ctx.fillStyle = '#555555'; ctx.font = 'bold 18px "Noto Sans KR", sans-serif';
+              ctx.fillText(subText, 128, 96);
+              ctx.strokeStyle = '#e0e0e0'; ctx.lineWidth = 2;
+              ctx.beginPath(); ctx.moveTo(28, 118); ctx.lineTo(228, 118); ctx.stroke();
+              ctx.fillStyle = '#1f2933'; ctx.font = 'bold 28px Inter, sans-serif';
+              ctx.fillText(priceText, 128, 160);
             });
-            const b1 = addBox(g, frameW + 0.012, 0.005, 0.055, acrylicMat, 0, 0.0025, 0, true), b2 = addBox(g, frameW + 0.01, frameH + 0.01, 0.006, acrylicMat, 0, 0.005 + (frameH + 0.01) / 2, 0, true);
-            b1.userData.noXray = true; b2.userData.noXray = true; const card = new THREE.Mesh(new THREE.PlaneGeometry(frameW, frameH), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide })); card.position.set(0, 0.005 + (frameH + 0.01) / 2, 0.004); g.add(card); propObjects.push(g); return g;
           }
-          const dpABW = 0.40 - partD, dpABX = 8.00 + partD + dpABW / 2;
-          function createDpMachineMaterials() {
-            return {
-              body: new THREE.MeshStandardMaterial({ color: 0xf7f7f5, roughness: 0.32, metalness: 0.04, transparent: false, opacity: 1.0, depthWrite: true }),
-              bodySub: new THREE.MeshStandardMaterial({ color: 0xeaecee, roughness: 0.38, metalness: 0.05, transparent: false, opacity: 1.0, depthWrite: true }),
-              metal: new THREE.MeshStandardMaterial({ color: 0xc2c8d1, roughness: 0.25, metalness: 0.84, transparent: false, opacity: 1.0, depthWrite: true }),
-              dark: new THREE.MeshStandardMaterial({ color: 0x3b4048, roughness: 0.35, metalness: 0.65, transparent: false, opacity: 1.0, depthWrite: true }),
-              slot: new THREE.MeshStandardMaterial({ color: 0x1e2229, roughness: 0.65, metalness: 0.2, transparent: false, opacity: 1.0, depthWrite: true }),
-              lavender: new THREE.MeshStandardMaterial({ color: 0xaab4dc, roughness: 0.34, metalness: 0.12, transparent: false, opacity: 1.0, depthWrite: true }),
-              screen: new THREE.MeshStandardMaterial({ color: 0xc8d3e3, roughness: 0.3, metalness: 0.05, transparent: false, opacity: 1.0, depthWrite: true })
-            };
-          }
-          function buildDpSewingMachine(type) {
+          function createAcrylicStand(modelName, subText, priceText) {
             const g = new THREE.Group();
-            const m = createDpMachineMaterials();
-            // 둥근 모서리/베벨 본체용 경량 헬퍼 (X/Y/Z 중심 정렬)
-            const createRoundedBox = (w, h, d, r = 0.012, bevel = 0.005) => {
-              const rad = Math.min(r, w * 0.25, h * 0.25);
-              const bev = Math.min(bevel, rad * 0.75, d * 0.25);
-              const iw = Math.max(0.002, w - bev * 2);
-              const ih = Math.max(0.002, h - bev * 2);
-              const id = Math.max(0.002, d - bev * 2);
-              const cr = Math.min(rad, iw * 0.45, ih * 0.45);
-              const hw = iw / 2, hh = ih / 2;
-              const shape = new THREE.Shape();
-              shape.moveTo(-hw + cr, -hh);
-              shape.lineTo(hw - cr, -hh);
-              shape.quadraticCurveTo(hw, -hh, hw, -hh + cr);
-              shape.lineTo(hw, hh - cr);
-              shape.quadraticCurveTo(hw, hh, hw - cr, hh);
-              shape.lineTo(-hw + cr, hh);
-              shape.quadraticCurveTo(-hw, hh, -hw, hh - cr);
-              shape.lineTo(-hw, -hh + cr);
-              shape.quadraticCurveTo(-hw, -hh, -hw + cr, -hh);
-              const geo = new THREE.ExtrudeGeometry(shape, {
-                depth: id,
-                bevelEnabled: true,
-                bevelSegments: 4,
-                steps: 1,
-                bevelSize: bev,
-                bevelThickness: bev,
-                curveSegments: 6
-              });
-              geo.translate(0, 0, -id / 2);
-              geo.computeVertexNormals();
-              return geo;
-            };
-            const addRoundedBody = (w, h, d, mat, x, y, z, r = 0.012, bevel = 0.005) => {
-              const mesh = new THREE.Mesh(createRoundedBox(w, h, d, r, bevel), mat);
-              mesh.position.set(x, y, z);
-              mesh.castShadow = true;
-              mesh.receiveShadow = true;
-              g.add(mesh);
-              return mesh;
-            };
-            if (type === 'A') {
-              // Airflow 3000 오버록: 둥근 사출 성형 본체 + 4열 장력 다이얼 슬롯, 텔레스코픽 실걸이대, 우측 핸드휠, 좌측 스텝 베드, 웨이브 도트 패턴
-              addRoundedBody(0.28, 0.056, 0.21, m.body, 0.01, 0.028, 0, 0.012, 0.005);
-              addBox(g, 0.282, 0.004, 0.212, m.bodySub, 0.01, 0.016, 0, true); // 하단 트림 심 라인
-              addRoundedBody(0.115, 0.044, 0.19, m.bodySub, -0.09, 0.036, 0.005, 0.010, 0.004);
-              addRoundedBody(0.165, 0.172, 0.19, m.body, 0.068, 0.142, 0, 0.016, 0.006);
-              addRoundedBody(0.245, 0.105, 0.175, m.body, 0.015, 0.222, -0.002, 0.016, 0.006);
-
-              // 전면 우측 커버 웨이브 도트 패턴 CanvasTexture
-              const dotTex = makeCanvasTex(256, 256, (ctx, w, h) => {
-                ctx.fillStyle = '#f7f7f5';
-                ctx.fillRect(0, 0, w, h);
-                const cx = w * 0.44, cy = h * 0.48;
-                for (let ring = 1; ring <= 8; ring++) {
-                  const r = ring * 13, count = ring * 6 + 6;
-                  for (let k = 0; k < count; k++) {
-                    const ang = (k / count) * Math.PI * 1.5 - Math.PI * 0.98;
-                    ctx.fillStyle = `rgba(116, 134, 154, ${(0.58 - ring * 0.05).toFixed(2)})`;
-                    ctx.beginPath();
-                    ctx.arc(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r, Math.max(1.2, 3.1 - ring * 0.26), 0, Math.PI * 2);
-                    ctx.fill();
-                  }
-                }
-                ctx.fillStyle = '#205ea6';
-                ctx.font = 'italic bold 20px Inter, sans-serif';
-                ctx.fillText('AIRFLOW', Math.round(w * 0.22), Math.round(h * 0.79));
-                ctx.fillStyle = '#4e78a6';
-                ctx.font = 'bold 13px Inter, sans-serif';
-                ctx.fillText('3000', Math.round(w * 0.67), Math.round(h * 0.87));
-              });
-              const dotPlane = new THREE.Mesh(
-                new THREE.PlaneGeometry(0.145, 0.145),
-                new THREE.MeshStandardMaterial({ map: dotTex, color: 0xffffff, roughness: 0.34, metalness: 0.04, transparent: false, opacity: 1.0, depthWrite: true })
-              );
-              dotPlane.position.set(0.068, 0.130, 0.096);
-              g.add(dotPlane);
-
-              // 4개 수직 장력 다이얼 리세스 채널 및 드럼 휠
-              const dialCols = [0xe0b03b, 0x389e64, 0x2f6db5, 0xd94848];
-              for (let i = 0; i < 4; i++) {
-                const dx = 0.005 + i * 0.030;
-                addBox(g, 0.016, 0.072, 0.012, m.slot, dx, 0.222, 0.088, true);
-                addCyl(g, 0.009, 0.009, 0.016, 12, m.dark, dx, 0.246, 0.091, Math.PI / 2);
-                addCyl(g, 0.0092, 0.0092, 0.003, 12, new THREE.MeshStandardMaterial({ color: dialCols[i], roughness: 0.4, transparent: false, opacity: 1.0, depthWrite: true }), dx, 0.246, 0.098, Math.PI / 2);
-              }
-
-              // 좌측 노루발/바늘대 디테일
-              addBox(g, 0.056, 0.006, 0.056, m.metal, -0.072, 0.061, 0.022, true);
-              addCyl(g, 0.0038, 0.0038, 0.088, 8, m.metal, -0.072, 0.112, 0.022);
-              addBox(g, 0.018, 0.015, 0.022, m.dark, -0.072, 0.074, 0.022, true);
-
-              // 우측 핸드휠
-              addCyl(g, 0.038, 0.038, 0.028, 16, m.bodySub, 0.165, 0.092, 0.01, 0, 0, Math.PI / 2);
-              addCyl(g, 0.026, 0.026, 0.031, 14, m.body, 0.166, 0.092, 0.01, 0, 0, Math.PI / 2);
-
-              // 중앙 텔레스코픽 실걸이대 + 수평 T-바 + 4개 아일릿 루프
-              addCyl(g, 0.006, 0.007, 0.26, 10, m.metal, 0.02, 0.39, -0.072);
-              addBox(g, 0.26, 0.011, 0.016, m.metal, 0.02, 0.52, -0.072, true);
-              for (let k = 0; k < 4; k++) {
-                const eye = new THREE.Mesh(new THREE.TorusGeometry(0.006, 0.0018, 6, 10), m.dark);
-                eye.position.set(-0.07 + k * 0.06, 0.518, -0.063);
-                g.add(eye);
-              }
-            } else if (type === 'B') {
-              // A-150 전자미싱: 둥근 사출 성형 본체 + 넓은 평판 프리암 베드, 우측 LCD 패널 & 4x5 버튼 그리드, 전면 슬라이더 및 원형 조작 버튼
-              addRoundedBody(0.368, 0.068, 0.168, m.body, 0, 0.034, 0, 0.014, 0.005);
-              addBox(g, 0.003, 0.069, 0.170, m.bodySub, -0.062, 0.034, 0, true); // 프리암 베드 심 라인
-              addRoundedBody(0.122, 0.215, 0.156, m.body, 0.123, 0.165, -0.004, 0.016, 0.006);
-              addRoundedBody(0.186, 0.088, 0.136, m.body, -0.01, 0.228, -0.004, 0.014, 0.005);
-              addRoundedBody(0.096, 0.125, 0.142, m.body, -0.115, 0.210, -0.002, 0.016, 0.006);
-
-              // 우측 리세스 LCD 패널 CanvasTexture (스티치 미리보기 + 텍스트 + 4x5 키패드)
-              const a150Tex = makeCanvasTex(256, 320, (ctx, w, h) => {
-                ctx.fillStyle = '#cfd4da';
-                ctx.fillRect(0, 0, w, h);
-                ctx.fillStyle = '#f6f7f8';
-                ctx.fillRect(8, 8, w - 16, h - 24);
-                ctx.fillStyle = '#323740';
-                ctx.font = '600 15px Inter, sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillText('innov-is', w / 2, 30);
-                // LCD 스크린
-                ctx.fillStyle = '#c8d3e3';
-                ctx.fillRect(26, 42, w - 52, 76);
-                ctx.strokeStyle = '#8b95a6';
-                ctx.lineWidth = 3;
-                ctx.strokeRect(26, 42, w - 52, 76);
-                ctx.fillStyle = '#242b38';
-                ctx.font = 'bold 18px Inter, sans-serif';
-                ctx.textAlign = 'left';
-                ctx.fillText('01', 36, 66);
-                ctx.font = '600 11px Inter, sans-serif';
-                ctx.fillText('J', w - 44, 64);
-                ctx.strokeStyle = '#242b38';
-                ctx.lineWidth = 2;
-                ctx.setLineDash([5, 3]);
-                ctx.beginPath();
-                ctx.moveTo(36, 84);
-                ctx.lineTo(w - 36, 84);
-                ctx.stroke();
-                ctx.setLineDash([]);
-                ctx.font = 'bold 12px Inter, sans-serif';
-                ctx.fillText('0.0mm  2.5mm', 36, 108);
-                // 4x5 키패드 버튼 그리드
-                const sx = 28, sy = 136, cw = 36, ch = 28, gap = 5;
-                for (let r = 0; r < 4; r++) {
-                  for (let c = 0; c < 5; c++) {
-                    const bx = sx + c * (cw + gap), by = sy + r * (ch + gap);
-                    const isOk = (r === 3 && c === 3);
-                    ctx.fillStyle = isOk ? '#252930' : ((r + c) % 3 === 0 ? '#ffffff' : '#e2e5ea');
-                    ctx.fillRect(bx, by, cw, ch);
-                    ctx.strokeStyle = '#b5bcc6';
-                    ctx.lineWidth = 1.5;
-                    ctx.strokeRect(bx, by, cw, ch);
-                    if (isOk) {
-                      ctx.fillStyle = '#ffffff';
-                      ctx.font = 'bold 10px Inter, sans-serif';
-                      ctx.textAlign = 'center';
-                      ctx.fillText('OK', bx + cw / 2, by + ch / 2 + 3.5);
-                    }
-                  }
-                }
-                ctx.fillStyle = '#4e5560';
-                ctx.font = 'bold 12px Inter, sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillText('A150', w / 2, h - 18);
-              });
-              const a150Plane = new THREE.Mesh(
-                new THREE.PlaneGeometry(0.106, 0.168),
-                new THREE.MeshStandardMaterial({ map: a150Tex, color: 0xffffff, roughness: 0.34, metalness: 0.04, transparent: false, opacity: 1.0, depthWrite: true })
-              );
-              a150Plane.position.set(0.123, 0.162, 0.075);
-              g.add(a150Plane);
-
-              // 전면 속도 조절 슬라이더 및 원형 버튼 (스타트/스톱, 후진, 바늘위치)
-              addBox(g, 0.046, 0.012, 0.008, m.bodySub, 0.024, 0.214, 0.066, true);
-              addBox(g, 0.012, 0.015, 0.011, m.dark, 0.016, 0.214, 0.069, true);
-              const startBtnMat = new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.38, transparent: false, opacity: 1.0, depthWrite: true });
-              [-0.056, -0.036, -0.016].forEach((bx, idx) => {
-                addCyl(g, 0.0062, 0.0062, 0.008, 12, idx === 0 ? startBtnMat : m.bodySub, bx, 0.214, 0.066, Math.PI / 2);
-              });
-
-              // 좌측 침판 & 바늘대, 우측 핸드휠, 상단 스풀 핀
-              addBox(g, 0.064, 0.005, 0.060, m.metal, -0.106, 0.070, 0.004, true);
-              addCyl(g, 0.0036, 0.0036, 0.092, 8, m.metal, -0.106, 0.118, 0.004);
-              addCyl(g, 0.038, 0.038, 0.026, 16, m.bodySub, 0.194, 0.205, -0.004, 0, 0, Math.PI / 2);
-              addCyl(g, 0.004, 0.004, 0.034, 8, m.metal, 0.11, 0.286, -0.02);
-            } else {
-              // NV2700 자수미싱: 둥근 사출 성형 본체 + 라벤더/페리윙클 스트라이프, 연두색 스타트 버튼, 컬러 LCD, 자수 유닛 & 후프
-              addRoundedBody(0.42, 0.062, 0.175, m.body, 0.03, 0.031, -0.01, 0.014, 0.005);
-              addRoundedBody(0.148, 0.205, 0.165, m.body, 0.165, 0.155, -0.012, 0.016, 0.006);
-              addRoundedBody(0.245, 0.088, 0.145, m.body, 0.005, 0.214, -0.012, 0.014, 0.005);
-              addRoundedBody(0.092, 0.120, 0.148, m.body, -0.112, 0.198, -0.010, 0.016, 0.006);
-              addBox(g, 0.39, 0.012, 0.010, m.lavender, 0.032, 0.236, 0.062, true);
-
-              // 시그니처 연두색 스타트/스톱 표시 버튼
-              const limeMat = new THREE.MeshStandardMaterial({ color: 0x84cc16, roughness: 0.32, metalness: 0.05, transparent: false, opacity: 1.0, depthWrite: true });
-              addCyl(g, 0.0075, 0.0075, 0.007, 12, limeMat, -0.072, 0.176, 0.066, Math.PI / 2);
-
-              // 플로럴 리스 공용 드로잉 헬퍼
-              const drawFloralWreath = (ctx, cx, cy, rx, ry, dotR) => {
-                ctx.strokeStyle = '#7aa887';
-                ctx.lineWidth = 3.5;
-                ctx.beginPath();
-                ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-                ctx.stroke();
-                const petalCols = ['#f29db2', '#f7cc78', '#9ec2f0', '#c3ace6', '#f2b191'];
-                for (let i = 0; i < 14; i++) {
-                  const ang = (i / 14) * Math.PI * 2;
-                  ctx.fillStyle = petalCols[i % petalCols.length];
-                  ctx.beginPath();
-                  ctx.arc(cx + Math.cos(ang) * rx, cy + Math.sin(ang) * ry, dotR, 0, Math.PI * 2);
-                  ctx.fill();
-                }
-              };
-
-              // 우측 컬러 터치 LCD + 하단 코너 플로럴 데칼 CanvasTexture
-              const embPanelTex = makeCanvasTex(320, 240, (ctx, w, h) => {
-                ctx.fillStyle = '#f5f7fa';
-                ctx.fillRect(0, 0, w, h);
-                // 좌측 하단 플로럴 코너 데칼
-                const floralCols = ['rgba(110,140,198,0.40)', 'rgba(150,174,220,0.32)', 'rgba(84,112,168,0.28)'];
-                for (let i = 0; i < 10; i++) {
-                  ctx.fillStyle = floralCols[i % floralCols.length];
-                  ctx.beginPath();
-                  ctx.arc(24 + Math.sin(i * 2.1) * 16, 130 + i * 10, 8 + (i % 3) * 3, 0, Math.PI * 2);
-                  ctx.fill();
-                }
-                ctx.fillStyle = '#363c4b';
-                ctx.font = '600 14px Inter, sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillText('innov-is', Math.round(w * 0.56), 24);
-                ctx.fillStyle = '#ebf0f8';
-                ctx.fillRect(54, 34, 238, 116);
-                ctx.strokeStyle = '#8f9db3';
-                ctx.lineWidth = 3;
-                ctx.strokeRect(54, 34, 238, 116);
-                drawFloralWreath(ctx, 180, 92, 38, 30, 4.5);
-                ctx.fillStyle = '#cbd6e8';
-                for (let i = 0; i < 4; i++) ctx.fillRect(64, 44 + i * 24, 22, 18);
-                for (let r = 0; r < 2; r++) {
-                  for (let c = 0; c < 4; c++) {
-                    ctx.fillStyle = '#e6eaf0';
-                    ctx.fillRect(92 + c * 42, 166 + r * 26, 34, 18);
-                    ctx.strokeStyle = '#b6bfd0';
-                    ctx.lineWidth = 1.5;
-                    ctx.strokeRect(92 + c * 42, 166 + r * 26, 34, 18);
-                  }
-                }
-              });
-              const embPanelPlane = new THREE.Mesh(
-                new THREE.PlaneGeometry(0.136, 0.128),
-                new THREE.MeshStandardMaterial({ map: embPanelTex, color: 0xffffff, roughness: 0.34, metalness: 0.04, transparent: false, opacity: 1.0, depthWrite: true })
-              );
-              embPanelPlane.position.set(0.165, 0.156, 0.072);
-              g.add(embPanelPlane);
-
-              // 좌측 확장 자수 유닛 캐리지 암
-              addRoundedBody(0.16, 0.052, 0.165, m.bodySub, -0.22, 0.026, -0.005, 0.012, 0.004);
-              addBox(g, 0.15, 0.006, 0.012, m.dark, -0.22, 0.053, 0.015, true);
-
-              // 직사각형 자수틀(후프) + 매칭 리스 모티브 원단 CanvasTexture
-              const hoopTex = makeCanvasTex(256, 256, (ctx, w, h) => {
-                ctx.fillStyle = '#fcfbf8';
-                ctx.fillRect(0, 0, w, h);
-                drawFloralWreath(ctx, w / 2, h / 2, 78, 64, 6.5);
-              });
-              const fabricPlane = new THREE.Mesh(
-                new THREE.PlaneGeometry(0.176, 0.128),
-                new THREE.MeshStandardMaterial({ map: hoopTex, color: 0xffffff, roughness: 0.85, transparent: false, opacity: 1.0, depthWrite: true })
-              );
-              fabricPlane.rotation.x = -Math.PI / 2;
-              fabricPlane.position.set(-0.042, 0.068, 0.025);
-              g.add(fabricPlane);
-
-              addBox(g, 0.19, 0.012, 0.010, m.metal, -0.042, 0.070, 0.093, true);
-              addBox(g, 0.19, 0.012, 0.010, m.metal, -0.042, 0.070, -0.043, true);
-              addBox(g, 0.010, 0.012, 0.145, m.metal, -0.134, 0.070, 0.025, true);
-              addBox(g, 0.010, 0.012, 0.145, m.metal, 0.050, 0.070, 0.025, true);
-
-              // 우측 핸드휠 & 상단 실 가이드
-              addCyl(g, 0.036, 0.036, 0.024, 16, m.bodySub, 0.246, 0.196, -0.012, 0, 0, Math.PI / 2);
-              addCyl(g, 0.004, 0.004, 0.030, 8, m.metal, 0.12, 0.272, -0.02);
-            }
-            g.visible = true;
-            g.traverse((c) => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } });
-            propObjects.push(g);
-            return g;
+            addBox(g, 0.11, 0.012, 0.045, new THREE.MeshStandardMaterial({ color: 0x2a231e, roughness: 0.6, metalness: 0.1 }), 0, 0.006, 0);
+            const cardMat = new THREE.MeshStandardMaterial({ map: createDpNameTagTex(modelName, subText, priceText), roughness: 0.35, metalness: 0.02 });
+            const sideMat = new THREE.MeshStandardMaterial({ color: 0xf4f4f2, roughness: 0.4 });
+            const card = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.08, 0.004), [sideMat, sideMat, sideMat, sideMat, cardMat, sideMat]);
+            card.position.set(0, 0.048, -0.006); card.rotation.x = -0.18; g.add(card);
+            propObjects.push(g); return g;
           }
-          [
-            {
-              name: 'DP박스 A',
-              type: 'A',
-              size: '400 × 400 × 1,200 mm',
-              bx: dpABX, bz: cz + 0.25, w: dpABW, h: 1.20, d: 0.40,
-              mx: dpABX - 0.02, mz: cz + 0.20,
-              sx: dpABX + 0.06, sz: cz + 0.37,
-              sign: ['Airflow3000', '바람으로 끼우는 루퍼실!', '완전자동 실끼우기', '₩2,380,000원'],
-              desc: '하우스 파티션 높은단 밀폐형 DP박스 · 부라더미싱 오버록 Airflow3000 AF3000 진열'
-            },
-            {
-              name: 'DP박스 B',
-              type: 'B',
-              size: '500 × 400 × 900 mm',
-              bx: dpABX, bz: cz - 0.20, w: dpABW, h: 0.90, d: 0.50,
-              mx: dpABX - 0.02, mz: cz - 0.25,
-              sx: dpABX + 0.06, sz: cz - 0.02,
-              sign: ['Innovis-A150', '이니셜 자수까지 150종 스티치', '사절기능 포함 · BEST', '₩980,000원'],
-              desc: '하우스 파티션 중간단 밀폐형 DP박스 · 부라더미싱 Innovis-A150 진열'
-            },
-            {
-              name: 'DP박스 C',
-              type: 'C',
-              size: '900 × 300 × 600 mm',
-              bx: 8.55, bz: cz, w: 0.30, h: 0.60, d: 0.90,
-              mx: 8.54, mz: cz - 0.05,
-              sx: 8.59, sz: cz + 0.31,
-              sign: ['NV2700', 'LED포인터 노루발 · 사절기능', 'WIFI 아트스피라 자수드로잉', '₩4,900,000원'],
-              desc: '하우스 파티션 전면 낮은단 밀폐형 DP박스 · 부라더자수미싱 NV2700 진열'
-            }
-          ].forEach((dp) => {
-            const g = new THREE.Group();
-            addBox(g, dp.w, dp.h, dp.d, MAT.oak, dp.bx, baseT + dp.h / 2, dp.bz);
-            const machine = buildDpSewingMachine(dp.type);
-            machine.position.set(dp.mx, baseT + dp.h, dp.mz);
-            machine.rotation.y = Math.PI / 2;
-            g.add(machine);
-            const sign = createAcrylicSign(...dp.sign);
-            sign.position.set(dp.sx, baseT + dp.h, dp.sz);
-            sign.rotation.y = Math.PI / 2;
-            g.add(sign);
-            registerClickable(g, { zone: '중앙 아일랜드', name: dp.name, size: dp.size, desc: dp.desc });
+
+          // DP박스 A (900 × 450 × 1,000 mm) - 후면 상단 + NV2700 자수미싱 & 아크릴 스탠드
+          const dpAG = new THREE.Group();
+          dpAG.position.set(8.225, 0, cz);
+          dpAG.rotation.y = Math.PI / 2;
+          addBox(dpAG, 0.90, 1.00, 0.45, MAT.oak, 0, 0.50, 0);
+          const nvMachine = createSewingMachine(false);
+          nvMachine.position.set(-0.02, 1.00, -0.055);
+          dpAG.add(nvMachine);
+          const standNV = createAcrylicStand('NV2700', '자수미싱', '₩4,900,000');
+          standNV.position.set(0.34, 1.00, 0.155);
+          dpAG.add(standNV);
+          registerIsland(dpAG, {
+            zone: '중앙 아일랜드',
+            name: 'DP박스 A',
+            size: '900 × 450 × 1,000 mm',
+            desc: '후면 상단 밀폐형 DP박스 · NV2700 자수미싱 & 아크릴 스탠드 진열'
+          });
+
+          // DP박스 B (900 × 400 × 700 mm) - 전면 하단 + Airflow3000 & A-150 & 아크릴 스탠드 2개
+          const dpBG = new THREE.Group();
+          dpBG.position.set(8.65, 0, cz);
+          dpBG.rotation.y = Math.PI / 2;
+          addBox(dpBG, 0.90, 0.70, 0.40, MAT.oak, 0, 0.35, 0);
+          const afMachine = createSewingMachine(true);
+          afMachine.position.set(-0.25, 0.70, -0.065);
+          dpBG.add(afMachine);
+          const standAF = createAcrylicStand('Airflow3000', '오버록 미싱', '₩2,380,000');
+          standAF.position.set(-0.23, 0.70, 0.145);
+          dpBG.add(standAF);
+          const a150Machine = createSewingMachine(false);
+          a150Machine.position.set(0.195, 0.70, -0.065);
+          dpBG.add(a150Machine);
+          const standA150 = createAcrylicStand('A-150', '전자미싱', '₩980,000');
+          standA150.position.set(0.21, 0.70, 0.145);
+          dpBG.add(standA150);
+          registerIsland(dpBG, {
+            zone: '중앙 아일랜드',
+            name: 'DP박스 B',
+            size: '900 × 400 × 700 mm',
+            desc: '전면 하단 밀폐형 DP박스 · Airflow3000 오버록 & A-150 전자미싱 진열'
           });
         }
 
@@ -1815,37 +1896,16 @@
           [-0.196, 0.196].forEach((ox) => { addBox(pantry, 0.382, 0.56, 0.018, MAT.oakLight, px + ox, 0.30, frontZ); addBox(pantry, 0.382, 0.28, 0.018, MAT.oakLight, px + ox, 0.75, frontZ); addBox(pantry, 0.382, 0.86, 0.018, MAT.oakLight, px + ox, 1.95, frontZ); });
           [['재활용', '#234739', 32, 0.196], ['일반쓰레기', '#475569', 26, -0.196]].forEach(([txt, bg, fs, ox]) => { const lbl = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.095), new THREE.MeshBasicMaterial({ map: createLabelTexture(txt, bg, '#ffffff', 192, 76, fs) })); lbl.rotation.y = Math.PI; lbl.position.set(px + ox, 0.75, zc - d / 2 - 0.016); pantry.add(lbl); });
           addBox(pantry, pw, 0.60, 0.02, MAT.oak, px, 1.20, ROOM_D - 0.01); [3.7125, 4.4875].forEach((x) => addBox(pantry, 0.025, 0.60, d, MAT.oak, x, 1.20, zc));
-          // 정수기 (coway) UI 교체 — 탕비장 오픈홈바 상판(y = 0.90) 위에 맞춤 스케일 배치
+          // 정수기 (coway)
           const purifierGroup = new THREE.Group();
           const bodyColor = '#e6dfd5';
           const outlineColor = 0x5c5349;
           const showOutline = true;
 
-          const bodyMat = new THREE.MeshStandardMaterial({
-            color: bodyColor,
-            roughness: 0.72,
-            metalness: 0.04,
-          });
-          const darkTrimMat = new THREE.MeshStandardMaterial({
-            color: '#2c2926',
-            roughness: 0.55,
-            metalness: 0.15,
-          });
-          const chromeMat = new THREE.MeshStandardMaterial({
-            color: '#d8dce0',
-            roughness: 0.22,
-            metalness: 0.88,
-          });
-          const portMetalMat = new THREE.MeshStandardMaterial({
-            color: '#b5b8ba',
-            roughness: 0.35,
-            metalness: 0.75,
-          });
-          const outlineMat = new THREE.LineBasicMaterial({
-            color: outlineColor,
-            transparent: true,
-            opacity: 0.65,
-          });
+          const bodyMat = new THREE.MeshStandardMaterial({ color: bodyColor, roughness: 0.72, metalness: 0.04 });
+          const darkTrimMat = new THREE.MeshStandardMaterial({ color: '#2c2926', roughness: 0.55, metalness: 0.15 });
+          const chromeMat = new THREE.MeshStandardMaterial({ color: '#d8dce0', roughness: 0.22, metalness: 0.88 });
+          const outlineMat = new THREE.LineBasicMaterial({ color: outlineColor, transparent: true, opacity: 0.65 });
 
           function addEdges(mesh, threshold = 22) {
             if (!showOutline) return;
@@ -1859,15 +1919,12 @@
             canvas.width = 512;
             canvas.height = 512;
             const ctx = canvas.getContext('2d');
-
             ctx.fillStyle = bodyColor;
             ctx.fillRect(0, 0, 512, 512);
-
             ctx.fillStyle = '#5c5852';
             ctx.font = 'bold 34px sans-serif';
             ctx.textAlign = 'left';
             ctx.fillText('coway', 48, 78);
-
             ctx.fillStyle = '#ffffff';
             ctx.shadowColor = 'rgba(255, 255, 255, 0.85)';
             ctx.shadowBlur = 10;
@@ -1875,91 +1932,43 @@
             ctx.textAlign = 'center';
             ctx.fillText('12:30', 256, 205);
             ctx.shadowBlur = 0;
-
             const labels = ['얼음물', '얼음', '온수', '정수', '냉수', '용량'];
-            const startX = 76;
-            const stepX = 72;
-            ctx.textAlign = 'center';
             ctx.strokeStyle = '#7b756c';
             ctx.fillStyle = '#7b756c';
             ctx.lineWidth = 2.5;
-
             labels.forEach((label, i) => {
-              const cx = startX + i * stepX;
-              const cy = 295;
-              ctx.beginPath();
-              ctx.arc(cx, cy, 11, 0, Math.PI * 2);
-              ctx.stroke();
-
-              ctx.font = '500 17px sans-serif';
-              ctx.fillText(label, cx, cy + 32);
+              const cx = 76 + i * 72, cy = 295;
+              ctx.beginPath(); ctx.arc(cx, cy, 11, 0, Math.PI * 2); ctx.stroke();
+              ctx.font = '500 17px sans-serif'; ctx.fillText(label, cx, cy + 32);
             });
-
-            const hx = 256;
-            const hy = 420;
-            const r = 24;
-            ctx.strokeStyle = '#ffffff';
-            ctx.shadowColor = 'rgba(255, 255, 255, 0.8)';
-            ctx.shadowBlur = 8;
-            ctx.lineWidth = 4;
+            const hx = 256, hy = 420, r = 24;
+            ctx.strokeStyle = '#ffffff'; ctx.shadowColor = 'rgba(255, 255, 255, 0.8)'; ctx.shadowBlur = 8; ctx.lineWidth = 4;
             ctx.beginPath();
             for (let i = 0; i < 6; i++) {
               const angle = (Math.PI / 3) * i - Math.PI / 2;
-              const qx = hx + r * Math.cos(angle);
-              const qy = hy + r * Math.sin(angle);
-              if (i === 0) ctx.moveTo(qx, qy);
-              else ctx.lineTo(qx, qy);
+              const qx = hx + r * Math.cos(angle), qy = hy + r * Math.sin(angle);
+              if (i === 0) ctx.moveTo(qx, qy); else ctx.lineTo(qx, qy);
             }
-            ctx.closePath();
-            ctx.stroke();
-            ctx.shadowBlur = 0;
-
+            ctx.closePath(); ctx.stroke(); ctx.shadowBlur = 0;
             const tex = new THREE.CanvasTexture(canvas);
-            tex.encoding = THREE.sRGBEncoding;
-            tex.anisotropy = 4;
+            tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 4;
             return tex;
           }
 
           const pW = 1.8;
           const rearBody = new THREE.Mesh(new THREE.BoxGeometry(pW, 3.4, 1.75), bodyMat);
-          rearBody.position.set(0, 1.7, -0.425);
-          rearBody.castShadow = true;
-          rearBody.receiveShadow = true;
-          addEdges(rearBody);
-          purifierGroup.add(rearBody);
-
+          rearBody.position.set(0, 1.7, -0.425); rearBody.castShadow = true; rearBody.receiveShadow = true; addEdges(rearBody); purifierGroup.add(rearBody);
           const head = new THREE.Mesh(new THREE.BoxGeometry(pW, 1.55, 0.9), bodyMat);
-          head.position.set(0, 2.625, 0.9);
-          head.castShadow = true;
-          head.receiveShadow = true;
-          addEdges(head);
-          purifierGroup.add(head);
-
-          const frontMat = new THREE.MeshStandardMaterial({
-            map: createFrontPanelTexture(),
-            roughness: 0.45,
-            metalness: 0.05,
-          });
+          head.position.set(0, 2.625, 0.9); head.castShadow = true; head.receiveShadow = true; addEdges(head); purifierGroup.add(head);
+          const frontMat = new THREE.MeshStandardMaterial({ map: createFrontPanelTexture(), roughness: 0.45, metalness: 0.05 });
           const frontPlane = new THREE.Mesh(new THREE.PlaneGeometry(pW - 0.02, 1.53), frontMat);
-          frontPlane.position.set(0, 2.625, 1.352);
-          purifierGroup.add(frontPlane);
-
+          frontPlane.position.set(0, 2.625, 1.352); purifierGroup.add(frontPlane);
           const nozzle = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.09, 0.28), chromeMat);
-          nozzle.position.set(0, 1.81, 0.85);
-          nozzle.castShadow = true;
-          addEdges(nozzle);
-          purifierGroup.add(nozzle);
-
+          nozzle.position.set(0, 1.81, 0.85); nozzle.castShadow = true; addEdges(nozzle); purifierGroup.add(nozzle);
           const tray = new THREE.Mesh(new THREE.BoxGeometry(pW, 0.14, 0.92), bodyMat);
-          tray.position.set(0, 0.12, 0.91);
-          tray.castShadow = true;
-          tray.receiveShadow = true;
-          addEdges(tray);
-          purifierGroup.add(tray);
-
+          tray.position.set(0, 0.12, 0.91); tray.castShadow = true; tray.receiveShadow = true; addEdges(tray); purifierGroup.add(tray);
           const drainHole = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.02, 24), darkTrimMat);
-          drainHole.position.set(0, 0.191, 1.05);
-          purifierGroup.add(drainHole);
+          drainHole.position.set(0, 0.191, 1.05); purifierGroup.add(drainHole);
 
           purifierGroup.scale.setScalar(0.105);
           purifierGroup.position.set(px - 0.18, 0.90, zc + 0.04);
@@ -1968,6 +1977,8 @@
           propObjects.push(purifierGroup);
           addBox(pantry, pw, 0.90, d, MAT.oak, px, 1.95, zc);
           registerClickable(pantry, { zone: '부자재장·탕비장 구역', name: '탕비장 (가벽 밀착)', size: '800 × 450 × 2,400 mm', desc: '하단 분리수거함 900 + 정수기 오픈홈바 600 + 상부 양개문 수납장 900' });
+          frontWallFurnitureObjects.push(pantry);
+
           const notionNames = ['부자재장 A-3', '부자재장 A-2', '부자재장 A-1'];
           for (let i = 0; i < 3; i++) {
             const g = new THREE.Group(), x1 = 4.50 + i * 1.20, cx = x1 + 0.60;
@@ -1977,29 +1988,23 @@
             addBox(g, 1.20, 0.15, d, MAT.oak, cx, 1.875, zc); addBox(g, 1.14, 0.016, 0.028, MAT.ledBarBright, cx, 1.792, zc - d / 2 + 0.055, true); addGlowWash(g, 1.14, 1.35, cx, 1.12, ROOM_D - 0.068, 0, Math.PI, 0);
             addBox(g, 1.20, 0.45, d, MAT.oak, cx, 2.175, zc); [-0.295, 0.295].forEach((ox) => addBox(g, 0.58, 0.42, 0.018, MAT.oakLight, cx + ox, 2.175, frontZ)); [-0.05, 0.05].forEach((ox) => addBox(g, 0.014, 0.10, 0.016, MAT.brass, cx + ox, 2.12, zc - d / 2 - 0.018));
             registerClickable(g, { zone: '부자재장·탕비장 구역', name: notionNames[i], size: '1,200 × 450 × 2,400 mm', desc: '서랍(2칸·576mm) 300 + 타공판 1,500 + 타이틀·노란간접등 150 + 상부 양개문 450' });
+            frontWallFurnitureObjects.push(g);
           }
+
           const boardG = new THREE.Group(), bx = 8.10, bz = ROOM_D - 0.225, bW = 0.45, bH = 2.40;
           addBox(boardG, 0.035, bH, bW, MAT.oak, bx + 0.0175, bH / 2, bz); addBox(boardG, 0.016, bH - 0.28, bW - 0.06, MAT.boardCork, bx + 0.04, bH / 2, bz);
           addBox(boardG, 0.10, 0.035, bW, MAT.oak, bx + 0.05, bH - 0.0175, bz); addBox(boardG, 0.022, 0.12, bW, MAT.oak, bx + 0.089, bH - 0.075, bz);
           addBox(boardG, 0.020, 0.016, bW - 0.06, MAT.ledBarBright, bx + 0.068, bH - 0.045, bz, true); addGlowWash(boardG, bW - 0.06, 1.55, bx + 0.052, bH - 0.82, bz, 0, Math.PI / 2, 0);
           addBox(boardG, 0.10, 0.035, bW, MAT.oak, bx + 0.05, 0.0175, bz); addBox(boardG, 0.022, 0.10, bW, MAT.oak, bx + 0.089, 0.065, bz);
-          // 게시판 포스터 2종 (512x768 고해상도 CanvasTexture, 세로 상·하 배치)
+
           const rrPoster = (ctx, x, y, w, h, r) => {
-            ctx.beginPath();
-            ctx.moveTo(x + r, y);
-            ctx.arcTo(x + w, y, x + w, y + h, r);
-            ctx.arcTo(x + w, y + h, x, y + h, r);
-            ctx.arcTo(x, y + h, x, y, r);
-            ctx.arcTo(x, y, x + w, y, r);
-            ctx.closePath();
+            ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
           };
           const drawStarburst = (ctx, cx, cy, spikes, outerR, innerR, fill, stroke) => {
             ctx.beginPath();
             for (let i = 0; i < spikes * 2; i++) {
-              const r = i % 2 === 0 ? outerR : innerR;
-              const ang = (i * Math.PI) / spikes - Math.PI / 2;
-              const px = cx + Math.cos(ang) * r;
-              const py = cy + Math.sin(ang) * r;
+              const r = i % 2 === 0 ? outerR : innerR, ang = (i * Math.PI) / spikes - Math.PI / 2;
+              const px = cx + Math.cos(ang) * r, py = cy + Math.sin(ang) * r;
               if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
             }
             ctx.closePath();
@@ -2007,181 +2012,75 @@
             if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 3; ctx.stroke(); }
           };
 
-          // 상단 포스터: 2027 소잉 신입생 모집
           const poster1Tex = makeCanvasTex(512, 768, (ctx, w, h) => {
             const bg = ctx.createLinearGradient(0, 0, 0, h);
-            bg.addColorStop(0, '#f5e9e2');
-            bg.addColorStop(0.55, '#f4e4da');
-            bg.addColorStop(1, '#f0ded3');
+            bg.addColorStop(0, '#f5e9e2'); bg.addColorStop(0.55, '#f4e4da'); bg.addColorStop(1, '#f0ded3');
             ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
-
-            // 상단 2027 타원 뱃지
-            ctx.strokeStyle = '#5c4028'; ctx.lineWidth = 2.5;
-            ctx.beginPath(); ctx.ellipse(w / 2, 78, 56, 20, 0, 0, Math.PI * 2); ctx.stroke();
-            ctx.fillStyle = '#5c4028'; ctx.font = 'italic 700 22px Inter, sans-serif';
-            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillText('2027', w / 2, 79);
-
-            // 메인 헤드라인
-            ctx.fillStyle = '#9e6b35';
-            ctx.font = '700 46px "Noto Sans KR", sans-serif';
-            ctx.fillText('소잉 신입생 모집', w / 2, 152);
-
-            // 중앙 크림 포디엄 단
-            ctx.fillStyle = '#e5d4ca';
-            ctx.fillRect(88, 368, 316, 178);
-            ctx.fillStyle = '#efe2da';
-            ctx.fillRect(88, 368, 316, 14);
-
-            // 4개 미니 클래스 키트 박스
+            ctx.strokeStyle = '#5c4028'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(w / 2, 78, 56, 20, 0, 0, Math.PI * 2); ctx.stroke();
+            ctx.fillStyle = '#5c4028'; ctx.font = 'italic 700 22px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('2027', w / 2, 79);
+            ctx.fillStyle = '#9e6b35'; ctx.font = '700 46px "Noto Sans KR", sans-serif'; ctx.fillText('소잉 신입생 모집', w / 2, 152);
+            ctx.fillStyle = '#e5d4ca'; ctx.fillRect(88, 368, 316, 178); ctx.fillStyle = '#efe2da'; ctx.fillRect(88, 368, 316, 14);
             const drawMiniKit = (x, y, kw, kh, title1, title2, photoBg, accentCol) => {
-              // 측면 입체
-              ctx.fillStyle = '#6da03a';
-              ctx.beginPath(); ctx.moveTo(x - 10, y + 6); ctx.lineTo(x, y); ctx.lineTo(x, y + kh); ctx.lineTo(x - 10, y + kh - 4); ctx.closePath(); ctx.fill();
-              // 전면 베이스
-              ctx.fillStyle = '#f8f6f2'; ctx.fillRect(x, y, kw, kh);
-              // 상단 포토 영역
-              ctx.fillStyle = photoBg; ctx.fillRect(x, y, kw, kh * 0.48);
-              ctx.fillStyle = accentCol;
-              ctx.beginPath(); ctx.arc(x + kw * 0.5, y + kh * 0.25, 18, 0, Math.PI * 2); ctx.fill();
-              // 중단 그린 밴드
-              ctx.fillStyle = '#82b346'; ctx.fillRect(x, y + kh * 0.48, kw, kh * 0.36);
-              ctx.fillStyle = '#ffffff'; ctx.textAlign = 'left';
-              ctx.font = 'bold 10px Inter, sans-serif';
-              ctx.fillText(title1, x + 7, y + kh * 0.62);
-              if (title2) ctx.fillText(title2, x + 7, y + kh * 0.72);
-              ctx.font = 'bold 20px Inter, sans-serif'; ctx.textAlign = 'right';
-              ctx.fillText('1', x + kw - 7, y + kh * 0.70);
-              // 하단 크래프트 띠
+              ctx.fillStyle = '#6da03a'; ctx.beginPath(); ctx.moveTo(x - 10, y + 6); ctx.lineTo(x, y); ctx.lineTo(x, y + kh); ctx.lineTo(x - 10, y + kh - 4); ctx.closePath(); ctx.fill();
+              ctx.fillStyle = '#f8f6f2'; ctx.fillRect(x, y, kw, kh); ctx.fillStyle = photoBg; ctx.fillRect(x, y, kw, kh * 0.48);
+              ctx.fillStyle = accentCol; ctx.beginPath(); ctx.arc(x + kw * 0.5, y + kh * 0.25, 18, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#82b346'; ctx.fillRect(x, y + kh * 0.48, kw, kh * 0.36); ctx.fillStyle = '#ffffff'; ctx.textAlign = 'left';
+              ctx.font = 'bold 10px Inter, sans-serif'; ctx.fillText(title1, x + 7, y + kh * 0.62); if (title2) ctx.fillText(title2, x + 7, y + kh * 0.72);
+              ctx.font = 'bold 20px Inter, sans-serif'; ctx.textAlign = 'right'; ctx.fillText('1', x + kw - 7, y + kh * 0.70);
               ctx.fillStyle = '#ab8868'; ctx.fillRect(x, y + kh * 0.84, kw, kh * 0.16);
             };
             drawMiniKit(118, 224, 108, 146, 'SEWING BASIC', 'CLASS', '#e6dcd4', '#cf7a6e');
             drawMiniKit(246, 224, 108, 146, 'PET CLASS', '', '#dfd9d2', '#ffffff');
             drawMiniKit(76, 396, 108, 152, 'LIVING STYLE', 'CLASS', '#d7cec2', '#d9534f');
             drawMiniKit(202, 396, 108, 152, 'DRESS MAKING', 'CLASS', '#e0dad0', '#2f7f78');
-
-            // 우측 중간 골든-오커 선착순 100명 원형 배지
-            ctx.fillStyle = '#c48f3d';
-            ctx.beginPath(); ctx.arc(432, 306, 56, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center';
-            ctx.font = '600 18px "Noto Sans KR", sans-serif';
-            ctx.fillText('선착순', 432, 291);
-            ctx.font = 'bold 28px "Noto Sans KR", sans-serif';
-            ctx.fillText('100명', 432, 324);
-
-            // 우측 하단 코랄-핑크 자수 복주머니
-            ctx.fillStyle = 'rgba(130, 88, 72, 0.14)';
-            ctx.beginPath(); ctx.ellipse(396, 558, 56, 12, 0, 0, Math.PI * 2); ctx.fill();
-            const pouchG = ctx.createRadialGradient(382, 505, 10, 396, 514, 58);
-            pouchG.addColorStop(0, '#ffb0a2'); pouchG.addColorStop(1, '#e87e70');
-            ctx.fillStyle = pouchG;
-            ctx.beginPath(); ctx.arc(396, 518, 48, 0, Math.PI * 2); ctx.fill();
-            // 복주머니 상단 프릴
+            ctx.fillStyle = '#c48f3d'; ctx.beginPath(); ctx.arc(432, 306, 56, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.font = '600 18px "Noto Sans KR", sans-serif'; ctx.fillText('선착순', 432, 291);
+            ctx.font = 'bold 28px "Noto Sans KR", sans-serif'; ctx.fillText('100명', 432, 324);
+            ctx.fillStyle = 'rgba(130, 88, 72, 0.14)'; ctx.beginPath(); ctx.ellipse(396, 558, 56, 12, 0, 0, Math.PI * 2); ctx.fill();
+            const pouchG = ctx.createRadialGradient(382, 505, 10, 396, 514, 58); pouchG.addColorStop(0, '#ffb0a2'); pouchG.addColorStop(1, '#e87e70');
+            ctx.fillStyle = pouchG; ctx.beginPath(); ctx.arc(396, 518, 48, 0, Math.PI * 2); ctx.fill();
             ctx.beginPath(); ctx.moveTo(356, 482); ctx.lineTo(344, 456); ctx.lineTo(448, 456); ctx.lineTo(436, 482); ctx.closePath(); ctx.fill();
-            ctx.strokeStyle = '#ffdbd4'; ctx.lineWidth = 4;
-            ctx.beginPath(); ctx.moveTo(354, 480); ctx.lineTo(438, 480); ctx.stroke();
-            // 자수 꽃 포인트
-            ctx.fillStyle = '#ffd1c7';
-            ctx.beginPath(); ctx.arc(396, 524, 9, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#d94848';
-            ctx.beginPath(); ctx.arc(396, 524, 4.5, 0, Math.PI * 2); ctx.fill();
-
-            // 하단 안내 문구
-            ctx.fillStyle = '#7c5d42'; ctx.textAlign = 'center';
-            ctx.font = '600 22px "Noto Sans KR", sans-serif';
-            ctx.fillText('얼리버드 선착순 혜택', w / 2, 628);
-            ctx.fillStyle = '#a86e2e';
-            ctx.font = 'bold 46px "Noto Sans KR", sans-serif';
-            ctx.fillText('☆ 교육비 0원 ☆', w / 2, 688);
+            ctx.strokeStyle = '#ffdbd4'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(354, 480); ctx.lineTo(438, 480); ctx.stroke();
+            ctx.fillStyle = '#ffd1c7'; ctx.beginPath(); ctx.arc(396, 524, 9, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#d94848'; ctx.beginPath(); ctx.arc(396, 524, 4.5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#7c5d42'; ctx.textAlign = 'center'; ctx.font = '600 22px "Noto Sans KR", sans-serif'; ctx.fillText('얼리버드 선착순 혜택', w / 2, 628);
+            ctx.fillStyle = '#a86e2e'; ctx.font = 'bold 46px "Noto Sans KR", sans-serif'; ctx.fillText('☆ 교육비 0원 ☆', w / 2, 688);
           });
           poster1Tex.anisotropy = 4;
 
-          // 하단 포스터: up to 50% 연말 최대 할인
           const poster2Tex = makeCanvasTex(512, 768, (ctx, w, h) => {
-            // 세이지 그린 외곽 프레임 & 화이트 내부 본문
-            ctx.fillStyle = '#8aa673'; ctx.fillRect(0, 0, w, h);
-            ctx.fillStyle = '#ffffff'; ctx.fillRect(20, 20, w - 40, h - 40);
-
-            // 상단 약 36% 스타일라이즈드 매장 카운터 & 미싱 5대 일러스트
+            ctx.fillStyle = '#8aa673'; ctx.fillRect(0, 0, w, h); ctx.fillStyle = '#ffffff'; ctx.fillRect(20, 20, w - 40, h - 40);
             const imgX = 20, imgY = 20, imgW = w - 40, imgH = 264;
             ctx.save(); ctx.beginPath(); ctx.rect(imgX, imgY, imgW, imgH); ctx.clip();
             ctx.fillStyle = '#e8e2d8'; ctx.fillRect(imgX, imgY, imgW, imgH);
-            // 컬러 원단 볼트 세로 열
             const boltCols = ['#d9483b', '#e88b2e', '#e5b82e', '#2f7d57', '#2a699c', '#784c9e', '#d65b84', '#3b9a8e', '#c9633e', '#5c8a38'];
-            for (let i = 0; i < 22; i++) {
-              ctx.fillStyle = boltCols[i % boltCols.length];
-              ctx.fillRect(imgX + 18 + i * 20, imgY + 14, 15, 165);
-            }
-            // 따뜻한 오크 카운터
-            const cntGrad = ctx.createLinearGradient(0, imgY + 180, 0, imgY + imgH);
-            cntGrad.addColorStop(0, '#a8703b'); cntGrad.addColorStop(1, '#7a4a21');
-            ctx.fillStyle = cntGrad; ctx.fillRect(imgX, imgY + 188, imgW, 76);
-            ctx.fillStyle = '#f2ede4'; ctx.fillRect(imgX, imgY + 178, imgW, 12);
-            // 카운터 위 화이트 미싱 5대
+            for (let i = 0; i < 22; i++) { ctx.fillStyle = boltCols[i % boltCols.length]; ctx.fillRect(imgX + 18 + i * 20, imgY + 14, 15, 165); }
+            const cntGrad = ctx.createLinearGradient(0, imgY + 180, 0, imgY + imgH); cntGrad.addColorStop(0, '#a8703b'); cntGrad.addColorStop(1, '#7a4a21');
+            ctx.fillStyle = cntGrad; ctx.fillRect(imgX, imgY + 188, imgW, 76); ctx.fillStyle = '#f2ede4'; ctx.fillRect(imgX, imgY + 178, imgW, 12);
             for (let i = 0; i < 5; i++) {
               const mx = imgX + 36 + i * 86, my = imgY + 126;
               ctx.fillStyle = '#ffffff'; rrPoster(ctx, mx, my + 28, 64, 24, 5); ctx.fill();
-              rrPoster(ctx, mx + 36, my + 2, 26, 48, 5); ctx.fill();
-              rrPoster(ctx, mx + 4, my, 52, 20, 5); ctx.fill();
+              rrPoster(ctx, mx + 36, my + 2, 26, 48, 5); ctx.fill(); rrPoster(ctx, mx + 4, my, 52, 20, 5); ctx.fill();
               ctx.fillStyle = '#c8d3e3'; ctx.fillRect(mx + 42, my + 18, 14, 14);
             }
             ctx.restore();
-
-            // 코너 만화풍 별/스타버스트
-            drawStarburst(ctx, 36, 46, 5, 22, 9, '#ffdf4d', '#e86a17');
-            drawStarburst(ctx, w - 42, 232, 6, 26, 11, '#ffdf4d', '#e86a17');
-
-            // 노란 하이라이트 배너 & 레드-오렌지 번개 스파크
-            ctx.fillStyle = '#fff185';
-            ctx.fillRect(62, 314, w - 124, 38);
-            ctx.fillStyle = '#4a321f'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.font = 'bold 17px "Noto Sans KR", sans-serif';
+            drawStarburst(ctx, 36, 46, 5, 22, 9, '#ffdf4d', '#e86a17'); drawStarburst(ctx, w - 42, 232, 6, 26, 11, '#ffdf4d', '#e86a17');
+            ctx.fillStyle = '#fff185'; ctx.fillRect(62, 314, w - 124, 38);
+            ctx.fillStyle = '#4a321f'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 17px "Noto Sans KR", sans-serif';
             ctx.fillText('올 해 마지막, 그리고 1년에 단 한 번 뿐인 최대 할인율!', w / 2, 334);
             ctx.fillStyle = '#ea580c';
             ctx.beginPath(); ctx.moveTo(32, 316); ctx.lineTo(54, 332); ctx.lineTo(38, 344); ctx.lineTo(56, 352); ctx.lineTo(32, 346); ctx.closePath(); ctx.fill();
             ctx.beginPath(); ctx.moveTo(w - 32, 316); ctx.lineTo(w - 54, 332); ctx.lineTo(w - 38, 344); ctx.lineTo(w - 56, 352); ctx.lineTo(w - 32, 346); ctx.closePath(); ctx.fill();
-
-            // 대형 브라운 'up to 50%' 타이포
-            ctx.fillStyle = '#7c3f1d';
-            ctx.font = 'italic bold 42px Inter, sans-serif';
-            ctx.fillText('up', 148, 396);
-            ctx.font = 'italic bold 36px Inter, sans-serif';
-            ctx.fillText('to', 176, 424);
-            ctx.font = 'italic bold 92px Inter, sans-serif';
-            ctx.fillText('50%', 308, 412);
-
-            // 중앙 안내 서브 텍스트
-            ctx.fillStyle = '#4a3626';
-            ctx.font = '600 19px "Noto Sans KR", sans-serif';
-            ctx.fillText('전국 소잉팩토리 매장 & 공식몰 단독', w / 2, 476);
-            ctx.fillText('미싱, 원단, 부자재, 클래스까지', w / 2, 504);
-            ctx.fillText('전상품을 특별한 가격에 만나보세요', w / 2, 532);
-
-            // 점선 구분선
-            ctx.strokeStyle = '#c8c0b4'; ctx.lineWidth = 2; ctx.setLineDash([4, 5]);
-            ctx.beginPath(); ctx.moveTo(52, 566); ctx.lineTo(w - 52, 566); ctx.stroke();
-            ctx.setLineDash([]);
-
-            // 오렌지 BONUS! 스타버스트 배지 + 얼리버드 문구
-            drawStarburst(ctx, 118, 608, 9, 36, 22, '#ff8a00', '#ea580c');
-            ctx.fillStyle = '#ffffff'; ctx.font = 'italic bold 14px Inter, sans-serif';
-            ctx.fillText('BONUS!', 118, 609);
-            ctx.fillStyle = '#4a321f'; ctx.textAlign = 'left';
-            ctx.font = 'bold 18px "Noto Sans KR", sans-serif';
-            ctx.fillText('빠를 수록 혜택 UP! 얼리버드 혜택', 166, 610);
-
-            // 날짜 및 하단 한정 안내
-            ctx.textAlign = 'center';
-            ctx.fillStyle = '#5c341d';
-            ctx.font = 'bold 34px Inter, sans-serif';
-            ctx.fillText('11.18 ~ 11.20', w / 2, 654);
-            ctx.fillStyle = '#fff5b8';
-            ctx.fillRect(72, 676, w - 144, 28);
-            ctx.fillStyle = '#4a321f';
-            ctx.font = 'bold 18px "Noto Sans KR", sans-serif';
-            ctx.fillText('단 3일, 오프라인 매장에서만 3% 추가 할인!', w / 2, 691);
-            ctx.fillStyle = '#6b5b4e';
-            ctx.font = '500 13px "Noto Sans KR", sans-serif';
+            ctx.fillStyle = '#7c3f1d'; ctx.font = 'italic bold 42px Inter, sans-serif'; ctx.fillText('up', 148, 396);
+            ctx.font = 'italic bold 36px Inter, sans-serif'; ctx.fillText('to', 176, 424); ctx.font = 'italic bold 92px Inter, sans-serif'; ctx.fillText('50%', 308, 412);
+            ctx.fillStyle = '#4a3626'; ctx.font = '600 19px "Noto Sans KR", sans-serif';
+            ctx.fillText('전국 소잉팩토리 매장 & 공식몰 단독', w / 2, 476); ctx.fillText('미싱, 원단, 부자재, 클래스까지', w / 2, 504); ctx.fillText('전상품을 특별한 가격에 만나보세요', w / 2, 532);
+            ctx.strokeStyle = '#c8c0b4'; ctx.lineWidth = 2; ctx.setLineDash([4, 5]); ctx.beginPath(); ctx.moveTo(52, 566); ctx.lineTo(w - 52, 566); ctx.stroke(); ctx.setLineDash([]);
+            drawStarburst(ctx, 118, 608, 9, 36, 22, '#ff8a00', '#ea580c'); ctx.fillStyle = '#ffffff'; ctx.font = 'italic bold 14px Inter, sans-serif'; ctx.fillText('BONUS!', 118, 609);
+            ctx.fillStyle = '#4a321f'; ctx.textAlign = 'left'; ctx.font = 'bold 18px "Noto Sans KR", sans-serif'; ctx.fillText('빠를 수록 혜택 UP! 얼리버드 혜택', 166, 610);
+            ctx.textAlign = 'center'; ctx.fillStyle = '#5c341d'; ctx.font = 'bold 34px Inter, sans-serif'; ctx.fillText('11.18 ~ 11.20', w / 2, 654);
+            ctx.fillStyle = '#fff5b8'; ctx.fillRect(72, 676, w - 144, 28); ctx.fillStyle = '#4a321f'; ctx.font = 'bold 18px "Noto Sans KR", sans-serif';
+            ctx.fillText('단 3일, 오프라인 매장에서만 3% 추가 할인!', w / 2, 691); ctx.fillStyle = '#6b5b4e'; ctx.font = '500 13px "Noto Sans KR", sans-serif';
             ctx.fillText('(자수미싱, 오버록미싱, 소잉클래스 한정)', w / 2, 722);
           });
           poster2Tex.anisotropy = 4;
@@ -2189,23 +2088,18 @@
           const posterGeo = new THREE.PlaneGeometry(0.32, 0.48);
           const posterShadowMat = new THREE.MeshBasicMaterial({ color: 0x261d15, transparent: true, opacity: 0.22, depthWrite: false });
           [{ y: 1.88, tex: poster1Tex }, { y: 1.32, tex: poster2Tex }].forEach(({ y, tex }) => {
-            const shadow = new THREE.Mesh(posterGeo, posterShadowMat);
-            shadow.rotation.y = Math.PI / 2;
-            shadow.position.set(bx + 0.050, y - 0.005, bz + 0.005);
-            shadow.raycast = NOOP;
+            const shadow = new THREE.Mesh(posterGeo, posterShadowMat); shadow.rotation.y = Math.PI / 2; shadow.position.set(bx + 0.050, y - 0.005, bz + 0.005); shadow.raycast = NOOP;
             boardG.add(shadow); propObjects.push(shadow);
-
-            const pMat = new THREE.MeshStandardMaterial({
-              map: tex, color: 0xffffff, roughness: 0.78, metalness: 0.0,
-              transparent: false, opacity: 1.0, depthWrite: true
-            });
-            const poster = new THREE.Mesh(posterGeo, pMat);
-            poster.rotation.y = Math.PI / 2;
-            poster.position.set(bx + 0.053, y, bz);
+            const pMat = new THREE.MeshStandardMaterial({ map: tex, color: 0xffffff, roughness: 0.78, metalness: 0.0, transparent: false, opacity: 1.0, depthWrite: true });
+            const poster = new THREE.Mesh(posterGeo, pMat); poster.rotation.y = Math.PI / 2; poster.position.set(bx + 0.053, y, bz);
             boardG.add(poster); propObjects.push(poster);
           });
           registerClickable(boardG, { zone: '부자재장·탕비장 구역', name: '게시판 (상단 간접조명)', size: '450 × 100 × 2,400 mm', desc: '부자재장 A-1 우측면 부착 코르크 게시판 + 상단 ㄱ자 몰딩 LED 간접조명' });
-          buildTopAngledIndirectLight(5.90, 4.32, 4.665, 4.800, 1, true, 'X', 0.038, 1.25); createPlant(8.48, 4.46, 0.95);
+          frontWallFurnitureObjects.push(boardG);
+          const frontWallTopLight = buildTopAngledIndirectLight(5.90, 4.32, 4.665, 4.800, 1, true, 'X', 0.038, 1.25);
+          frontWallLinkedLights.push(frontWallTopLight);
+          const frontPlant = createPlant(8.48, 4.46, 0.95);
+          frontWallProps.push(frontPlant);
         }
 
         const downlightRimGeo = new THREE.CylinderGeometry(0.068, 0.068, 0.024, 20), downlightInnerGeo = new THREE.CylinderGeometry(0.050, 0.050, 0.026, 20), downlightLensGeo = new THREE.CircleGeometry(0.048, 20), downlightTopCapGeo = new THREE.CircleGeometry(0.036, 16), downlightConeGeo = new THREE.ConeGeometry(0.28, 0.62, 16, 1, true); downlightConeGeo.translate(0, -0.31, 0);
@@ -2251,7 +2145,19 @@
         }
         function buildDimGuides() {
           const lblGeo = new THREE.PlaneGeometry(0.315, 0.105);
-          [[1.20, 0.50, 1.20, 1.80, '1,300 mm'], [1.20, 3.00, 1.20, 4.30, '1,300 mm'], [2.40, 2.40, 3.60, 2.40, '1,200 mm'], [3.90, 2.40, 4.50, 2.40, '600 mm'], [3.70, 1.15, 4.50, 1.15, '800 mm'], [5.10, 2.75, 6.20, 2.75, '1,100 mm'], [7.25, 0.50, 7.25, 1.00, '500 mm'], [7.25, 1.30, 7.25, 2.30, '1,000 mm'], [7.25, 3.20, 7.25, 4.35, '1,150 mm'], [8.70, 2.75, 9.80, 2.75, '1,100 mm'], [8.70, 0.60, 9.50, 0.60, '800 mm']].forEach(([x1, z1, x2, z2, label]) => {
+          [
+            [1.20, 0.50, 1.20, 1.80, '1,300 mm'],
+            [1.20, 3.00, 1.20, 4.30, '1,300 mm'],
+            [2.40, 2.40, 3.60, 2.40, '1,200 mm'],
+            [3.90, 2.40, 4.50, 2.40, '600 mm'],
+            [3.70, 1.15, 4.50, 1.15, '800 mm'],
+            [5.10, 2.75, 6.125, 2.75, '1,025 mm'],
+            [7.175, 0.50, 7.175, 1.00, '500 mm'],
+            [7.175, 1.30, 7.175, 2.30, '1,000 mm'],
+            [7.175, 3.20, 7.175, 4.35, '1,150 mm'],
+            [8.775, 2.75, 9.80, 2.75, '1,025 mm'],
+            [8.70, 0.60, 9.50, 0.60, '800 mm']
+          ].forEach(([x1, z1, x2, z2, label]) => {
             const y = 0.018, len = Math.hypot(x2 - x1, z2 - z1), ang = Math.atan2(x2 - x1, z2 - z1), mx = (x1 + x2) / 2, mz = (z1 + z2) / 2;
             const bar = addBox(dimGroup, 0.005, 0.003, len, dimLineMat, mx, y, mz, true); bar.rotation.y = ang; bar.raycast = NOOP;
             [[x1, z1], [x2, z2]].forEach(([tx, tz]) => { const tick = addBox(dimGroup, 0.14, 0.003, 0.005, dimLineMat, tx, y, tz, true); tick.rotation.y = ang; tick.raycast = NOOP; });
@@ -2400,7 +2306,7 @@
           { match: (i) => i.zone === '펜트리 공간', page: 'pantry.html' },
           { match: (i) => i.name === '클래스 DP장', page: 'classdp.html' },
           { match: (i) => i.name.includes('중앙 재단테이블'), page: 'cuttingtable.html' },
-          { match: (i) => i.zone === '작업실 (클래스룸)', page: 'sewingtable.html' },
+          { match: (i) => i.zone === '작업실 (클래스룸)', page: 'classroom.html' },
           { match: (i) => i.name === '실진열장', page: 'threads.html' },
           { match: (i) => i.name.startsWith('DP박스') || i.name === '하우스 파티션', page: 'dpbox.html' }
         ];
@@ -2412,7 +2318,7 @@
           const rect = dom.getBoundingClientRect(); pointer.set(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1); raycaster.setFromCamera(pointer, camera);
           const visibleDoors = doorObjects.filter(isObjectVisibleInScene), hsHit = raycaster.intersectObjects(hotspotObjects, true)[0] || null, doorHit = raycaster.intersectObjects(visibleDoors, true)[0] || null;
           const visibleChairs = chairStates.map((s) => s.group).filter(isObjectVisibleInScene), chairHit = raycaster.intersectObjects(visibleChairs, true)[0] || null;
-          const furnHits = raycaster.intersectObjects(clickableObjects, true), furnHit = furnHits[0] || null, nonWallFurnHit = furnHits.find((h) => { const root = findTaggedAncestor(h.object, 'spec'); return root && !root.userData.isPartitionWall; }) || null;
+          const visibleClickables = clickableObjects.filter(isObjectVisibleInScene), furnHits = raycaster.intersectObjects(visibleClickables, true), furnHit = furnHits[0] || null, nonWallFurnHit = furnHits.find((h) => { const root = findTaggedAncestor(h.object, 'spec'); return root && !root.userData.isPartitionWall; }) || null;
           if (chairHit && (!hsHit || chairHit.distance <= hsHit.distance) && (!doorHit || chairHit.distance <= doorHit.distance) && (!nonWallFurnHit || chairHit.distance <= nonWallFurnHit.distance + 0.02)) {
             const chairRoot = findTaggedAncestor(chairHit.object, 'chairSetId');
             if (chairRoot) { clearSelection(); const targetSetId = chairRoot.userData.chairSetId, nextTucked = !chairRoot.userData.chairState.tucked; chairStates.forEach((s) => { if (s.setId === targetSetId) s.tucked = nextTucked; }); return; }
@@ -2444,12 +2350,54 @@
           }
           xrayEntries.forEach(({ mesh, origMat, transMat, edgeLine }) => { mesh.material = xrayMode ? transMat : origMat; edgeLine.visible = xrayMode; });
         });
-        let lightsVisible = true; const btnLight = document.getElementById('btn-light'); btnLight.addEventListener('click', () => { lightsVisible = !lightsVisible; indirectLightObjects.forEach((o) => { o.visible = lightsVisible; }); outerWallLinkedLights.forEach((o) => { o.visible = lightsVisible && wallVisible; }); btnLight.classList.toggle('active', lightsVisible); updateMirror(); });
-        let wallVisible = true; const btnWall = document.getElementById('btn-wall'); btnWall.addEventListener('click', () => { wallVisible = !wallVisible; wallWindowObjects.forEach((o) => { o.visible = wallVisible; }); outerWallLinkedLights.forEach((o) => { o.visible = lightsVisible && wallVisible; }); btnWall.classList.toggle('active', wallVisible); updateMirror(); });
+        let lightsVisible = true; const btnLight = document.getElementById('btn-light');
+        let wallMode = 0; const btnWall = document.getElementById('btn-wall');
+        const wallIcons = [0, 1, 2, 3].map((i) => document.getElementById('icon-wall-' + i));
+        const wallTitles = ['벽체: 벽 전체 보기', '벽체: 전면 벽 제거', '벽체: 안쪽 가벽 제거', '벽체: 바닥만 보기'];
+        let propsVisible = true; const btnProps = document.getElementById('btn-props');
+
+        function applySceneVisibility() {
+          const showBackWall = wallMode !== 3;
+          const showFrontWall = wallMode === 0;
+          const showLeftCurtain = wallMode !== 3;
+          const showRightCurtain = wallMode === 0;
+          const showInnerPartitions = wallMode === 0 || wallMode === 1;
+          const showBackSoffit = wallMode === 0 || wallMode === 1;
+          const showFrontSoffit = wallMode === 0;
+          const showFrontFurn = wallMode === 0 || wallMode === 3;
+          const showPantryFurn = wallMode !== 2;
+
+          backWallObjects.forEach((o) => { o.visible = showBackWall; });
+          frontWallObjects.forEach((o) => { o.visible = showFrontWall; });
+          leftCurtainWallObjects.forEach((o) => { o.visible = showLeftCurtain; });
+          rightCurtainWallObjects.forEach((o) => { o.visible = showRightCurtain; });
+          innerPartitionObjects.forEach((o) => { o.visible = showInnerPartitions; });
+          backClassroomSoffitObjects.forEach((o) => { o.visible = showBackSoffit; });
+          frontClassroomSoffitObjects.forEach((o) => { o.visible = showFrontSoffit; });
+          frontWallFurnitureObjects.forEach((o) => { o.visible = showFrontFurn; });
+          pantryWallFurnitureObjects.forEach((o) => { o.visible = showPantryFurn; });
+
+          propObjects.forEach((o) => { o.visible = propsVisible; });
+          frontWallProps.forEach((o) => { o.visible = propsVisible && showFrontFurn; });
+
+          indirectLightObjects.forEach((o) => { o.visible = lightsVisible; });
+          outerWallLinkedLights.forEach((o) => { o.visible = lightsVisible && showFrontWall; });
+          frontWallLinkedLights.forEach((o) => { o.visible = lightsVisible && showFrontWall; });
+
+          wallIcons.forEach((icon, i) => { if (icon) icon.classList.toggle('hidden', i !== wallMode); });
+          btnWall.title = wallTitles[wallMode];
+          btnWall.classList.toggle('active', wallMode !== 3);
+          btnLight.classList.toggle('active', lightsVisible);
+          btnProps.classList.toggle('active', propsVisible);
+        }
+
+        btnLight.addEventListener('click', () => { lightsVisible = !lightsVisible; applySceneVisibility(); });
+        btnWall.addEventListener('click', () => { wallMode = (wallMode + 1) % 4; applySceneVisibility(); });
         let ceilingVisible = false; const btnCeiling = document.getElementById('btn-ceiling'), iconCeilingOn = document.getElementById('icon-ceiling-on'), iconCeilingOff = document.getElementById('icon-ceiling-off');
         function setCeilingVisible(visible) { ceilingVisible = visible; ceilingGroup.visible = ceilingVisible; if (ceilingSlabMesh) ceilingSlabMesh.visible = ceilingVisible && is360Mode; btnCeiling.classList.toggle('active', ceilingVisible); iconCeilingOn.classList.toggle('hidden', !ceilingVisible); iconCeilingOff.classList.toggle('hidden', ceilingVisible); }
         setCeilingVisible(false); btnCeiling.addEventListener('click', () => { setCeilingVisible(!ceilingVisible); });
-        let propsVisible = true; const btnProps = document.getElementById('btn-props'); btnProps.addEventListener('click', () => { propsVisible = !propsVisible; propObjects.forEach((o) => { o.visible = propsVisible; }); btnProps.classList.toggle('active', propsVisible); updateMirror(); });
+        btnProps.addEventListener('click', () => { propsVisible = !propsVisible; applySceneVisibility(); });
+        applySceneVisibility();
         let dimVisible = true; const btnDim = document.getElementById('btn-dim'); btnDim.addEventListener('click', () => { dimVisible = !dimVisible; dimGroup.visible = dimVisible; btnDim.classList.toggle('active', dimVisible); });
 
         function handleResize() { const w = container.clientWidth || window.innerWidth, h = container.clientHeight || window.innerHeight; if (w <= 0 || h <= 0) return; camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h); fitIndicatorWidth(); }
@@ -2479,4 +2427,4 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initViewer); else initViewer();
   </script>
 </body>
-</html
+</html>
