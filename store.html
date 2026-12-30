@@ -1038,6 +1038,73 @@
 
           scene.add(canopyG);
           pantryWallFurnitureObjects.push(canopyG);
+
+          // 4) 원단장 상단 L자형 상부 간접등 (15° 벽면 지향 LED 바 + 상향 빔 + L자 코너 벽면 워시)
+          const topLightG = new THREE.Group();
+          const tiltRad = -THREE.MathUtils.degToRad(15);
+          const yBar = h + 0.016, yBot = 2.245, yTop = ROOM_H, washH = yTop - yBot, washCy = (yBot + yTop) / 2;
+
+          // 전면부 상부 간접등 바 (카운터장 ~ 원단장 A-6 코너, X = 4.520 ~ 8.546, Z = 1.135)
+          const fBarLen = 4.026, fBarCx = 6.533, zBar = 1.135;
+          const fPivot = new THREE.Group();
+          fPivot.position.set(fBarCx, yBar, zBar);
+          fPivot.rotation.x = tiltRad;
+          addBox(fPivot, fBarLen + 0.015, 0.022, 0.034, MAT.oakDark, 0.0015, 0, 0.004);
+          addBox(fPivot, fBarLen, 0.012, 0.022, MAT.ledBarBright, 0, 0.008, -0.003, true);
+          const fBeam = new THREE.Mesh(new THREE.PlaneGeometry(fBarLen + 0.036, 0.055), topBeamGlowMat);
+          fBeam.position.set(0, 0.0375, -0.003);
+          fBeam.raycast = NOOP;
+          fBeam.userData.noXray = true;
+          indirectLightObjects.push(fBeam);
+          fPivot.add(fBeam);
+          topLightG.add(fPivot);
+
+          // 전면 상부 가벽 워시 (Z = 1.004, 코너 X = 8.404까지 정확히 재단하여 허공 돌출 방지)
+          const fWashBarLen = 3.884, fSpillNeg = 0.76, fSpillPos = 0;
+          const fWash = new THREE.Mesh(
+            new THREE.PlaneGeometry(fWashBarLen + fSpillNeg + fSpillPos, washH),
+            getTopWallWashMat(fWashBarLen, fSpillNeg, fSpillPos, yBot, yTop)
+          );
+          fWash.position.set(6.082, washCy, 1.004);
+          fWash.raycast = NOOP;
+          fWash.userData.noXray = true;
+          indirectLightObjects.push(fWash);
+          topLightG.add(fWash);
+
+          // 우측 윙 상부 간접등 바 (원단장 B · C 상단, Z = 0.020 ~ 1.124, X = 8.535)
+          const sBarLen = 1.100, sBarCz = 0.570, xBar = 8.535;
+          const sWrap = new THREE.Group();
+          sWrap.position.set(xBar, 0, sBarCz);
+          sWrap.rotation.y = Math.PI / 2;
+          const sPivot = new THREE.Group();
+          sPivot.position.set(0, yBar, 0);
+          sPivot.rotation.x = tiltRad;
+          addBox(sPivot, sBarLen + 0.008, 0.022, 0.034, MAT.oakDark, 0.002, 0, 0.004);
+          addBox(sPivot, sBarLen + 0.004, 0.012, 0.022, MAT.ledBarBright, -0.002, 0.008, -0.003, true);
+          const sBeam = new THREE.Mesh(new THREE.PlaneGeometry(sBarLen + 0.02, 0.055), topBeamGlowMat);
+          sBeam.position.set(0, 0.0375, -0.003);
+          sBeam.raycast = NOOP;
+          sBeam.userData.noXray = true;
+          indirectLightObjects.push(sBeam);
+          sPivot.add(sBeam);
+          sWrap.add(sPivot);
+          topLightG.add(sWrap);
+
+          // 우측 측면 상부 가벽 워시 (X = 8.404, Z = 0.002 ~ 1.004 코너 연결)
+          const sWashBarLen = 0.984, sSpillNeg = 0, sSpillPos = 0.018;
+          const sWash = new THREE.Mesh(
+            new THREE.PlaneGeometry(sWashBarLen + sSpillNeg + sSpillPos, washH),
+            getTopWallWashMat(sWashBarLen, sSpillNeg, sSpillPos, yBot, yTop)
+          );
+          sWash.rotation.y = Math.PI / 2;
+          sWash.position.set(8.404, washCy, 0.503);
+          sWash.raycast = NOOP;
+          sWash.userData.noXray = true;
+          indirectLightObjects.push(sWash);
+          topLightG.add(sWash);
+
+          scene.add(topLightG);
+          pantryWallFurnitureObjects.push(topLightG);
         }
 
         function buildFabricAndHangerUnit() {
@@ -1052,8 +1119,8 @@
             propObjects.push(addBox(mg, 0.14, 0.04, 0.24, miniWhiteMat, 0, 0.02, 0));
             propObjects.push(addBox(mg, 0.12, 0.15, 0.07, miniWhiteMat, 0, 0.10, -0.08));
             propObjects.push(addBox(mg, 0.11, 0.06, 0.18, miniWhiteMat, 0, 0.16, 0.01));
-            propObjects.push(addBox(mg, 0.09, 0.06, 0.05, miniAccentMat, 0.01, 0.13, 0.08));
-            propObjects.push(addCyl(mg, 0.025, 0.025, 0.02, 12, miniAccentMat, 0, 0.15, -0.125, Math.PI / 2, 0, 0));
+            propObjects.push(addBox(mg, 0.092, 0.06, 0.05, miniAccentMat, 0.012, 0.13, 0.082));
+            propObjects.push(addCyl(mg, 0.025, 0.025, 0.02, 12, miniAccentMat, 0, 0.15, -0.127, Math.PI / 2, 0, 0));
             mg.position.set(x, y, z); parent.add(mg);
           };
 
@@ -2141,7 +2208,7 @@
         }
 
         function buildHotspots() {
-          const dotGeo = new THREE.CircleGeometry(0.055, 28), hitGeo = new THREE.CircleGeometry(0.125, 18), dotMat = new THREE.MeshBasicMaterial({ color: 0xa30000, side: THREE.DoubleSide, toneMapped: false }), hitMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
+          const dotGeo = new THREE.CircleGeometry(0.055, 28), hitGeo = new THREE.CircleGeometry(0.125, 18), dotMat = new THREE.MeshBasicMaterial({ color: 0xa30000, side: THREE.DoubleSide, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), hitMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
           [
             [0.45, 0.90, 1.80, 2.40],
             [3.45, 2.40, 1.20, 2.40],
@@ -2152,7 +2219,7 @@
             [9.65, 0.25, 7.25, 1.20]
           ].forEach(([x, z, lx, lz], idx) => {
             const g = new THREE.Group(); g.userData.noXray = true; const dot = new THREE.Mesh(dotGeo, dotMat); dot.rotation.x = -Math.PI / 2; const hit = new THREE.Mesh(hitGeo, hitMat); hit.rotation.x = -Math.PI / 2; hit.position.y = 0.003;
-            g.add(dot, hit); g.position.set(x, idx === 6 ? 0.80 : 0.032, z); g.userData.hotspot = { x, z, lx, lz }; hotspotObjects.push(g); scene.add(g);
+            g.add(dot, hit); g.position.set(x, idx === 6 ? 0.803 : 0.032, z); g.userData.hotspot = { x, z, lx, lz }; hotspotObjects.push(g); scene.add(g);
           });
         }
 
