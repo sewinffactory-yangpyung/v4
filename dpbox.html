@@ -112,7 +112,7 @@
       width: 100%;
     }
 
-    /* 하단 좌측 도구모음 바 (7버튼 고정) */
+    /* 하단 좌측 도구모음 바 */
     #bottom-toolbar {
       position: fixed;
       bottom: 14px;
@@ -173,6 +173,26 @@
       background-color: #f3f7f5;
     }
 
+    /* 원목 색상 스위치 버튼 */
+    .tb-wood-btn {
+      width: auto;
+      padding: 0 9px;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      letter-spacing: -0.01em;
+    }
+    #wood-tone-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      background-color: #a57b4f;
+      flex-shrink: 0;
+      display: inline-block;
+    }
+
     /* 우측 하단 돌아가기 버튼 (단독 확대 상태에서만 표시, 좌측 도구모음과 동일 규격) */
     #btn-back-full {
       position: fixed;
@@ -206,7 +226,7 @@
     <div id="label-dims">(900 X 850 X 1,000)</div>
   </div>
 
-  <!-- 하단 좌측 도구모음 바 (7버튼 고정) -->
+  <!-- 하단 좌측 도구모음 바 -->
   <nav id="bottom-toolbar" aria-label="도구모음">
     <!-- 1) 도구모음 접기/펴기 (< / >) -->
     <button id="btn-tb-collapse" type="button" title="도구모음 접기/펴기" class="tb-btn">
@@ -228,6 +248,11 @@
       <button id="btn-tb-light" type="button" title="간접등 ON/OFF" class="tb-btn active">💡</button>
       <!-- 7) 소품(미싱 3대 + 아크릴 스탠드 3개) ON/OFF -->
       <button id="btn-tb-props" type="button" title="소품(미싱 3대 + 아크릴 스탠드 3개) ON/OFF" class="tb-btn active">🛍</button>
+      <!-- 8) 원목 색상 스위치 (내츄럴 오크 / 딥오크) -->
+      <button id="btn-wood-tone" type="button" title="원목 색상 전환 (내츄럴 오크 / 딥오크)" class="tb-btn tb-wood-btn">
+        <span id="wood-tone-swatch"></span>
+        <span id="wood-tone-label">내츄럴 오크</span>
+      </button>
     </div>
   </nav>
 
@@ -266,10 +291,7 @@
         boxB: { name: 'DP박스 B',   dims: '(900 X 400 X 700)' }
       };
 
-      // 색상 상수
-      const COLOR_OAK_BASE = '#784d2a';
-      const COLOR_OAK_GRAIN = '#4c2d15';
-      const COLOR_OUTLINE = '#2d1a0b';
+      // 배경 색상 상수
       const COLOR_BG_LIGHT = 0xdfd3c3;
       const COLOR_BG_DARK = 0x2a231e;
 
@@ -282,6 +304,7 @@
       let showProps = true;
       let isToolbarCollapsed = false;
       let activeComponent = 'all';
+      let currentWoodTone = 'natural';
 
       let scene, camera, renderer, controls;
       let rootGroup, dimLinesGroup;
@@ -290,6 +313,7 @@
       let unitGroups = {};
       let unitTargetPositions = {};
       let matBody, matEdge, matBack, matOutline;
+      let WOOD_THEMES = null;
       let dimLabelSpecs = [];
       let camTargetPos = null, camTargetLookAt = null, isAnimatingCam = false;
       let isInitialized = false;
@@ -300,7 +324,7 @@
       let lastEmptyTapTime = 0;
 
       // =========================================================================
-      // 2. SAFE CANVAS TEXTURE & HELPERS
+      // 2. SAFE CANVAS TEXTURE & WOOD PRESETS
       // =========================================================================
       function applyColorSpace(tex) {
         if (!tex) return;
@@ -330,15 +354,53 @@
         }
       }
 
-      function createWoodTexture(baseHex, grainHex, contrast) {
-        const c = (typeof contrast === 'number') ? contrast : 0.26;
+      function createOakTexture(baseHex, grainHex, stripeHex, contrast) {
+        const c = (typeof contrast === 'number') ? contrast : 0.2;
         const tex = makeCanvasTex(512, 512, function (ctx, w, h) {
           ctx.fillStyle = baseHex;
           ctx.fillRect(0, 0, w, h);
-          ctx.globalAlpha = c * 0.35;
+
+          // 1) 은은한 세로 베이스 톤 변화 (18개 그라데이션)
+          for (let i = 0; i < 18; i++) {
+            const x = (i / 18) * w;
+            const bandW = (w / 18) * (1.2 + Math.random() * 0.8);
+            const grad = ctx.createLinearGradient(x, 0, x + bandW, 0);
+            grad.addColorStop(0, 'rgba(0,0,0,0)');
+            grad.addColorStop(0.5, i % 2 === 0 ? stripeHex : grainHex);
+            grad.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.globalAlpha = c * (0.28 + Math.random() * 0.16);
+            ctx.fillStyle = grad;
+            ctx.fillRect(x, 0, bandW, h);
+          }
+
+          // 2) 낮은 대비의 부드러운 세로 나뭇결 (160개 베지어 곡선)
           for (let i = 0; i < 160; i++) {
-            ctx.fillStyle = i % 3 === 0 ? '#a1744d' : grainHex;
-            ctx.fillRect(Math.random() * w, 0, 1 + Math.random() * 1.2, h);
+            const startX = Math.random() * w;
+            const drift1 = (Math.random() - 0.5) * 14;
+            const drift2 = (Math.random() - 0.5) * 14;
+            const endX = startX + (Math.random() - 0.5) * 8;
+            ctx.beginPath();
+            ctx.moveTo(startX, 0);
+            ctx.bezierCurveTo(
+              startX + drift1, h * 0.33,
+              startX + drift2, h * 0.66,
+              endX, h
+            );
+            ctx.strokeStyle = i % 3 === 0 ? stripeHex : grainHex;
+            ctx.lineWidth = 0.7 + Math.random() * 1.4;
+            ctx.globalAlpha = c * (0.22 + Math.random() * 0.32);
+            ctx.stroke();
+          }
+
+          // 3) 128px 간격의 옅은 세로 줄눈
+          ctx.globalAlpha = c * 0.35;
+          ctx.strokeStyle = grainHex;
+          ctx.lineWidth = 1;
+          for (let x = 128; x < w; x += 128) {
+            ctx.beginPath();
+            ctx.moveTo(x + 0.5, 0);
+            ctx.lineTo(x + 0.5, h);
+            ctx.stroke();
           }
           ctx.globalAlpha = 1;
         });
@@ -350,41 +412,112 @@
         return tex;
       }
 
+      function initWoodThemes() {
+        WOOD_THEMES = {
+          natural: {
+            label: '내츄럴 오크',
+            oakTex: createOakTexture('#a57b4f', '#875f36', '#b88e62', 0.19),
+            oakLightTex: createOakTexture('#ad8356', '#8c6339', '#bf966a', 0.19),
+            oakDarkTex: createOakTexture('#7a542e', '#614122', '#8c6339', 0.21),
+            roughness: { oak: 0.86, light: 0.84, dark: 0.88 },
+            metalness: 0.01,
+            outlineHex: 0x5a3c1e,
+            exposure: 0.78,
+            swatch: '#a57b4f'
+          },
+          deep: {
+            label: '딥오크',
+            oakTex: createOakTexture('#8a5a34', '#5c381c', '#a16e45', 0.25),
+            oakLightTex: createOakTexture('#a16e45', '#6e4524', '#b8845a', 0.24),
+            oakDarkTex: createOakTexture('#5c381c', '#402510', '#6e4524', 0.26),
+            roughness: { oak: 0.62, light: 0.60, dark: 0.65 },
+            metalness: 0.03,
+            outlineHex: 0x3b2310,
+            exposure: 0.68,
+            swatch: '#8a5a34'
+          }
+        };
+      }
+
       function initMaterials() {
-        const woodTex = createWoodTexture(COLOR_OAK_BASE, COLOR_OAK_GRAIN, 0.26);
+        initWoodThemes();
+        const theme = WOOD_THEMES[currentWoodTone];
+
         matBody = new THREE.MeshStandardMaterial({
-          map: woodTex || null,
-          color: woodTex ? 0xffffff : 0x784d2a,
-          roughness: 0.68,
-          metalness: 0.03,
+          map: theme.oakTex || null,
+          color: 0xffffff,
+          roughness: theme.roughness.oak,
+          metalness: theme.metalness,
           transparent: isTransparent,
           opacity: isTransparent ? 0.30 : 1.0,
           depthWrite: !isTransparent
         });
         matEdge = new THREE.MeshStandardMaterial({
-          color: 0x5c391e,
-          roughness: 0.62,
-          metalness: 0.04,
+          map: theme.oakLightTex || null,
+          color: 0xffffff,
+          roughness: theme.roughness.light,
+          metalness: theme.metalness,
           transparent: isTransparent,
           opacity: isTransparent ? 0.30 : 1.0,
           depthWrite: !isTransparent
         });
         matBack = new THREE.MeshStandardMaterial({
-          color: 0x4c2d15,
-          roughness: 0.85,
-          metalness: 0,
+          map: theme.oakDarkTex || null,
+          color: 0xffffff,
+          roughness: theme.roughness.dark,
+          metalness: theme.metalness,
           transparent: isTransparent,
           opacity: isTransparent ? 0.30 : 1.0,
           depthWrite: !isTransparent
         });
         matOutline = new THREE.LineBasicMaterial({
-          color: new THREE.Color(COLOR_OUTLINE).convertSRGBToLinear(),
+          color: new THREE.Color(theme.outlineHex).convertSRGBToLinear(),
           transparent: true,
           opacity: 0.5,
           toneMapped: false
         });
       }
 
+      function applyWoodTheme(toneKey) {
+        if (!WOOD_THEMES || !WOOD_THEMES[toneKey]) return;
+        currentWoodTone = toneKey;
+        const theme = WOOD_THEMES[toneKey];
+
+        if (matBody) {
+          matBody.map = theme.oakTex || null;
+          matBody.roughness = theme.roughness.oak;
+          matBody.metalness = theme.metalness;
+          matBody.needsUpdate = true;
+        }
+        if (matEdge) {
+          matEdge.map = theme.oakLightTex || null;
+          matEdge.roughness = theme.roughness.light;
+          matEdge.metalness = theme.metalness;
+          matEdge.needsUpdate = true;
+        }
+        if (matBack) {
+          matBack.map = theme.oakDarkTex || null;
+          matBack.roughness = theme.roughness.dark;
+          matBack.metalness = theme.metalness;
+          matBack.needsUpdate = true;
+        }
+        if (matOutline) {
+          matOutline.color.setHex(theme.outlineHex).convertSRGBToLinear();
+          matOutline.needsUpdate = true;
+        }
+        if (renderer) {
+          renderer.toneMappingExposure = theme.exposure;
+        }
+
+        const swatch = document.getElementById('wood-tone-swatch');
+        const label = document.getElementById('wood-tone-label');
+        if (swatch) swatch.style.backgroundColor = theme.swatch;
+        if (label) label.textContent = theme.label;
+      }
+
+      // =========================================================================
+      // 3. SEWING MACHINES & ACRYLIC STANDS
+      // =========================================================================
       function createMachineCommonMats() {
         return {
           body: new THREE.MeshStandardMaterial({ color: 0xf7f7f5, roughness: 0.32, metalness: 0.04 }),
@@ -414,7 +547,6 @@
         return mesh;
       }
 
-      // 둥근 모서리 박스 지오메트리 헬퍼 (THREE.Shape + ExtrudeGeometry)
       function createRoundedBoxGeo(w, h, d, radius, bevel) {
         const r = Math.min(radius || 0.008, w * 0.25, h * 0.25);
         const b = Math.min(bevel || 0.004, r * 0.7, d * 0.2);
@@ -450,13 +582,11 @@
         return geo;
       }
 
-      // [미싱 A] 전면 텍스처 (로고 없음)
       function createAirflowFrontTex() {
         return makeCanvasTex(512, 256, function (ctx, w, h) {
           ctx.fillStyle = '#f7f7f5';
           ctx.fillRect(0, 0, w, h);
 
-          // 좌측 장력 가이드 라인
           ctx.strokeStyle = '#d1d5db';
           ctx.lineWidth = 4;
           ctx.beginPath();
@@ -472,7 +602,6 @@
           ctx.lineTo(152, 256);
           ctx.stroke();
 
-          // 우측 4개 장력 슬롯
           const colors = ['#e0b03b', '#389e64', '#2f6db5', '#d94848'];
           for (let i = 0; i < 4; i++) {
             const x = 232 + i * 62;
@@ -488,7 +617,6 @@
         });
       }
 
-      // [미싱 A] 우측 방사형 도트 패널(256x256)
       function createAirflowDotPanelTex() {
         return makeCanvasTex(256, 256, function (ctx, w, h) {
           ctx.fillStyle = '#f7f7f5';
@@ -520,7 +648,6 @@
         });
       }
 
-      // [미싱 B] Innov-is A150 패널(256x340)
       function createA150PanelTex() {
         return makeCanvasTex(256, 340, function (ctx, w, h) {
           ctx.fillStyle = '#cfd4da';
@@ -594,7 +721,6 @@
         });
       }
 
-      // 은색 침판 눈금선(128x128)
       function createNeedlePlateTex() {
         return makeCanvasTex(128, 128, function (ctx, w, h) {
           ctx.fillStyle = '#c8cdd4';
@@ -612,7 +738,6 @@
         });
       }
 
-      // [미싱 C] 자수틀 내부 화환 원단(256x256)
       function createEmbroideryWreathTex() {
         return makeCanvasTex(256, 256, function (ctx, w, h) {
           ctx.fillStyle = '#fcfbf8';
@@ -661,7 +786,6 @@
         });
       }
 
-      // [미싱 C] 자수기 우측 패널(320x240)
       function createEmbroideryPanelTex() {
         return makeCanvasTex(320, 240, function (ctx, w, h) {
           ctx.fillStyle = '#f5f7fa';
@@ -721,7 +845,6 @@
         });
       }
 
-      // [아크릴 스탠드 네임택] CanvasTexture 생성
       function createDpNameTagTexture(modelName, subText, priceText) {
         try {
           const canvas = document.createElement('canvas');
@@ -729,29 +852,24 @@
           canvas.height = 192;
           const ctx = canvas.getContext('2d');
 
-          // 배경 & 테두리
           ctx.fillStyle = '#ffffff';
           ctx.fillRect(0, 0, 256, 192);
           ctx.strokeStyle = '#2e4438';
           ctx.lineWidth = 6;
           ctx.strokeRect(3, 3, 250, 186);
 
-          // 상단 브랜드/모델 컬러 바
           ctx.fillStyle = '#2e4438';
           ctx.fillRect(0, 0, 256, 52);
 
-          // 모델명
           ctx.fillStyle = '#ffffff';
           ctx.font = 'bold 26px sans-serif';
           ctx.textAlign = 'center';
           ctx.fillText(modelName, 128, 36);
 
-          // 서브 설명 (오버록 / 전자미싱 / 자수미싱 등)
           ctx.fillStyle = '#555555';
           ctx.font = 'bold 18px sans-serif';
           ctx.fillText(subText, 128, 96);
 
-          // 가격 구분선
           ctx.strokeStyle = '#e0e0e0';
           ctx.lineWidth = 2;
           ctx.beginPath();
@@ -759,7 +877,6 @@
           ctx.lineTo(228, 118);
           ctx.stroke();
 
-          // 가격 텍스트
           ctx.fillStyle = '#1f2933';
           ctx.font = 'bold 28px sans-serif';
           ctx.fillText(priceText, 128, 160);
@@ -775,11 +892,9 @@
         }
       }
 
-      // [아크릴 스탠드] 하단 받침 + 기울어진 네임택 본체 생성
       function createAcrylicStand(modelName, subText, priceText) {
         const g = new THREE.Group();
         try {
-          // 하단 우드/다크 받침
           const baseMat = new THREE.MeshStandardMaterial({
             color: 0x2a231e, roughness: 0.6, metalness: 0.1
           });
@@ -787,7 +902,6 @@
           base.position.y = 0.006;
           g.add(base);
 
-          // 네임택 본체(약간 뒤로 기울어진 쇼케이스 형태)
           const cardMat = new THREE.MeshStandardMaterial({
             map: createDpNameTagTexture(modelName, subText, priceText),
             roughness: 0.35, metalness: 0.02
@@ -810,7 +924,7 @@
         return g;
       }
 
-      // [미싱 A] 오버록 AIRFLOW 3000 스타일 (로고 없음, 둥근 모서리)
+      // 오버록 미싱 (Airflow 3000)
       function createOverlockMachineA(x, yBottom, z) {
         const g = new THREE.Group();
         try {
@@ -856,7 +970,6 @@
           addMachinePart(g, new THREE.CylinderGeometry(0.038, 0.038, 0.028, 16), m.bodySub, m.outline, 0.165, 0.098, 0.01, 0, 0, Math.PI / 2, false);
           addMachinePart(g, new THREE.CylinderGeometry(0.028, 0.028, 0.031, 12), m.body, m.outline, 0.166, 0.098, 0.01, 0, 0, Math.PI / 2, false);
 
-          // 뒤쪽 2단 은색 텔레스코픽 실 거치대 + 상단 가이드
           addMachinePart(g, new THREE.CylinderGeometry(0.0062, 0.0068, 0.12, 8), m.metal, m.outline, 0.02, 0.33, -0.072, 0, 0, 0, false);
           addMachinePart(g, new THREE.CylinderGeometry(0.0042, 0.0046, 0.14, 8), m.metal, m.outline, 0.02, 0.445, -0.072, 0, 0, 0, false);
           addMachinePart(g, new THREE.BoxGeometry(0.26, 0.010, 0.014), m.metal, m.outline, 0.02, 0.515, -0.072, 0, 0, 0, false);
@@ -873,7 +986,7 @@
         return g;
       }
 
-      // [미싱 B] 컴퓨터 미싱 Innov-is A150 스타일 (로고 없음, 둥근 모서리)
+      // 전자미싱 (A150)
       function createComputerMachineB(x, yBottom, z) {
         const g = new THREE.Group();
         try {
@@ -914,7 +1027,7 @@
         return g;
       }
 
-      // [미싱 C] 자수 미싱 Innov-is NV2700 스타일 (로고 없음, 둥근 모서리)
+      // 자수미싱 (NV2700, 좌측 캐리지 암 바 400mm)
       function createEmbroideryMachineC(x, yBottom, z) {
         const g = new THREE.Group();
         try {
@@ -933,7 +1046,7 @@
           embPanelPlate.position.set(0.165, 0.152, 0.072);
           g.add(embPanelPlate);
 
-          // 좌측 자수 캐리지 암
+          // 좌측 자수 캐리지 암 (바 길이 400mm)
           addMachinePart(g, createRoundedBoxGeo(0.16, 0.052, 0.165, 0.010, 0.004), m.bodySub, m.outline, -0.22, 0.026, -0.005);
           addMachinePart(g, new THREE.BoxGeometry(0.15, 0.006, 0.012), m.darkMetal, m.outline, -0.22, 0.053, 0.015, 0, 0, 0, false);
           addMachinePart(g, createRoundedBoxGeo(0.055, 0.026, 0.40, 0.007, 0.003), m.body, m.outline, -0.185, 0.068, 0.005);
@@ -970,7 +1083,7 @@
       }
 
       // =========================================================================
-      // 3. SAFE VIEWPORT SIZE HELPER & SCENE INIT
+      // 4. SCENE INIT & LIGHTING
       // =========================================================================
       function getViewportSize(container) {
         const w = (container && container.clientWidth) ? container.clientWidth : (window.innerWidth || 360);
@@ -1004,7 +1117,7 @@
           renderer.shadowMap.type = THREE.PCFSoftShadowMap;
           renderer.outputEncoding = THREE.sRGBEncoding;
           renderer.toneMapping = THREE.ACESFilmicToneMapping;
-          renderer.toneMappingExposure = 0.8;
+          renderer.toneMappingExposure = 0.78;
           container.appendChild(renderer.domElement);
 
           controls = new THREE.OrbitControls(camera, renderer.domElement);
@@ -1026,11 +1139,11 @@
             isAnimatingCam = false;
           });
 
-          // 기본 조명 (전구색 2700K~3000K, 20% 어두운 강도, 키 라이트 상방 45도)
-          scene.add(new THREE.HemisphereLight(0xffe4bf, 0xc9a882, 0.68));
-          const key = new THREE.DirectionalLight(0xffd9a8, 0.72);
+          // 기본 조명 (전체매장 3D 뷰어 동일 톤)
+          scene.add(new THREE.HemisphereLight(0xffe9cc, 0x7c6348, 0.68));
+          const key = new THREE.DirectionalLight(0xffdaa6, 0.72);
           key.position.set(1.8, 3.5, 1.8);
-          key.target.position.set(0, 0.95, 0.28);
+          key.target.position.set(0, 0.8, 0.4);
           key.castShadow = true;
           key.shadow.mapSize.set(2048, 2048);
           const sd = 3.5;
@@ -1042,18 +1155,18 @@
           scene.add(key);
           scene.add(key.target);
 
-          const fill = new THREE.DirectionalLight(0xffd9a8, 0.288);
+          const fill = new THREE.DirectionalLight(0xedd8b8, 0.288);
           fill.position.set(-4.0, 3.0, 2.5);
           scene.add(fill);
 
-          // 간접등 (전구색, 20% 어두운 강도)
+          // 간접등
           const warmTop = new THREE.PointLight(0xffd296, 0.576, 5.5, 1.35);
-          warmTop.position.set(0, 2.02, 0.30);
+          warmTop.position.set(0, 2.02, 0.40);
           scene.add(warmTop);
           indirectLights.push(warmTop);
 
           const warmBottom = new THREE.PointLight(0xffd296, 0.416, 4.5, 1.45);
-          warmBottom.position.set(0, -0.18, 0.35);
+          warmBottom.position.set(0, -0.18, 0.45);
           scene.add(warmBottom);
           indirectLights.push(warmBottom);
 
@@ -1068,10 +1181,11 @@
           scene.add(dimLinesGroup);
 
           initMaterials();
+          applyWoodTheme(currentWoodTone);
           rebuildScene();
 
-          camera.position.set(1.95, 1.38, 2.75);
-          controls.target.set(0, 0.55, 0.425);
+          camera.position.set(1.95, 1.48, 2.85);
+          controls.target.set(0, 0.62, 0.425);
           controls.update();
 
           bindEvents();
@@ -1091,7 +1205,7 @@
       }
 
       // =========================================================================
-      // 4. BUILDING HELPERS
+      // 5. BUILDING HELPERS
       // =========================================================================
       function createPanel(w, h, d, x, y, z, mat) {
         const geo = new THREE.BoxGeometry(w, h, d);
@@ -1106,7 +1220,8 @@
 
       function createHollowBox(w, d, h) {
         const g = new THREE.Group();
-        g.add(createPanel(w, h, d, 0, h / 2, 0));
+        const mats = [matBody, matBody, matEdge, matBack, matBody, matBack];
+        g.add(createPanel(w, h, d, 0, h / 2, 0, mats));
         return g;
       }
 
@@ -1124,28 +1239,30 @@
         propsGroups = [];
         unitGroups = {};
 
-        // DP박스 A (900×450×1,000, 상단) + NV2700 자수미싱 중앙 배치 + 아크릴 스탠드
+        // DP박스 A (900×450×1,000, 후면 상단) + NV2700 자수미싱 + 아크릴 스탠드
         const boxAGroup = new THREE.Group();
         boxAGroup.add(createHollowBox(BOX_A.w, BOX_A.d, BOX_A.h));
         boxAGroup.add(createEmbroideryMachineC(0.02, BOX_A.h, -0.005));
-        const standNV = createAcrylicStand('NV2700', '자수미싱', '₩4,900,000');
-        standNV.position.set(0.35, BOX_A.h, 0.15);
-        boxAGroup.add(standNV);
+        const standA = createAcrylicStand('NV2700', '자수미싱', '₩4,900,000');
+        standA.position.set(0.365, BOX_A.h, 0.14);
+        boxAGroup.add(standA);
         assignCompKeyRecursively(boxAGroup, 'boxA');
         rootGroup.add(boxAGroup);
         unitGroups.boxA = boxAGroup;
 
-        // DP박스 B (900×400×700, 하단) + 좌측 AF3000 오버록 미싱 + 우측 A150 전자미싱 + 아크릴 스탠드 2개
+        // DP박스 B (900×400×700, 전면 하단) + 좌 AF3000 + 우 A150 + 아크릴 스탠드 2개
         const boxBGroup = new THREE.Group();
         boxBGroup.add(createHollowBox(BOX_B.w, BOX_B.d, BOX_B.h));
-        boxBGroup.add(createOverlockMachineA(-0.23, BOX_B.h, -0.04));
+        boxBGroup.add(createOverlockMachineA(-0.225, BOX_B.h, -0.05));
         const standAF = createAcrylicStand('Airflow3000', '오버록 미싱', '₩2,380,000');
-        standAF.position.set(-0.23, BOX_B.h, 0.145);
+        standAF.position.set(-0.225, BOX_B.h, 0.135);
         boxBGroup.add(standAF);
-        boxBGroup.add(createComputerMachineB(0.21, BOX_B.h, -0.04));
+
+        boxBGroup.add(createComputerMachineB(0.21, BOX_B.h, -0.06));
         const standA150 = createAcrylicStand('A-150', '전자미싱', '₩980,000');
-        standA150.position.set(0.21, BOX_B.h, 0.145);
+        standA150.position.set(0.21, BOX_B.h, 0.135);
         boxBGroup.add(standA150);
+
         assignCompKeyRecursively(boxBGroup, 'boxB');
         rootGroup.add(boxBGroup);
         unitGroups.boxB = boxBGroup;
@@ -1165,15 +1282,8 @@
 
       function getExplodedPositions() {
         return {
-          boxA: new THREE.Vector3(0, PART_BASE_T, 0.12),
-          boxB: new THREE.Vector3(0, PART_BASE_T, 0.95)
-        };
-      }
-
-      function getExplodedPositions() {
-        return {
-          boxA: new THREE.Vector3(0, PART_BASE_T, BOX_A.d / 2 - 0.15),
-          boxB: new THREE.Vector3(0, PART_BASE_T, BOX_A.d + BOX_B.d / 2 + 0.35)
+          boxA: new THREE.Vector3(0, PART_BASE_T, BOX_A.d / 2 - 0.18),
+          boxB: new THREE.Vector3(0, PART_BASE_T, BOX_A.d + BOX_B.d / 2 + 0.28)
         };
       }
 
@@ -1212,11 +1322,11 @@
 
       function setFullCameraView() {
         if (isExploded) {
-          camTargetPos = new THREE.Vector3(2.45, 1.68, 3.45);
-          camTargetLookAt = new THREE.Vector3(0, 0.52, 0.52);
+          camTargetPos = new THREE.Vector3(2.45, 1.75, 3.45);
+          camTargetLookAt = new THREE.Vector3(0, 0.60, 0.45);
         } else {
-          camTargetPos = new THREE.Vector3(1.95, 1.38, 2.75);
-          camTargetLookAt = new THREE.Vector3(0, 0.55, 0.425);
+          camTargetPos = new THREE.Vector3(1.95, 1.48, 2.85);
+          camTargetLookAt = new THREE.Vector3(0, 0.62, 0.425);
         }
         isAnimatingCam = true;
       }
@@ -1239,18 +1349,18 @@
         if (comp === 'all') {
           setFullCameraView();
         } else if (comp === 'boxA') {
-          camTargetPos = new THREE.Vector3(1.55, 1.25, 2.15);
-          camTargetLookAt = new THREE.Vector3(0, PART_BASE_T + BOX_A.h / 2, BOX_A.d / 2);
+          camTargetPos = new THREE.Vector3(1.45, 1.32, 2.35);
+          camTargetLookAt = new THREE.Vector3(0, PART_BASE_T + BOX_A.h / 2 + 0.12, BOX_A.d / 2);
           isAnimatingCam = true;
         } else if (comp === 'boxB') {
-          camTargetPos = new THREE.Vector3(1.45, 1.05, 2.35);
-          camTargetLookAt = new THREE.Vector3(0, PART_BASE_T + BOX_B.h / 2, BOX_A.d + BOX_B.d / 2);
+          camTargetPos = new THREE.Vector3(1.48, 1.10, 2.38);
+          camTargetLookAt = new THREE.Vector3(0, PART_BASE_T + BOX_B.h / 2 + 0.12, BOX_A.d + BOX_B.d / 2);
           isAnimatingCam = true;
         }
       }
 
       // =========================================================================
-      // 5. DIMENSIONS
+      // 6. DIMENSIONS
       // =========================================================================
       function clearGroup(g) {
         while (g.children.length) g.remove(g.children[0]);
@@ -1283,27 +1393,23 @@
         dimLabelSpecs = [];
 
         if (activeComponent === 'boxA') {
-          const cx = 0;
           const cz = BOX_A.d / 2;
           const y0 = PART_BASE_T;
-          addDimLine(new THREE.Vector3(cx - BOX_A.w / 2, y0 + 0.02, cz + BOX_A.d / 2 + 0.08), new THREE.Vector3(cx + BOX_A.w / 2, y0 + 0.02, cz + BOX_A.d / 2 + 0.08), '가로폭 900 mm', 'accent');
-          addDimLine(new THREE.Vector3(cx + BOX_A.w / 2 + 0.08, y0 + 0.02, cz - BOX_A.d / 2), new THREE.Vector3(cx + BOX_A.w / 2 + 0.08, y0 + 0.02, cz + BOX_A.d / 2), '깊이 450 mm', 'sub');
-          addDimLine(new THREE.Vector3(cx - BOX_A.w / 2 - 0.08, y0, cz), new THREE.Vector3(cx - BOX_A.w / 2 - 0.08, y0 + BOX_A.h, cz), '1,000 mm', 'accent');
+          addDimLine(new THREE.Vector3(-BOX_A.w / 2, y0 + 0.02, cz + BOX_A.d / 2 + 0.08), new THREE.Vector3(BOX_A.w / 2, y0 + 0.02, cz + BOX_A.d / 2 + 0.08), '가로폭 900 mm', 'accent');
+          addDimLine(new THREE.Vector3(BOX_A.w / 2 + 0.08, y0 + 0.02, cz - BOX_A.d / 2), new THREE.Vector3(BOX_A.w / 2 + 0.08, y0 + 0.02, cz + BOX_A.d / 2), '깊이 450 mm', 'sub');
+          addDimLine(new THREE.Vector3(-BOX_A.w / 2 - 0.08, y0, cz), new THREE.Vector3(-BOX_A.w / 2 - 0.08, y0 + BOX_A.h, cz), '1,000 mm', 'accent');
         } else if (activeComponent === 'boxB') {
-          const cx = 0;
           const cz = BOX_A.d + BOX_B.d / 2;
           const y0 = PART_BASE_T;
-          addDimLine(new THREE.Vector3(cx - BOX_B.w / 2, y0 + 0.02, cz + BOX_B.d / 2 + 0.08), new THREE.Vector3(cx + BOX_B.w / 2, y0 + 0.02, cz + BOX_B.d / 2 + 0.08), '가로폭 900 mm', 'accent');
-          addDimLine(new THREE.Vector3(cx + BOX_B.w / 2 + 0.08, y0 + 0.02, cz - BOX_B.d / 2), new THREE.Vector3(cx + BOX_B.w / 2 + 0.08, y0 + 0.02, cz + BOX_B.d / 2), '깊이 400 mm', 'sub');
-          addDimLine(new THREE.Vector3(cx + BOX_B.w / 2 + 0.08, y0, cz), new THREE.Vector3(cx + BOX_B.w / 2 + 0.08, y0 + BOX_B.h, cz), '700 mm', 'accent');
+          addDimLine(new THREE.Vector3(-BOX_B.w / 2, y0 + 0.02, cz + BOX_B.d / 2 + 0.08), new THREE.Vector3(BOX_B.w / 2, y0 + 0.02, cz + BOX_B.d / 2 + 0.08), '가로폭 900 mm', 'accent');
+          addDimLine(new THREE.Vector3(BOX_B.w / 2 + 0.08, y0 + 0.02, cz - BOX_B.d / 2), new THREE.Vector3(BOX_B.w / 2 + 0.08, y0 + 0.02, cz + BOX_B.d / 2), '깊이 400 mm', 'sub');
+          addDimLine(new THREE.Vector3(BOX_B.w / 2 + 0.08, y0, cz), new THREE.Vector3(BOX_B.w / 2 + 0.08, y0 + BOX_B.h, cz), '700 mm', 'accent');
         } else {
           const zF = PART_BASE_D + 0.14;
           addDimLine(new THREE.Vector3(-PART_W / 2, 0.02, zF), new THREE.Vector3(PART_W / 2, 0.02, zF), '가로폭 900 mm', 'accent');
           addDimLine(new THREE.Vector3(PART_W / 2 + 0.14, 0.02, 0), new THREE.Vector3(PART_W / 2 + 0.14, 0.02, PART_BASE_D), '깊이 850 mm', 'accent');
-          // DP박스 깊이 세부 치수선 (450 / 400)
           addDimLine(new THREE.Vector3(PART_W / 2 + 0.06, 0.08, 0), new THREE.Vector3(PART_W / 2 + 0.06, 0.08, BOX_A.d), '450', 'sub');
           addDimLine(new THREE.Vector3(PART_W / 2 + 0.06, 0.08, BOX_A.d), new THREE.Vector3(PART_W / 2 + 0.06, 0.08, PART_BASE_D), '400', 'sub');
-          // 각 높이 치수선 (1,000 / 700)
           addDimLine(new THREE.Vector3(-PART_W / 2 - 0.08, 0, BOX_A.d / 2), new THREE.Vector3(-PART_W / 2 - 0.08, BOX_A.h, BOX_A.d / 2), '1,000', 'accent');
           addDimLine(new THREE.Vector3(PART_W / 2 + 0.06, 0, BOX_A.d + BOX_B.d / 2), new THREE.Vector3(PART_W / 2 + 0.06, BOX_B.h, BOX_A.d + BOX_B.d / 2), '700', 'sub');
         }
@@ -1333,7 +1439,7 @@
       }
 
       // =========================================================================
-      // 6. RAYCASTER
+      // 7. RAYCASTER
       // =========================================================================
       function getClickableMeshes() {
         const meshes = [];
@@ -1358,7 +1464,7 @@
       }
 
       // =========================================================================
-      // 7. EVENTS
+      // 8. EVENTS
       // =========================================================================
       function bindEvents() {
         const canvas = renderer.domElement;
@@ -1489,10 +1595,16 @@
           propsGroups.forEach(function (g) { g.visible = showProps; });
           document.getElementById('btn-tb-props').classList.toggle('active', showProps);
         });
+
+        // 8) 원목 색상 스위치 (내츄럴 오크 ↔ 딥오크)
+        document.getElementById('btn-wood-tone').addEventListener('click', function () {
+          const nextTone = (currentWoodTone === 'natural') ? 'deep' : 'natural';
+          applyWoodTheme(nextTone);
+        });
       }
 
       // =========================================================================
-      // 8. ANIMATION LOOP
+      // 9. ANIMATION LOOP
       // =========================================================================
       function animate() {
         requestAnimationFrame(animate);
@@ -1514,7 +1626,7 @@
       }
 
       // =========================================================================
-      // 9. ROBUST INITIALIZATION
+      // 10. ROBUST INITIALIZATION
       // =========================================================================
       function safeBoot() {
         if (isInitialized) return;
