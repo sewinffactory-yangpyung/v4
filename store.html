@@ -134,7 +134,7 @@
             <li><span class="font-semibold text-white">💡 (조명):</span> 간접등 및 실내 조명 ON/OFF</li>
             <li><span class="font-semibold text-white">🛍 (소품):</span> 진열 소품·클래스 키트·미싱·의자 ON/OFF</li>
             <li><span class="font-semibold text-white">📏 (치수):</span> 바닥치수 표시</li>
-            <li><span class="font-semibold text-white">🧱 (벽체):</span> 외벽 및 칸막이 벽체 ON/OFF</li>
+            <li><span class="font-semibold text-white">🧱 (벽보기):</span> 전체벽보기 → 앞·뒤 통창 제거 → 안쪽 가벽·연결가구 제거 → 바닥만 보기 순 전환</li>
             <li class="flex items-center flex-wrap gap-1.5">
               <span class="inline-flex items-center gap-1 font-semibold text-white">
                 <svg class="w-4 h-4 inline-block shrink-0" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
@@ -218,57 +218,47 @@
                 class="dock-btn active w-9 h-9 p-0 aspect-square rounded-xl flex items-center justify-center text-base shrink-0">
           📏
         </button>
-        <!-- 7. 외벽: 4단계 아이소메트릭 SVG 아이콘 -->
-        <button id="btn-wall" type="button" title="벽체: 벽 전체 보기"
+        <!-- 7. 벽보기: 4단계 라인 아이소메트릭 SVG 아이콘 -->
+        <button id="btn-wall" type="button" title="벽보기: 전체벽보기"
                 class="dock-btn active w-9 h-9 p-0 aspect-square rounded-xl flex items-center justify-center shrink-0">
-          <!-- Step 0: 벽 전체 보기 -->
+          <!-- Step 0: 전체벽보기 -->
           <svg id="icon-wall-0" class="w-[22px] h-[22px] block" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-            <polygon points="50,44 76,60 50,76 24,60" fill="#dfe5eb" />
-            <polygon points="20,34 50,16 50,44 20,62" fill="#7c8f9e" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
-            <polygon points="50,16 80,34 80,62 50,44" fill="#a8b7c4" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
-            <polygon points="10,34 50,58 50,86 10,62" fill="#9eb0be" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
-            <polygon points="50,58 90,34 90,62 50,86" fill="#c68b61" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
-            <path d="M50,10 L90,34 L50,58 L10,34 Z M50,16 L20,34 L50,52 L80,34 Z" fill="#e4e9ee" fill-rule="evenodd" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
+            <polygon points="50,12 88,32 88,68 50,88 12,68 12,32" fill="#e8eef3" stroke="#162d47" stroke-width="3.2" stroke-linejoin="round" />
+            <polyline points="12,32 50,52 88,32" fill="none" stroke="#162d47" stroke-width="3.2" stroke-linejoin="round" />
+            <line x1="50" y1="52" x2="50" y2="88" stroke="#162d47" stroke-width="3.2" stroke-linejoin="round" />
+            <line x1="50" y1="12" x2="50" y2="48" stroke="#162d47" stroke-width="2.2" stroke-linejoin="round" />
+            <!-- 내부 가벽 -->
+            <polygon points="31,22 69,42 69,78 31,58" fill="#dbe4ec" fill-opacity="0.72" stroke="#162d47" stroke-width="2.4" stroke-linejoin="round" />
+            <!-- 전면 창문 -->
+            <polygon points="22,49 41,59 41,76 22,66" fill="#ffffff" stroke="#162d47" stroke-width="2.4" stroke-linejoin="round" />
+            <line x1="31.5" y1="54" x2="31.5" y2="71" stroke="#162d47" stroke-width="2" />
           </svg>
-          <!-- Step 1: 전면 벽 제거 -->
+          <!-- Step 1: 매장 앞·뒤 통창 제거 -->
           <svg id="icon-wall-1" class="w-[22px] h-[22px] hidden" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-            <polygon points="50,38 86,60 50,82 14,60" fill="#e2e8ee" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
-            <polygon points="10,60 50,84 50,90 10,66" fill="#a6b5c2" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
-            <polygon points="50,84 90,60 90,66 50,90" fill="#c68b61" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
-            <polygon points="15,37 50,16 50,42 15,63" fill="#8c9fae" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
-            <polygon points="50,16 85,37 85,63 50,42" fill="#aebbc7" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
-            <polygon points="10,34 15,37 15,63 10,60" fill="#a6b5c2" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
-            <polygon points="85,37 90,34 90,60 85,63" fill="#c68b61" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
-            <polygon points="10,34 50,10 90,34 85,37 50,16 15,37" fill="#e4e9ee" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
-            <polygon points="46,39 68,26 68,53 46,66" fill="#c68b61" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
-            <polygon points="42,37 46,39 46,66 42,64" fill="#e4e9ee" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
-            <polygon points="42,37 64,24 68,26 46,39" fill="#e4e9ee" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
+            <polygon points="50,52 88,68 50,88 12,68" fill="#f3f6f9" stroke="#162d47" stroke-width="2.4" stroke-linejoin="round" />
+            <polygon points="12,32 50,12 50,52 12,68" fill="#e8eef3" stroke="#162d47" stroke-width="3.2" stroke-linejoin="round" />
+            <polygon points="50,52 88,32 88,68 50,88" fill="#dbe4ec" stroke="#162d47" stroke-width="3.2" stroke-linejoin="round" />
+            <!-- 내부 가벽 -->
+            <polygon points="31,22 69,42 69,78 31,58" fill="#e8eef3" fill-opacity="0.88" stroke="#162d47" stroke-width="2.4" stroke-linejoin="round" />
           </svg>
           <!-- Step 2: 안쪽 가벽 제거 -->
           <svg id="icon-wall-2" class="w-[22px] h-[22px] hidden" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-            <polygon points="50,38 86,60 50,82 14,60" fill="#e2e8ee" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
-            <polygon points="10,60 50,84 50,90 10,66" fill="#a6b5c2" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
-            <polygon points="50,84 90,60 90,66 50,90" fill="#c68b61" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
-            <polygon points="15,37 50,16 50,42 15,63" fill="#8c9fae" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
-            <polygon points="50,16 85,37 85,63 50,42" fill="#aebbc7" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
-            <polygon points="10,34 15,37 15,63 10,60" fill="#a6b5c2" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
-            <polygon points="85,37 90,34 90,60 85,63" fill="#c68b61" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
-            <polygon points="10,34 50,10 90,34 85,37 50,16 15,37" fill="#e4e9ee" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
+            <polygon points="50,52 88,68 50,88 12,68" fill="#f3f6f9" stroke="#162d47" stroke-width="2.4" stroke-linejoin="round" />
+            <polygon points="12,32 50,12 50,52 12,68" fill="#e8eef3" stroke="#162d47" stroke-width="3.2" stroke-linejoin="round" />
+            <polygon points="50,52 88,32 88,68 50,88" fill="#dbe4ec" stroke="#162d47" stroke-width="3.2" stroke-linejoin="round" />
           </svg>
           <!-- Step 3: 바닥만 보기 -->
           <svg id="icon-wall-3" class="w-[22px] h-[22px] hidden" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-            <polygon points="50,26 90,50 50,74 10,50" fill="#e2e8ee" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
-            <g stroke="#aebbc7" stroke-width="2.2">
-              <line x1="40" y1="32" x2="80" y2="56" />
-              <line x1="30" y1="38" x2="70" y2="62" />
-              <line x1="20" y1="44" x2="60" y2="68" />
-              <line x1="60" y1="32" x2="20" y2="56" />
-              <line x1="70" y1="38" x2="30" y2="62" />
-              <line x1="80" y1="44" x2="40" y2="68" />
+            <polygon points="50,28 88,50 50,72 12,50" fill="#e8eef3" stroke="#162d47" stroke-width="3.2" stroke-linejoin="round" />
+            <g stroke="#8ea1b4" stroke-width="2">
+              <line x1="40.5" y1="33.5" x2="78.5" y2="55.5" />
+              <line x1="31" y1="39" x2="69" y2="61" />
+              <line x1="21.5" y1="44.5" x2="59.5" y2="66.5" />
+              <line x1="59.5" y1="33.5" x2="21.5" y2="55.5" />
+              <line x1="69" y1="39" x2="31" y2="61" />
+              <line x1="78.5" y1="44.5" x2="40.5" y2="66.5" />
             </g>
-            <polygon points="50,26 90,50 50,74 10,50" fill="none" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
-            <polygon points="10,50 50,74 50,81 10,57" fill="#a6b5c2" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
-            <polygon points="50,74 90,50 90,57 50,81" fill="#8c9fae" stroke="#243647" stroke-width="3.2" stroke-linejoin="round" />
+            <polygon points="50,28 88,50 50,72 12,50" fill="none" stroke="#162d47" stroke-width="3.2" stroke-linejoin="round" />
           </svg>
         </button>
         <!-- 8. 천장(지붕 ON/OFF): 1:1 정사각형 인라인 SVG -->
@@ -2351,48 +2341,56 @@ addBox(cntG, panelT, ch, cabW, MAT.oak, cx - cw / 2 + panelT / 2, ch / 2, cabCz)
           xrayEntries.forEach(({ mesh, origMat, transMat, edgeLine }) => { mesh.material = xrayMode ? transMat : origMat; edgeLine.visible = xrayMode; });
         });
         let lightsVisible = true; const btnLight = document.getElementById('btn-light');
-        let wallMode = 0; const btnWall = document.getElementById('btn-wall');
-        const wallIcons = [0, 1, 2, 3].map((i) => document.getElementById('icon-wall-' + i));
-        const wallTitles = ['벽체: 벽 전체 보기', '벽체: 전면 벽 제거', '벽체: 안쪽 가벽 제거', '벽체: 바닥만 보기'];
         let propsVisible = true; const btnProps = document.getElementById('btn-props');
+        let wallMode = 0; // 0: 전체벽보기, 1: 앞·뒤 통창 제거, 2: 안쪽 가벽·연결가구 제거, 3: 바닥만 보기
+        const btnWall = document.getElementById('btn-wall');
+        const wallIcons = [0, 1, 2, 3].map((i) => document.getElementById('icon-wall-' + i));
+        const wallTitles = [
+          '벽보기: 전체벽보기',
+          '벽보기: 매장 앞·뒤 통창 제거',
+          '벽보기: 안쪽 가벽·연결가구 제거',
+          '벽보기: 바닥만 보기'
+        ];
 
         function applySceneVisibility() {
-          const showBackWall = wallMode !== 3;
-          const showFrontWall = wallMode === 0;
-          const showLeftCurtain = wallMode !== 3;
-          const showRightCurtain = wallMode === 0;
-          const showInnerPartitions = wallMode === 0 || wallMode === 1;
-          const showBackSoffit = wallMode === 0 || wallMode === 1;
-          const showFrontSoffit = wallMode === 0;
-          const showFrontFurn = wallMode === 0 || wallMode === 3;
-          const showPantryFurn = wallMode !== 2;
+          const showOuterWalls = wallMode !== 3;        // 전·후 외벽, 상부 가벽(벌크헤드)
+          const showCurtainWalls = wallMode === 0;      // 매장 앞·뒤(좌·우) 통창
+          const showInnerPartitions = wallMode === 0 || wallMode === 1; // 안쪽 가벽·문·클래스DP장·원단장
 
-          backWallObjects.forEach((o) => { o.visible = showBackWall; });
-          frontWallObjects.forEach((o) => { o.visible = showFrontWall; });
-          leftCurtainWallObjects.forEach((o) => { o.visible = showLeftCurtain; });
-          rightCurtainWallObjects.forEach((o) => { o.visible = showRightCurtain; });
+          backWallObjects.forEach((o) => { o.visible = showOuterWalls; });
+          frontWallObjects.forEach((o) => { o.visible = showOuterWalls; });
+          backClassroomSoffitObjects.forEach((o) => { o.visible = showOuterWalls; });
+          frontClassroomSoffitObjects.forEach((o) => { o.visible = showOuterWalls; });
+
+          leftCurtainWallObjects.forEach((o) => { o.visible = showCurtainWalls; });
+          rightCurtainWallObjects.forEach((o) => { o.visible = showCurtainWalls; });
+
           innerPartitionObjects.forEach((o) => { o.visible = showInnerPartitions; });
-          backClassroomSoffitObjects.forEach((o) => { o.visible = showBackSoffit; });
-          frontClassroomSoffitObjects.forEach((o) => { o.visible = showFrontSoffit; });
-          frontWallFurnitureObjects.forEach((o) => { o.visible = showFrontFurn; });
-          pantryWallFurnitureObjects.forEach((o) => { o.visible = showPantryFurn; });
+          pantryWallFurnitureObjects.forEach((o) => { o.visible = showInnerPartitions; });
 
           propObjects.forEach((o) => { o.visible = propsVisible; });
-          frontWallProps.forEach((o) => { o.visible = propsVisible && showFrontFurn; });
+          frontWallProps.forEach((o) => { o.visible = propsVisible; });
 
           indirectLightObjects.forEach((o) => { o.visible = lightsVisible; });
-          outerWallLinkedLights.forEach((o) => { o.visible = lightsVisible && showFrontWall; });
-          frontWallLinkedLights.forEach((o) => { o.visible = lightsVisible && showFrontWall; });
+          outerWallLinkedLights.forEach((o) => { o.visible = lightsVisible && showOuterWalls; });
+          frontWallLinkedLights.forEach((o) => { o.visible = lightsVisible && showOuterWalls; });
 
           wallIcons.forEach((icon, i) => { if (icon) icon.classList.toggle('hidden', i !== wallMode); });
-          btnWall.title = wallTitles[wallMode];
-          btnWall.classList.toggle('active', wallMode !== 3);
+          if (btnWall) {
+            btnWall.title = wallTitles[wallMode];
+            btnWall.classList.toggle('active', wallMode !== 3);
+          }
           btnLight.classList.toggle('active', lightsVisible);
           btnProps.classList.toggle('active', propsVisible);
         }
 
+        if (btnWall) {
+          btnWall.addEventListener('click', () => {
+            wallMode = (wallMode + 1) % 4;
+            applySceneVisibility();
+          });
+        }
         btnLight.addEventListener('click', () => { lightsVisible = !lightsVisible; applySceneVisibility(); });
-        btnWall.addEventListener('click', () => { wallMode = (wallMode + 1) % 4; applySceneVisibility(); });
         let ceilingVisible = false; const btnCeiling = document.getElementById('btn-ceiling'), iconCeilingOn = document.getElementById('icon-ceiling-on'), iconCeilingOff = document.getElementById('icon-ceiling-off');
         function setCeilingVisible(visible) { ceilingVisible = visible; ceilingGroup.visible = ceilingVisible; if (ceilingSlabMesh) ceilingSlabMesh.visible = ceilingVisible && is360Mode; btnCeiling.classList.toggle('active', ceilingVisible); iconCeilingOn.classList.toggle('hidden', !ceilingVisible); iconCeilingOff.classList.toggle('hidden', ceilingVisible); }
         setCeilingVisible(false); btnCeiling.addEventListener('click', () => { setCeilingVisible(!ceilingVisible); });
