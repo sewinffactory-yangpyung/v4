@@ -369,7 +369,8 @@
         propObjects.push(addBox(mg, 0.24, 0.04, 0.14, white, 0, 0.02, 0));
         propObjects.push(addBox(mg, 0.07, 0.15, 0.12, white, 0.08, 0.10, 0));
         propObjects.push(addBox(mg, 0.18, 0.06, 0.11, white, -0.01, 0.16, 0));
-        propObjects.push(addBox(mg, 0.05, 0.06, 0.09, accent, -0.08, 0.13, 0.01));
+        // 흰색 상단 몸통과 앞면이 겹쳐 반짝이지(Z-fighting) 않도록 위치와 크기 조정
+        propObjects.push(addBox(mg, 0.05, 0.05, 0.09, accent, -0.08, 0.105, 0.016));
         propObjects.push(addCyl(mg, 0.025, 0.025, 0.02, 12, accent, 0.125, 0.15, 0, 0, 0, Math.PI / 2));
         mg.position.set(x, y, z); parent.add(mg);
       }
