@@ -32,6 +32,9 @@
     .tb-btn:hover { background: rgba(255, 255, 255, 0.22); }
     .tb-btn:active { transform: scale(0.94); }
     .tb-btn.active { background: #ffffff; color: #2e4438; border-color: #ffffff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22); }
+    #btn-wood-tone { width: auto; padding: 0 9px; gap: 5px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+    #wood-tone-swatch { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, 0.85); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); flex-shrink: 0; background-color: #a57b4f; }
+    #wood-tone-label { line-height: 1; }
     #btn-back-all { position: fixed; bottom: 12px; right: 12px; z-index: 9999; width: 36px; height: 36px; padding: 0; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(46, 68, 56, 0.94); color: #ffffff; font-size: 17px; font-weight: 700; line-height: 1; box-shadow: 0 6px 18px rgba(15, 23, 18, 0.30); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; opacity: 0; pointer-events: none; transform: translateY(6px) scale(0.92); transition: opacity 0.18s ease, transform 0.18s ease, background 0.15s ease; }
     #btn-back-all.visible { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); }
     #btn-back-all:hover { background: rgba(62, 90, 75, 0.96); }
@@ -54,6 +57,10 @@
       <button id="btn-label" type="button" class="tb-btn active" title="라벨 및 치수 보이기/가리기">📏</button>
       <button id="btn-light" type="button" class="tb-btn active" title="간접등 켜기/끄기">💡</button>
       <button id="btn-props" type="button" class="tb-btn active" title="소품 DP 보이기/가리기">🛍</button>
+      <button id="btn-wood-tone" type="button" class="tb-btn" title="원목 색상 전환 (내츄럴 오크 / 딥오크)">
+        <span id="wood-tone-swatch"></span>
+        <span id="wood-tone-label">내츄럴 오크</span>
+      </button>
     </div>
   </nav>
   <button id="btn-back-all" type="button" title="전체 보기로 돌아가기 (ESC)" aria-label="전체 보기로 돌아가기">↩</button>
@@ -94,6 +101,8 @@
       let propsVisible = true;
       let isSideDoorOpen = false;
       let sideDoorPivot = null;
+      let currentWoodTone = 'natural';
+      let WOOD_THEMES = {};
 
       let unitGroups = [];
       let indirectLightObjects = [];
@@ -112,7 +121,6 @@
       const pointerDownPos = { x: 0, y: 0 };
       let lastBgTapTime = 0;
 
-      // 캔버스 텍스처 생성 헬퍼
       function makeCanvasTex(w, h, drawFn) {
         const c = document.createElement('canvas');
         c.width = w;
@@ -123,20 +131,57 @@
         return tex;
       }
 
-      function createOakTexture(baseHex, grainHex) {
-        return makeCanvasTex(512, 512, (ctx) => {
+      function createOakTexture(baseHex, grainHex, stripeHex, contrast = 0.2) {
+        return makeCanvasTex(512, 512, (ctx, w, h) => {
           ctx.fillStyle = baseHex;
-          ctx.fillRect(0, 0, 512, 512);
-          for (let i = 0; i < 140; i++) {
-            const x = (i / 140) * 512 + Math.sin(i * 3.1) * 4;
-            ctx.strokeStyle = grainHex;
-            ctx.globalAlpha = i % 5 === 0 ? 0.28 : 0.14;
-            ctx.lineWidth = 1 + (i % 4) * 0.6;
+          ctx.fillRect(0, 0, w, h);
+
+          // 은은한 세로 베이스 톤 변화 (18개 그라데이션)
+          for (let i = 0; i < 18; i++) {
+            const x = (i / 18) * w;
+            const bw = w / 18 + 6;
+            const grad = ctx.createLinearGradient(x, 0, x + bw, 0);
+            const alpha = (0.04 + (i % 3) * 0.02) * (contrast / 0.2);
+            grad.addColorStop(0, 'rgba(0, 0, 0, 0)');
+            grad.addColorStop(0.5, i % 2 === 0 ? stripeHex : grainHex);
+            grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.save();
+            ctx.globalAlpha = Math.min(0.16, alpha);
+            ctx.fillStyle = grad;
+            ctx.fillRect(x, 0, bw, h);
+            ctx.restore();
+          }
+
+          // 낮은 대비의 부드러운 세로 나뭇결 (160개 베지어 곡선)
+          ctx.save();
+          for (let i = 0; i < 160; i++) {
+            const x = (i / 160) * w + Math.sin(i * 2.7) * 3.5;
+            ctx.strokeStyle = i % 3 === 0 ? stripeHex : grainHex;
+            ctx.globalAlpha = ((i % 5 === 0 ? 0.22 : 0.10) * contrast) / 0.2;
+            ctx.lineWidth = 0.8 + (i % 4) * 0.55;
             ctx.beginPath();
             ctx.moveTo(x, 0);
-            ctx.bezierCurveTo(x + Math.sin(i) * 8, 170, x - Math.cos(i) * 8, 340, x + Math.sin(i * 1.7) * 5, 512);
+            ctx.bezierCurveTo(
+              x + Math.sin(i * 0.9) * 7, h * 0.33,
+              x - Math.cos(i * 1.1) * 7, h * 0.66,
+              x + Math.sin(i * 1.5) * 4, h
+            );
             ctx.stroke();
           }
+          ctx.restore();
+
+          // 128px 간격의 옅은 세로 줄눈
+          ctx.save();
+          ctx.strokeStyle = grainHex;
+          ctx.globalAlpha = 0.16;
+          ctx.lineWidth = 1.2;
+          for (let x = 128; x < w; x += 128) {
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, h);
+            ctx.stroke();
+          }
+          ctx.restore();
         });
       }
 
@@ -175,30 +220,48 @@
 
       // 재질 초기화
       function initMaterials() {
-        const oakTex = createOakTexture('#784d2a', '#4c2d15');
-        const envMap = createEnvTexture();
+        WOOD_THEMES = {
+          natural: {
+            label: '내츄럴 오크',
+            oakTex: createOakTexture('#a57b4f', '#875f36', '#b88e62', 0.19),
+            oakLightTex: createOakTexture('#ad8356', '#8c6339', '#bf966a', 0.19),
+            oakDarkTex: createOakTexture('#7a542e', '#614122', '#8c6339', 0.21),
+            roughness: { oak: 0.86, light: 0.84, dark: 0.88 },
+            metalness: 0.01,
+            outlineHex: 0x5a3c1e,
+            exposure: 0.78,
+            swatch: '#a57b4f'
+          },
+          deep: {
+            label: '딥오크',
+            oakTex: createOakTexture('#8a5a34', '#5c381c', '#a16e45', 0.25),
+            oakLightTex: createOakTexture('#a16e45', '#6e4524', '#b8845a', 0.24),
+            oakDarkTex: createOakTexture('#5c381c', '#402510', '#6e4524', 0.26),
+            roughness: { oak: 0.62, light: 0.60, dark: 0.65 },
+            metalness: 0.03,
+            outlineHex: 0x3b2310,
+            exposure: 0.68,
+            swatch: '#8a5a34'
+          }
+        };
 
-        matBody = new THREE.MeshStandardMaterial({ map: oakTex, roughness: 0.48, metalness: 0.06 });
-        matEdge = new THREE.MeshStandardMaterial({ color: 0x4c2d15, roughness: 0.52, metalness: 0.07 });
-        matBack = new THREE.MeshStandardMaterial({ color: 0x4c2d15, roughness: 0.95, metalness: 0.0 });
+        const envMap = createEnvTexture();
+        const theme = WOOD_THEMES.natural;
+
+        matBody = new THREE.MeshStandardMaterial({ map: theme.oakTex, roughness: theme.roughness.oak, metalness: theme.metalness });
+        matEdge = new THREE.MeshStandardMaterial({ map: theme.oakLightTex, roughness: theme.roughness.light, metalness: theme.metalness });
+        matBack = new THREE.MeshStandardMaterial({ map: theme.oakDarkTex, roughness: theme.roughness.dark, metalness: theme.metalness });
         matChrome = new THREE.MeshStandardMaterial({ color: 0xbec2c7, roughness: 0.24, metalness: 0.88, envMap, envMapIntensity: 0.9 });
         matLedBar = new THREE.MeshBasicMaterial({ color: 0xffe4a3 });
-        matOutline = new THREE.LineBasicMaterial({ color: new THREE.Color('#2d1a0b').convertSRGBToLinear(), transparent: true, opacity: 0.40, toneMapped: false });
+        matOutline = new THREE.LineBasicMaterial({ color: new THREE.Color(theme.outlineHex).convertSRGBToLinear(), transparent: true, opacity: 0.40, toneMapped: false });
 
         const warmGlowTex = makeCanvasTex(128, 256, (ctx, w, h) => {
-          const img = ctx.createImageData(w, h);
-          const d = img.data;
+          const img = ctx.createImageData(w, h), d = img.data;
           for (let py = 0; py < h; py++) {
             const vFade = Math.pow(Math.max(0, 1 - py / (h - 1)), 2.2) * cubicSmooth(0, 0.08, py / (h - 1));
             for (let px = 0; px < w; px++) {
-              const tu = px / (w - 1);
-              const hFade = cubicSmooth(0, 0.22, tu) * cubicSmooth(0, 0.22, 1 - tu);
-              const a = vFade * hFade;
-              const idx = (py * w + px) * 4;
-              d[idx] = 255;
-              d[idx + 1] = Math.round(220 + 20 * a);
-              d[idx + 2] = Math.round(145 + 45 * a);
-              d[idx + 3] = Math.round(255 * a * 0.90);
+              const tu = px / (w - 1), hFade = cubicSmooth(0, 0.22, tu) * cubicSmooth(0, 0.22, 1 - tu), a = vFade * hFade, idx = (py * w + px) * 4;
+              d[idx] = 255; d[idx + 1] = Math.round(220 + 20 * a); d[idx + 2] = Math.round(145 + 45 * a); d[idx + 3] = Math.round(255 * a * 0.90);
             }
           }
           ctx.putImageData(img, 0, 0);
@@ -206,19 +269,12 @@
         matGlow = new THREE.MeshBasicMaterial({ map: warmGlowTex, color: 0xffb84d, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false });
 
         const softEdgeGlowTex = makeCanvasTex(128, 256, (ctx, w, h) => {
-          const img = ctx.createImageData(w, h);
-          const d = img.data;
+          const img = ctx.createImageData(w, h), d = img.data;
           for (let py = 0; py < h; py++) {
             const vFade = Math.pow(Math.max(0, 1 - py / (h - 1)), 2.3) * cubicSmooth(0, 0.12, py / (h - 1));
             for (let px = 0; px < w; px++) {
-              const tu = px / (w - 1);
-              const hFade = cubicSmooth(0, 0.26, tu) * cubicSmooth(0, 0.26, 1 - tu);
-              const a = vFade * hFade;
-              const idx = (py * w + px) * 4;
-              d[idx] = 255;
-              d[idx + 1] = Math.round(214 + 24 * a);
-              d[idx + 2] = Math.round(132 + 52 * a);
-              d[idx + 3] = Math.round(255 * a * 0.85);
+              const tu = px / (w - 1), hFade = cubicSmooth(0, 0.26, tu) * cubicSmooth(0, 0.26, 1 - tu), a = vFade * hFade, idx = (py * w + px) * 4;
+              d[idx] = 255; d[idx + 1] = Math.round(214 + 24 * a); d[idx + 2] = Math.round(132 + 52 * a); d[idx + 3] = Math.round(255 * a * 0.85);
             }
           }
           ctx.putImageData(img, 0, 0);
@@ -229,6 +285,37 @@
           0xd9483b, 0xe88b2e, 0xe5b82e, 0x2f7d57, 0x2a699c, 0x784c9e, 0xd65b84,
           0x3b9a8e, 0xc9633e, 0x5c8a38, 0x465896, 0xbf3e56, 0xd99b26, 0x265c4b
         ].map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.74, metalness: 0.03 }));
+      }
+
+      function applyWoodTheme(toneKey) {
+        const theme = WOOD_THEMES[toneKey];
+        if (!theme) return;
+        currentWoodTone = toneKey;
+
+        matBody.map = theme.oakTex;
+        matBody.roughness = theme.roughness.oak;
+        matBody.metalness = theme.metalness;
+        matBody.needsUpdate = true;
+
+        matEdge.map = theme.oakLightTex;
+        matEdge.roughness = theme.roughness.light;
+        matEdge.metalness = theme.metalness;
+        matEdge.needsUpdate = true;
+
+        matBack.map = theme.oakDarkTex;
+        matBack.roughness = theme.roughness.dark;
+        matBack.metalness = theme.metalness;
+        matBack.needsUpdate = true;
+
+        matOutline.color.setHex(theme.outlineHex).convertSRGBToLinear();
+        matOutline.needsUpdate = true;
+
+        if (renderer) renderer.toneMappingExposure = theme.exposure;
+
+        const swatchEl = document.getElementById('wood-tone-swatch');
+        const labelEl = document.getElementById('wood-tone-label');
+        if (swatchEl) swatchEl.style.backgroundColor = theme.swatch;
+        if (labelEl) labelEl.textContent = theme.label;
       }
 
       // 기본 지오메트리 생성 헬퍼
@@ -718,7 +805,7 @@
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.outputEncoding = THREE.sRGBEncoding;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.02;
+      renderer.toneMappingExposure = 0.78;
       container.appendChild(renderer.domElement);
 
       const controls = new THREE.OrbitControls(camera, renderer.domElement);
@@ -732,14 +819,14 @@
       controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
       controls.addEventListener('start', () => { isAnimatingCam = false; });
 
-      scene.add(new THREE.HemisphereLight(0xffffff, 0xcab9a7, 0.84));
-      const key = new THREE.DirectionalLight(0xffeed6, 0.88);
+      scene.add(new THREE.HemisphereLight(0xffe9cc, 0x7c6348, 0.68));
+      const key = new THREE.DirectionalLight(0xffdaa6, 0.72);
       key.position.set(4.5, 6.5, 5.5);
       key.castShadow = true;
       key.shadow.mapSize.set(2048, 2048);
       scene.add(key);
 
-      const fill = new THREE.DirectionalLight(0xdbeaf0, 0.34);
+      const fill = new THREE.DirectionalLight(0xedd8b8, 0.288);
       fill.position.set(-4.5, 3.0, 2.0);
       scene.add(fill);
 
@@ -866,6 +953,11 @@
         propsVisible = !propsVisible;
         propObjects.forEach((o) => { o.visible = propsVisible; });
         btnProps.classList.toggle('active', propsVisible);
+      });
+
+      const btnWoodTone = document.getElementById('btn-wood-tone');
+      btnWoodTone.addEventListener('click', () => {
+        applyWoodTheme(currentWoodTone === 'natural' ? 'deep' : 'natural');
       });
 
       const btnBackAll = document.getElementById('btn-back-all');
