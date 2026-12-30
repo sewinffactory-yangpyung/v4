@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>소잉팩토리 양평점 · DP박스 3종 + 하우스 L자 파티션 3D CAD 뷰어</title>
+  <title>소잉팩토리 양평점 · DP박스 2종 3D CAD 뷰어</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Three.js r128 & OrbitControls r128 -->
@@ -203,8 +202,8 @@
 
   <!-- 좌측 상단 라벨 박스 -->
   <div id="top-label-badge">
-    <div id="label-title">DP박스 3종 + 파티션</div>
-    <div id="label-dims">(900 X 700 X 1,950)</div>
+    <div id="label-title">DP박스 2종</div>
+    <div id="label-dims">(900 X 850 X 1,000)</div>
   </div>
 
   <!-- 하단 좌측 도구모음 바 (7버튼 고정) -->
@@ -251,26 +250,20 @@
       // =========================================================================
       const MM = 0.001;
 
-      // 하우스 L자 파티션
+      // 전체 영역 기준 (DP박스 2종 2단 구성)
       const PART_W = 900 * MM;
-      const PART_H = 1950 * MM;
-      const PART_D = 18 * MM;
-      const PART_BASE_D = 700 * MM;
-      const PART_BASE_T = 18 * MM;
+      const PART_BASE_D = 850 * MM;
+      const PART_BASE_T = 0;
 
-      // DP박스 3종
-      const BOX_D = 400 * MM;
-      const BOX_A = { w: 400 * MM, d: BOX_D, h: 1200 * MM };
-      const BOX_B = { w: 500 * MM, d: BOX_D, h: 900 * MM };
-      const BOX_C = { w: 900 * MM, d: 300 * MM, h: 600 * MM };
+      // DP박스 2종 (A: 후면 상단, B: 전면 하단)
+      const BOX_A = { w: 900 * MM, d: 450 * MM, h: 1000 * MM };
+      const BOX_B = { w: 900 * MM, d: 400 * MM, h: 700 * MM };
 
       // 좌측 상단 라벨 정보
       const COMPONENT_INFO = {
-        all:  { name: 'DP박스 3종 + 파티션', dims: '(900 X 700 X 1,950)' },
-        part: { name: '하우스 파티션',       dims: '(900 X 700 X 1,950)' },
-        boxA: { name: 'DP박스 A',            dims: '(400 X 400 X 1,200)' },
-        boxB: { name: 'DP박스 B',            dims: '(500 X 400 X 900)' },
-        boxC: { name: 'DP박스 C',            dims: '(900 X 300 X 600)' }
+        all:  { name: 'DP박스 2종', dims: '(900 X 850 X 1,000)' },
+        boxA: { name: 'DP박스 A',   dims: '(900 X 450 X 1,000)' },
+        boxB: { name: 'DP박스 B',   dims: '(900 X 400 X 700)' }
       };
 
       // 색상 상수
@@ -1077,8 +1070,8 @@
           initMaterials();
           rebuildScene();
 
-          camera.position.set(2.15, 1.85, 3.25);
-          controls.target.set(0, 0.95, 0.28);
+          camera.position.set(1.95, 1.38, 2.75);
+          controls.target.set(0, 0.55, 0.425);
           controls.update();
 
           bindEvents();
@@ -1117,40 +1110,6 @@
         return g;
       }
 
-      function buildHousePartition() {
-        const g = new THREE.Group();
-        const wallH = 1500 * MM;
-        const shape = new THREE.Shape();
-        shape.moveTo(-PART_W / 2, 0);
-        shape.lineTo( PART_W / 2, 0);
-        shape.lineTo( PART_W / 2, wallH);
-        shape.lineTo(0, PART_H);
-        shape.lineTo(-PART_W / 2, wallH);
-        shape.closePath();
-
-        const extrudeGeo = new THREE.ExtrudeGeometry(shape, { depth: PART_D, bevelEnabled: false });
-        extrudeGeo.translate(0, 0, -PART_D / 2);
-        const mesh = new THREE.Mesh(extrudeGeo, matBody);
-        mesh.castShadow = true;
-        mesh.receiveShadow = true;
-        const edges = new THREE.LineSegments(new THREE.EdgesGeometry(extrudeGeo), matOutline);
-        mesh.add(edges);
-        g.add(mesh);
-
-        // 바닥판 (가로 900 × 깊이 700 × 두께 18 mm)
-        const basePanel = createPanel(
-          PART_W,
-          PART_BASE_T,
-          PART_BASE_D,
-          0,
-          PART_BASE_T / 2,
-          PART_D / 2 + PART_BASE_D / 2
-        );
-        g.add(basePanel);
-
-        return g;
-      }
-
       function assignCompKeyRecursively(group, key) {
         group.userData.compKey = key;
         group.traverse(function (child) {
@@ -1165,44 +1124,31 @@
         propsGroups = [];
         unitGroups = {};
 
-        // 하우스 L자 파티션 (900×700×1950)
-        const partGroup = buildHousePartition();
-        assignCompKeyRecursively(partGroup, 'part');
-        rootGroup.add(partGroup);
-        unitGroups.part = partGroup;
-
-        // DP박스 A (400×400×1200) + 미싱 A (z = -0.075) + 아크릴 스탠드 A
+        // DP박스 A (900×450×1,000, 상단) + NV2700 자수미싱 중앙 배치 + 아크릴 스탠드
         const boxAGroup = new THREE.Group();
         boxAGroup.add(createHollowBox(BOX_A.w, BOX_A.d, BOX_A.h));
-        boxAGroup.add(createOverlockMachineA(-0.045, BOX_A.h, -0.075));
-        const standA = createAcrylicStand('Airflow3000', '오버록 미싱', '₩2,380,000');
-        standA.position.set(0.132, BOX_A.h, 0.135);
-        boxAGroup.add(standA);
+        boxAGroup.add(createEmbroideryMachineC(-0.02, BOX_A.h, -0.055));
+        const standNV = createAcrylicStand('NV2700', '자수미싱', '₩4,900,000');
+        standNV.position.set(0.34, BOX_A.h, 0.155);
+        boxAGroup.add(standNV);
         assignCompKeyRecursively(boxAGroup, 'boxA');
         rootGroup.add(boxAGroup);
         unitGroups.boxA = boxAGroup;
 
-        // DP박스 B (500×400×900) + 미싱 B (z = -0.075) + 아크릴 스탠드 B
+        // DP박스 B (900×400×700, 하단) + 좌측 AF3000 오버록 미싱 + 우측 A150 전자미싱 + 아크릴 스탠드 2개
         const boxBGroup = new THREE.Group();
         boxBGroup.add(createHollowBox(BOX_B.w, BOX_B.d, BOX_B.h));
-        boxBGroup.add(createComputerMachineB(-0.045, BOX_B.h, -0.075));
-        const standB = createAcrylicStand('A-150', '전자미싱', '₩980,000');
-        standB.position.set(0.180, BOX_B.h, 0.135);
-        boxBGroup.add(standB);
+        boxBGroup.add(createOverlockMachineA(-0.25, BOX_B.h, -0.065));
+        const standAF = createAcrylicStand('Airflow3000', '오버록 미싱', '₩2,380,000');
+        standAF.position.set(-0.23, BOX_B.h, 0.145);
+        boxBGroup.add(standAF);
+        boxBGroup.add(createComputerMachineB(0.195, BOX_B.h, -0.065));
+        const standA150 = createAcrylicStand('A-150', '전자미싱', '₩980,000');
+        standA150.position.set(0.21, BOX_B.h, 0.145);
+        boxBGroup.add(standA150);
         assignCompKeyRecursively(boxBGroup, 'boxB');
         rootGroup.add(boxBGroup);
         unitGroups.boxB = boxBGroup;
-
-        // DP박스 C (900×300×600) + 미싱 C (z = -0.045) + 아크릴 스탠드 C
-        const boxCGroup = new THREE.Group();
-        boxCGroup.add(createHollowBox(BOX_C.w, BOX_C.d, BOX_C.h));
-        boxCGroup.add(createEmbroideryMachineC(-0.02, BOX_C.h, -0.045));
-        const standC = createAcrylicStand('NV2700', '자수미싱', '₩4,900,000');
-        standC.position.set(0.365, BOX_C.h, 0.095);
-        boxCGroup.add(standC);
-        assignCompKeyRecursively(boxCGroup, 'boxC');
-        rootGroup.add(boxCGroup);
-        unitGroups.boxC = boxCGroup;
 
         updateUnitTargets(true);
         applyComponentVisibility();
@@ -1212,19 +1158,15 @@
 
       function getAssembledPositions() {
         return {
-          part: new THREE.Vector3(0, 0, -PART_D / 2),
-          boxA: new THREE.Vector3(-PART_W / 2 + BOX_A.w / 2, PART_BASE_T, BOX_A.d / 2),
-          boxB: new THREE.Vector3(PART_W / 2 - BOX_B.w / 2, PART_BASE_T, BOX_B.d / 2),
-          boxC: new THREE.Vector3(0, PART_BASE_T, PART_BASE_D - BOX_C.d / 2)
+          boxA: new THREE.Vector3(0, PART_BASE_T, BOX_A.d / 2),
+          boxB: new THREE.Vector3(0, PART_BASE_T, BOX_A.d + BOX_B.d / 2)
         };
       }
 
       function getExplodedPositions() {
         return {
-          part: new THREE.Vector3(0, 0, -PART_D / 2 - 0.35),
-          boxA: new THREE.Vector3(-PART_W / 2 + BOX_A.w / 2 - 0.32, PART_BASE_T, BOX_A.d / 2 + 0.08),
-          boxB: new THREE.Vector3(PART_W / 2 - BOX_B.w / 2 + 0.32, PART_BASE_T, BOX_B.d / 2 + 0.08),
-          boxC: new THREE.Vector3(0, PART_BASE_T, PART_BASE_D - BOX_C.d / 2 + 0.45)
+          boxA: new THREE.Vector3(0, PART_BASE_T, BOX_A.d / 2 - 0.15),
+          boxB: new THREE.Vector3(0, PART_BASE_T, BOX_A.d + BOX_B.d / 2 + 0.35)
         };
       }
 
@@ -1263,11 +1205,11 @@
 
       function setFullCameraView() {
         if (isExploded) {
-          camTargetPos = new THREE.Vector3(2.8, 2.25, 4.1);
-          camTargetLookAt = new THREE.Vector3(0, 0.9, 0.25);
+          camTargetPos = new THREE.Vector3(2.45, 1.68, 3.45);
+          camTargetLookAt = new THREE.Vector3(0, 0.52, 0.52);
         } else {
-          camTargetPos = new THREE.Vector3(2.15, 1.85, 3.25);
-          camTargetLookAt = new THREE.Vector3(0, 0.95, 0.28);
+          camTargetPos = new THREE.Vector3(1.95, 1.38, 2.75);
+          camTargetLookAt = new THREE.Vector3(0, 0.55, 0.425);
         }
         isAnimatingCam = true;
       }
@@ -1289,21 +1231,13 @@
 
         if (comp === 'all') {
           setFullCameraView();
-        } else if (comp === 'part') {
-          camTargetPos = new THREE.Vector3(1.85, 1.45, 2.85);
-          camTargetLookAt = new THREE.Vector3(0, 0.95, 0.2);
-          isAnimatingCam = true;
         } else if (comp === 'boxA') {
-          camTargetPos = new THREE.Vector3(1.25, 1.38, 2.35);
-          camTargetLookAt = new THREE.Vector3(-PART_W / 2 + BOX_A.w / 2, PART_BASE_T + BOX_A.h / 2 + 0.16, BOX_A.d / 2);
+          camTargetPos = new THREE.Vector3(1.55, 1.25, 2.15);
+          camTargetLookAt = new THREE.Vector3(0, PART_BASE_T + BOX_A.h / 2, BOX_A.d / 2);
           isAnimatingCam = true;
         } else if (comp === 'boxB') {
-          camTargetPos = new THREE.Vector3(1.55, 1.10, 1.98);
-          camTargetLookAt = new THREE.Vector3(PART_W / 2 - BOX_B.w / 2, PART_BASE_T + BOX_B.h / 2 + 0.10, BOX_B.d / 2);
-          isAnimatingCam = true;
-        } else if (comp === 'boxC') {
-          camTargetPos = new THREE.Vector3(1.38, 0.98, 2.22);
-          camTargetLookAt = new THREE.Vector3(0, PART_BASE_T + BOX_C.h / 2 + 0.10, PART_BASE_D - BOX_C.d / 2);
+          camTargetPos = new THREE.Vector3(1.45, 1.05, 2.35);
+          camTargetLookAt = new THREE.Vector3(0, PART_BASE_T + BOX_B.h / 2, BOX_A.d + BOX_B.d / 2);
           isAnimatingCam = true;
         }
       }
@@ -1341,51 +1275,30 @@
         if (layer) layer.innerHTML = '';
         dimLabelSpecs = [];
 
-        if (activeComponent === 'part') {
-          const zBase = PART_D / 2 + PART_BASE_D + 0.08;
-          addDimLine(new THREE.Vector3(-PART_W / 2, 0.02, zBase), new THREE.Vector3(PART_W / 2, 0.02, zBase), '가로폭 900 mm', 'accent');
-          addDimLine(new THREE.Vector3(PART_W / 2 + 0.08, 0.02, PART_D / 2), new THREE.Vector3(PART_W / 2 + 0.08, 0.02, PART_D / 2 + PART_BASE_D), '700', 'sub');
-          addDimLine(new THREE.Vector3(PART_W / 2 + 0.08, 0, -PART_D / 2), new THREE.Vector3(PART_W / 2 + 0.08, 300 * MM, -PART_D / 2), '300', 'sub');
-          addDimLine(new THREE.Vector3(PART_W / 2 + 0.08, 300 * MM, -PART_D / 2), new THREE.Vector3(PART_W / 2 + 0.08, 1500 * MM, -PART_D / 2), '1,200', 'sub');
-          addDimLine(new THREE.Vector3(PART_W / 2 + 0.08, 1500 * MM, -PART_D / 2), new THREE.Vector3(PART_W / 2 + 0.08, 1950 * MM, -PART_D / 2), '450', 'sub');
-          addDimLine(new THREE.Vector3(PART_W / 2 + 0.22, 0, -PART_D / 2), new THREE.Vector3(PART_W / 2 + 0.22, PART_H, -PART_D / 2), '1,950 mm', 'accent');
-        } else if (activeComponent === 'boxA') {
-          const cx = -PART_W / 2 + BOX_A.w / 2;
+        if (activeComponent === 'boxA') {
+          const cx = 0;
           const cz = BOX_A.d / 2;
           const y0 = PART_BASE_T;
-          addDimLine(new THREE.Vector3(cx - BOX_A.w / 2, y0 + 0.02, cz + BOX_A.d / 2 + 0.08), new THREE.Vector3(cx + BOX_A.w / 2, y0 + 0.02, cz + BOX_A.d / 2 + 0.08), '가로폭 400 mm', 'accent');
-          addDimLine(new THREE.Vector3(cx + BOX_A.w / 2 + 0.08, y0 + 0.02, cz - BOX_A.d / 2), new THREE.Vector3(cx + BOX_A.w / 2 + 0.08, y0 + 0.02, cz + BOX_A.d / 2), '깊이 400 mm', 'sub');
-          addDimLine(new THREE.Vector3(cx - BOX_A.w / 2 - 0.08, y0, cz), new THREE.Vector3(cx - BOX_A.w / 2 - 0.08, y0 + BOX_A.h, cz), '1,200 mm', 'accent');
+          addDimLine(new THREE.Vector3(cx - BOX_A.w / 2, y0 + 0.02, cz + BOX_A.d / 2 + 0.08), new THREE.Vector3(cx + BOX_A.w / 2, y0 + 0.02, cz + BOX_A.d / 2 + 0.08), '가로폭 900 mm', 'accent');
+          addDimLine(new THREE.Vector3(cx + BOX_A.w / 2 + 0.08, y0 + 0.02, cz - BOX_A.d / 2), new THREE.Vector3(cx + BOX_A.w / 2 + 0.08, y0 + 0.02, cz + BOX_A.d / 2), '깊이 450 mm', 'sub');
+          addDimLine(new THREE.Vector3(cx - BOX_A.w / 2 - 0.08, y0, cz), new THREE.Vector3(cx - BOX_A.w / 2 - 0.08, y0 + BOX_A.h, cz), '1,000 mm', 'accent');
         } else if (activeComponent === 'boxB') {
-          const cx = PART_W / 2 - BOX_B.w / 2;
-          const cz = BOX_B.d / 2;
-          const y0 = PART_BASE_T;
-          addDimLine(new THREE.Vector3(cx - BOX_B.w / 2, y0 + 0.02, cz + BOX_B.d / 2 + 0.08), new THREE.Vector3(cx + BOX_B.w / 2, y0 + 0.02, cz + BOX_B.d / 2 + 0.08), '가로폭 500 mm', 'accent');
-          addDimLine(new THREE.Vector3(cx + BOX_B.w / 2 + 0.08, y0 + 0.02, cz - BOX_B.d / 2), new THREE.Vector3(cx + BOX_B.w / 2 + 0.08, y0 + 0.02, cz + BOX_B.d / 2), '깊이 400 mm', 'sub');
-          addDimLine(new THREE.Vector3(cx + BOX_B.w / 2 + 0.08, y0, cz), new THREE.Vector3(cx + BOX_B.w / 2 + 0.08, y0 + BOX_B.h, cz), '900 mm', 'accent');
-        } else if (activeComponent === 'boxC') {
           const cx = 0;
-          const cz = PART_BASE_D - BOX_C.d / 2;
+          const cz = BOX_A.d + BOX_B.d / 2;
           const y0 = PART_BASE_T;
-          addDimLine(new THREE.Vector3(cx - BOX_C.w / 2, y0 + 0.02, cz + BOX_C.d / 2 + 0.08), new THREE.Vector3(cx + BOX_C.w / 2, y0 + 0.02, cz + BOX_C.d / 2 + 0.08), '가로폭 900 mm', 'accent');
-          addDimLine(new THREE.Vector3(cx + BOX_C.w / 2 + 0.08, y0 + 0.02, cz - BOX_C.d / 2), new THREE.Vector3(cx + BOX_C.w / 2 + 0.08, y0 + 0.02, cz + BOX_C.d / 2), '깊이 300 mm', 'sub');
-          addDimLine(new THREE.Vector3(cx + BOX_C.w / 2 + 0.08, y0, cz), new THREE.Vector3(cx + BOX_C.w / 2 + 0.08, y0 + BOX_C.h, cz), '600 mm', 'accent');
+          addDimLine(new THREE.Vector3(cx - BOX_B.w / 2, y0 + 0.02, cz + BOX_B.d / 2 + 0.08), new THREE.Vector3(cx + BOX_B.w / 2, y0 + 0.02, cz + BOX_B.d / 2 + 0.08), '가로폭 900 mm', 'accent');
+          addDimLine(new THREE.Vector3(cx + BOX_B.w / 2 + 0.08, y0 + 0.02, cz - BOX_B.d / 2), new THREE.Vector3(cx + BOX_B.w / 2 + 0.08, y0 + 0.02, cz + BOX_B.d / 2), '깊이 400 mm', 'sub');
+          addDimLine(new THREE.Vector3(cx + BOX_B.w / 2 + 0.08, y0, cz), new THREE.Vector3(cx + BOX_B.w / 2 + 0.08, y0 + BOX_B.h, cz), '700 mm', 'accent');
         } else {
           const zF = PART_BASE_D + 0.14;
           addDimLine(new THREE.Vector3(-PART_W / 2, 0.02, zF), new THREE.Vector3(PART_W / 2, 0.02, zF), '가로폭 900 mm', 'accent');
-          addDimLine(new THREE.Vector3(-PART_W / 2 - 0.16, 0, 0), new THREE.Vector3(-PART_W / 2 - 0.16, PART_H, 0), '1,950 mm', 'accent');
-          addDimLine(new THREE.Vector3(PART_W / 2 + 0.14, 0.02, 0), new THREE.Vector3(PART_W / 2 + 0.14, 0.02, PART_BASE_D), '깊이 700 mm', 'accent');
-          // DP박스 깊이 세부 치수선 (400 / 300)
-          addDimLine(new THREE.Vector3(PART_W / 2 + 0.06, PART_BASE_T + 0.08, 0), new THREE.Vector3(PART_W / 2 + 0.06, PART_BASE_T + 0.08, BOX_D), '400', 'sub');
-          addDimLine(new THREE.Vector3(PART_W / 2 + 0.06, PART_BASE_T + 0.08, BOX_D), new THREE.Vector3(PART_W / 2 + 0.06, PART_BASE_T + 0.08, PART_BASE_D), '300', 'sub');
-          // 각 높이 치수선 (1,200 / 900 / 600)
-          addDimLine(new THREE.Vector3(-PART_W / 2 - 0.06, 0, BOX_A.d / 2), new THREE.Vector3(-PART_W / 2 - 0.06, BOX_A.h, BOX_A.d / 2), '1,200', 'sub');
-          addDimLine(new THREE.Vector3(PART_W / 2 + 0.06, 0, BOX_B.d / 2), new THREE.Vector3(PART_W / 2 + 0.06, BOX_B.h, BOX_B.d / 2), '900', 'sub');
-          addDimLine(new THREE.Vector3(PART_W / 2 + 0.06, 0, PART_BASE_D - BOX_C.d / 2), new THREE.Vector3(PART_W / 2 + 0.06, BOX_C.h, PART_BASE_D - BOX_C.d / 2), '600', 'sub');
-          // 파티션 수직 구간 치수 (300 / 1,200 / 450)
-          addDimLine(new THREE.Vector3(PART_W / 2 + 0.22, 0, -PART_D / 2), new THREE.Vector3(PART_W / 2 + 0.22, 300 * MM, -PART_D / 2), '300', 'sub');
-          addDimLine(new THREE.Vector3(PART_W / 2 + 0.22, 300 * MM, -PART_D / 2), new THREE.Vector3(PART_W / 2 + 0.22, 1500 * MM, -PART_D / 2), '1,200', 'sub');
-          addDimLine(new THREE.Vector3(PART_W / 2 + 0.22, 1500 * MM, -PART_D / 2), new THREE.Vector3(PART_W / 2 + 0.22, 1950 * MM, -PART_D / 2), '450', 'sub');
+          addDimLine(new THREE.Vector3(PART_W / 2 + 0.14, 0.02, 0), new THREE.Vector3(PART_W / 2 + 0.14, 0.02, PART_BASE_D), '깊이 850 mm', 'accent');
+          // DP박스 깊이 세부 치수선 (450 / 400)
+          addDimLine(new THREE.Vector3(PART_W / 2 + 0.06, 0.08, 0), new THREE.Vector3(PART_W / 2 + 0.06, 0.08, BOX_A.d), '450', 'sub');
+          addDimLine(new THREE.Vector3(PART_W / 2 + 0.06, 0.08, BOX_A.d), new THREE.Vector3(PART_W / 2 + 0.06, 0.08, PART_BASE_D), '400', 'sub');
+          // 각 높이 치수선 (1,000 / 700)
+          addDimLine(new THREE.Vector3(-PART_W / 2 - 0.08, 0, BOX_A.d / 2), new THREE.Vector3(-PART_W / 2 - 0.08, BOX_A.h, BOX_A.d / 2), '1,000', 'accent');
+          addDimLine(new THREE.Vector3(PART_W / 2 + 0.06, 0, BOX_A.d + BOX_B.d / 2), new THREE.Vector3(PART_W / 2 + 0.06, BOX_B.h, BOX_A.d + BOX_B.d / 2), '700', 'sub');
         }
 
         dimLinesGroup.visible = showDims;
