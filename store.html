@@ -1183,10 +1183,43 @@
           propObjects.push(addBox(g, 0.16, 0.018, 0.22, VIVID_MATS[3], cx, h + 0.009, cz - 0.02));
           propObjects.push(addBox(g, 0.14, 0.018, 0.20, VIVID_MATS[1], cx + 0.01, h + 0.027, cz));
           propObjects.push(addCyl(g, 0.035, 0.032, 0.085, 14, MAT.deepGreen, cx - 0.02, h + 0.0425, cz + 0.28, 0, 0, 0, true));
-          const royChair1 = createRoyFabricChair(9.18, 0.28, Math.PI / 2), royChair2 = createRoyFabricChair(9.18, 0.92, Math.PI / 2);
-          registerChairToggle(royChair1, 0.24, 0, 'window'); registerChairToggle(royChair2, 0.24, 0, 'window');
-          propObjects.push(royChair1, royChair2); scene.add(royChair1, royChair2);
-          registerClickable(g, { zone: '우측 통창 존', name: '테이블 (통창 밀착)', size: '1,200 × 300 × 800 mm', desc: '우측 전면 통창 안쪽 밀착 상담·휴게 테이블 + C4780 로이 패브릭 체어(월넛) 2개' });
+
+          // 우측 통창 테이블용 원형 스툴 (높이 520mm, 원목 좌판 + 매트 블랙 스틸 다리 & 원형 발걸이)
+          function createWindowStool(x, z) {
+            const sg = new THREE.Group();
+            const seatH = 0.52, seatT = 0.034, seatR = 0.16;
+            // 원목 원형 좌판
+            const seat = addCyl(sg, seatR, seatR, seatT, 20, MAT.oakLight, 0, seatH - seatT / 2, 0, 0, 0, 0, true);
+            seat.receiveShadow = true;
+            // 좌판 하부 지지 링
+            addCyl(sg, seatR * 0.72, seatR * 0.72, 0.014, 16, MAT.darkMetal, 0, seatH - seatT - 0.007, 0);
+            // 살짝 벌어진 스틸 4다리
+            const topR = 0.105, botR = 0.15;
+            for (let i = 0; i < 4; i++) {
+              const ang = (i * Math.PI) / 2 + Math.PI / 4;
+              const topP = new THREE.Vector3(Math.cos(ang) * topR, seatH - seatT - 0.006, Math.sin(ang) * topR);
+              const botP = new THREE.Vector3(Math.cos(ang) * botR, 0.004, Math.sin(ang) * botR);
+              const dir = new THREE.Vector3().subVectors(topP, botP);
+              const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.0085, dir.length(), 8), MAT.darkMetal);
+              leg.position.copy(botP).addScaledVector(dir, 0.5);
+              leg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+              leg.castShadow = leg.receiveShadow = true;
+              sg.add(leg);
+            }
+            // 원형 발걸이 링
+            const footRing = new THREE.Mesh(new THREE.TorusGeometry(0.132, 0.0065, 8, 24), MAT.darkMetal);
+            footRing.rotation.x = Math.PI / 2;
+            footRing.position.y = 0.17;
+            sg.add(footRing);
+
+            sg.position.set(x, 0, z);
+            return sg;
+          }
+
+          const stool1 = createWindowStool(9.18, 0.28), stool2 = createWindowStool(9.18, 0.92);
+          registerChairToggle(stool1, 0.24, 0, 'window'); registerChairToggle(stool2, 0.24, 0, 'window');
+          propObjects.push(stool1, stool2); scene.add(stool1, stool2);
+          registerClickable(g, { zone: '우측 통창 존', name: '테이블 (통창 밀착)', size: '1,200 × 300 × 800 mm', desc: '우측 전면 통창 안쪽 밀착 상담·휴게 테이블 + 원목 원형 스툴 2개' });
         }
 
         function buildBookcaseAndCounter() {
