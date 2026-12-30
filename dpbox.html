@@ -936,7 +936,7 @@
           // 좌측 자수 캐리지 암
           addMachinePart(g, createRoundedBoxGeo(0.16, 0.052, 0.165, 0.010, 0.004), m.bodySub, m.outline, -0.22, 0.026, -0.005);
           addMachinePart(g, new THREE.BoxGeometry(0.15, 0.006, 0.012), m.darkMetal, m.outline, -0.22, 0.053, 0.015, 0, 0, 0, false);
-          addMachinePart(g, createRoundedBoxGeo(0.055, 0.026, 0.155, 0.007, 0.003), m.body, m.outline, -0.185, 0.068, 0.005);
+          addMachinePart(g, createRoundedBoxGeo(0.055, 0.026, 0.40, 0.007, 0.003), m.body, m.outline, -0.185, 0.068, 0.005);
 
           // 자수틀 + 파스텔 플로럴 화환 원단
           const hoopGroup = new THREE.Group();
@@ -1127,9 +1127,9 @@
         // DP박스 A (900×450×1,000, 상단) + NV2700 자수미싱 중앙 배치 + 아크릴 스탠드
         const boxAGroup = new THREE.Group();
         boxAGroup.add(createHollowBox(BOX_A.w, BOX_A.d, BOX_A.h));
-        boxAGroup.add(createEmbroideryMachineC(-0.02, BOX_A.h, -0.055));
+        boxAGroup.add(createEmbroideryMachineC(0.02, BOX_A.h, -0.005));
         const standNV = createAcrylicStand('NV2700', '자수미싱', '₩4,900,000');
-        standNV.position.set(0.34, BOX_A.h, 0.155);
+        standNV.position.set(0.35, BOX_A.h, 0.15);
         boxAGroup.add(standNV);
         assignCompKeyRecursively(boxAGroup, 'boxA');
         rootGroup.add(boxAGroup);
@@ -1138,11 +1138,11 @@
         // DP박스 B (900×400×700, 하단) + 좌측 AF3000 오버록 미싱 + 우측 A150 전자미싱 + 아크릴 스탠드 2개
         const boxBGroup = new THREE.Group();
         boxBGroup.add(createHollowBox(BOX_B.w, BOX_B.d, BOX_B.h));
-        boxBGroup.add(createOverlockMachineA(-0.25, BOX_B.h, -0.065));
+        boxBGroup.add(createOverlockMachineA(-0.23, BOX_B.h, -0.04));
         const standAF = createAcrylicStand('Airflow3000', '오버록 미싱', '₩2,380,000');
         standAF.position.set(-0.23, BOX_B.h, 0.145);
         boxBGroup.add(standAF);
-        boxBGroup.add(createComputerMachineB(0.195, BOX_B.h, -0.065));
+        boxBGroup.add(createComputerMachineB(0.21, BOX_B.h, -0.04));
         const standA150 = createAcrylicStand('A-150', '전자미싱', '₩980,000');
         standA150.position.set(0.21, BOX_B.h, 0.145);
         boxBGroup.add(standA150);
@@ -1160,6 +1160,13 @@
         return {
           boxA: new THREE.Vector3(0, PART_BASE_T, BOX_A.d / 2),
           boxB: new THREE.Vector3(0, PART_BASE_T, BOX_A.d + BOX_B.d / 2)
+        };
+      }
+
+      function getExplodedPositions() {
+        return {
+          boxA: new THREE.Vector3(0, PART_BASE_T, 0.12),
+          boxB: new THREE.Vector3(0, PART_BASE_T, 0.95)
         };
       }
 
