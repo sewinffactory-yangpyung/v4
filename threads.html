@@ -98,14 +98,21 @@
       -webkit-backdrop-filter: blur(12px);
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.24);
       pointer-events: auto;
+      max-width: calc(100vw - 28px);
+      overflow-x: auto;
+      scrollbar-width: none;
     }
-    #toolbar-items {
+    #bottom-toolbar::-webkit-scrollbar {
+      display: none;
+    }
+    #tb-collapsible-items {
       display: flex;
       flex-direction: row;
       align-items: center;
+      flex-wrap: nowrap;
       gap: 4px;
     }
-    #toolbar-items.collapsed {
+    #tb-collapsible-items.collapsed {
       display: none;
     }
     .tb-btn {
@@ -136,6 +143,32 @@
     .tb-btn.active {
       background: #ffffff;
       color: #2e4438;
+    }
+
+    /* Wood Tone Switch Button */
+    #btn-wood-tone {
+      width: auto;
+      height: 31px;
+      padding: 0 9px;
+      border-radius: 9px;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+    #wood-tone-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background-color: #a57b4f;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      flex-shrink: 0;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+    #wood-tone-label {
+      color: #ffffff;
+      line-height: 1;
     }
 
     /* Bottom-Right Return Button (shown ONLY when zoomed in) */
@@ -223,16 +256,20 @@
     <div id="top-label-dim">(900 X 300 X 1,500)</div>
   </div>
 
-  <!-- Bottom-Left Collapsible 7-Button Toolbar -->
+  <!-- Bottom-Left Collapsible 7-Button Toolbar + Wood Tone Switcher -->
   <div id="bottom-toolbar">
     <button id="btn-collapse" class="tb-btn" type="button" title="도구모음 접기/펴기" onclick="toggleToolbarCollapse(event)">&lt;</button>
-    <div id="toolbar-items">
+    <div id="tb-collapsible-items">
       <button id="btn-theme" class="tb-btn" type="button" title="배경 다크/라이트 전환" onclick="toggleTheme(event)">🌙</button>
       <button id="btn-separate" class="tb-btn" type="button" title="구성물 분리/합치기" onclick="toggleSeparate(event)">⛓️‍💥</button>
       <button id="btn-transparent" class="tb-btn" type="button" title="투시/투명도 ON/OFF" onclick="toggleTransparent(event)">💧</button>
       <button id="btn-dims" class="tb-btn active" type="button" title="3D 치수선 및 라벨 ON/OFF" onclick="toggleDimensions(event)">📐</button>
       <button id="btn-indirect" class="tb-btn" type="button" title="간접등 ON/OFF" onclick="toggleIndirectLight(event)">💡</button>
       <button id="btn-props" class="tb-btn active" type="button" title="실·소품 ON/OFF" onclick="toggleProps(event)">🛍</button>
+      <button id="btn-wood-tone" class="tb-btn" type="button" title="원목 색상 전환 (내츄럴 오크 / 딥오크)" onclick="toggleWoodTone(event)">
+        <span id="wood-tone-swatch"></span>
+        <span id="wood-tone-label">내츄럴 오크</span>
+      </button>
     </div>
   </div>
 
@@ -283,17 +320,6 @@
       '#3d6a96', '#284c7d', '#633d82'
     ];
 
-    // Oak Wood Finish
-    const OAK_FINISH = {
-      base: '#784d2a',
-      grain: '#4c2d15',
-      contrast: 0.16,
-      edgeColor: 0x5d391c,
-      backColor: 0x4c2d15,
-      outlineColor: 0x2d1a0b,
-      roughness: 0.68
-    };
-
     const MODULE_SPECS = {
       all: {
         title: '실 진열장',
@@ -329,6 +355,8 @@
     let toolbarCollapsed = false;
     let lowerDrawerOpen = false;
     let lowerDrawerSlide = 0;
+    let currentWoodTheme = 'natural';
+    let WOOD_THEMES = null;
 
     // Three.js references
     let scene, camera, renderer, controls;
@@ -354,36 +382,96 @@
     let lastEmptyTapTime = 0;
 
     // =========================================================================
-    // 2. HELPERS: PROCEDURAL TEXTURES & RAYCAST FILTERING
+    // 2. PROCEDURAL OAK TEXTURES, PRESETS & RAYCAST FILTERING
     // =========================================================================
-    function createWoodTexture(baseHex, grainHex, contrast, horizontal) {
+    function createOakTexture(baseHex, grainHex, stripeHex, contrast) {
       const size = 512;
       const canvas = document.createElement('canvas');
       canvas.width = size;
       canvas.height = size;
       const ctx = canvas.getContext('2d');
 
+      // Base fill
       ctx.fillStyle = baseHex;
       ctx.fillRect(0, 0, size, size);
 
-      ctx.globalAlpha = contrast * 0.32;
-      for (let i = 0; i < 260; i++) {
-        ctx.fillStyle = (i % 6 === 0) ? '#9a6b42' : grainHex;
-        const thickness = 1 + Math.random();
-        if (horizontal) {
-          ctx.fillRect(0, Math.random() * size, size, thickness);
-        } else {
-          ctx.fillRect(Math.random() * size, 0, thickness, size);
-        }
+      // 18 subtle vertical base tone shifts
+      for (let i = 0; i < 18; i++) {
+        const x = (i / 18) * size;
+        const w = (size / 18) + (Math.random() * 14 - 7);
+        const grad = ctx.createLinearGradient(x, 0, x + w, 0);
+        grad.addColorStop(0, baseHex);
+        grad.addColorStop(0.5, (i % 2 === 0) ? stripeHex : grainHex);
+        grad.addColorStop(1, baseHex);
+        ctx.globalAlpha = contrast * 0.22;
+        ctx.fillStyle = grad;
+        ctx.fillRect(x, 0, w, size);
       }
-      ctx.globalAlpha = 1;
 
+      // 160 soft, low-contrast vertical wood grain Bezier curves
+      for (let i = 0; i < 160; i++) {
+        const startX = Math.random() * size;
+        const drift1 = (Math.random() - 0.5) * 26;
+        const drift2 = (Math.random() - 0.5) * 26;
+        const endX = startX + (Math.random() - 0.5) * 18;
+        ctx.beginPath();
+        ctx.moveTo(startX, 0);
+        ctx.bezierCurveTo(
+          startX + drift1, size * 0.33,
+          startX + drift2, size * 0.66,
+          endX, size
+        );
+        ctx.strokeStyle = (i % 5 === 0) ? stripeHex : grainHex;
+        ctx.lineWidth = 0.7 + Math.random() * 1.4;
+        ctx.globalAlpha = contrast * (0.14 + Math.random() * 0.24);
+        ctx.stroke();
+      }
+
+      // Faint vertical seam lines every 128px
+      ctx.globalAlpha = contrast * 0.38;
+      ctx.strokeStyle = grainHex;
+      ctx.lineWidth = 1.2;
+      for (let x = 128; x < size; x += 128) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, size);
+        ctx.stroke();
+      }
+
+      ctx.globalAlpha = 1;
       const tex = new THREE.CanvasTexture(canvas);
       tex.wrapS = THREE.RepeatWrapping;
       tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(horizontal ? 1.5 : 1, horizontal ? 1 : 2);
+      tex.repeat.set(1, 1);
       tex.encoding = THREE.sRGBEncoding;
       return tex;
+    }
+
+    function initWoodThemes() {
+      WOOD_THEMES = {
+        natural: {
+          oakTex: createOakTexture('#a57b4f', '#875f36', '#b88e62', 0.19),
+          oakLightTex: createOakTexture('#ad8356', '#8c6339', '#bf966a', 0.19),
+          oakDarkTex: createOakTexture('#7a542e', '#614122', '#8c6339', 0.21),
+          roughness: { oak: 0.86, light: 0.84, dark: 0.88 },
+          metalness: 0.01,
+          outlineHex: 0x5a3c1e,
+          exposure: 0.78,
+          swatch: '#a57b4f',
+          label: '내츄럴 오크'
+        },
+        deep: {
+          oakTex: createOakTexture('#8a5a34', '#5c381c', '#a16e45', 0.25),
+          oakLightTex: createOakTexture('#a16e45', '#6e4524', '#b8845a', 0.24),
+          oakDarkTex: createOakTexture('#5c381c', '#402510', '#6e4524', 0.26),
+          roughness: { oak: 0.62, light: 0.60, dark: 0.65 },
+          metalness: 0.03,
+          outlineHex: 0x3b2310,
+          exposure: 0.68,
+          swatch: '#8a5a34',
+          label: '딥오크'
+        }
+      };
     }
 
     function createWoundThreadBumpTexture() {
@@ -457,43 +545,47 @@
     }
 
     function initMaterials() {
-      const f = OAK_FINISH;
+      if (!WOOD_THEMES) initWoodThemes();
+      const t = WOOD_THEMES[currentWoodTheme];
+
       matBodyV = new THREE.MeshStandardMaterial({
-        map: createWoodTexture(f.base, f.grain, f.contrast, false),
+        map: t.oakTex,
         color: 0xffffff,
-        roughness: f.roughness,
-        metalness: 0.03,
+        roughness: t.roughness.oak,
+        metalness: t.metalness,
         transparent: isTransparent,
         opacity: isTransparent ? 0.30 : 1.0,
         depthWrite: !isTransparent
       });
       matBodyH = new THREE.MeshStandardMaterial({
-        map: createWoodTexture(f.base, f.grain, f.contrast, true),
+        map: t.oakLightTex,
         color: 0xffffff,
-        roughness: f.roughness,
-        metalness: 0.03,
+        roughness: t.roughness.light,
+        metalness: t.metalness,
         transparent: isTransparent,
         opacity: isTransparent ? 0.30 : 1.0,
         depthWrite: !isTransparent
       });
       matEdge = new THREE.MeshStandardMaterial({
-        color: f.edgeColor,
-        roughness: 0.64,
-        metalness: 0.03,
+        map: t.oakLightTex,
+        color: 0xffffff,
+        roughness: t.roughness.light,
+        metalness: t.metalness,
         transparent: isTransparent,
         opacity: isTransparent ? 0.30 : 1.0,
         depthWrite: !isTransparent
       });
       matBack = new THREE.MeshStandardMaterial({
-        color: f.backColor,
-        roughness: 0.88,
-        metalness: 0.0,
+        map: t.oakDarkTex,
+        color: 0xffffff,
+        roughness: t.roughness.dark,
+        metalness: t.metalness,
         transparent: isTransparent,
         opacity: isTransparent ? 0.30 : 1.0,
         depthWrite: !isTransparent
       });
       matOutline = new THREE.LineBasicMaterial({
-        color: new THREE.Color(f.outlineColor).convertSRGBToLinear(),
+        color: new THREE.Color(t.outlineHex).convertSRGBToLinear(),
         toneMapped: false,
         transparent: true,
         opacity: 0.45
@@ -536,6 +628,49 @@
       threadBumpTex = createWoundThreadBumpTexture();
     }
 
+    function applyWoodTheme(key) {
+      if (!WOOD_THEMES || !WOOD_THEMES[key]) return;
+      currentWoodTheme = key;
+      const t = WOOD_THEMES[key];
+
+      if (matBodyV) {
+        matBodyV.map = t.oakTex;
+        matBodyV.roughness = t.roughness.oak;
+        matBodyV.metalness = t.metalness;
+        matBodyV.needsUpdate = true;
+      }
+      if (matBodyH) {
+        matBodyH.map = t.oakLightTex;
+        matBodyH.roughness = t.roughness.light;
+        matBodyH.metalness = t.metalness;
+        matBodyH.needsUpdate = true;
+      }
+      if (matEdge) {
+        matEdge.map = t.oakLightTex;
+        matEdge.roughness = t.roughness.light;
+        matEdge.metalness = t.metalness;
+        matEdge.needsUpdate = true;
+      }
+      if (matBack) {
+        matBack.map = t.oakDarkTex;
+        matBack.roughness = t.roughness.dark;
+        matBack.metalness = t.metalness;
+        matBack.needsUpdate = true;
+      }
+      if (matOutline) {
+        matOutline.color.setHex(t.outlineHex).convertSRGBToLinear();
+        matOutline.needsUpdate = true;
+      }
+      if (renderer) {
+        renderer.toneMappingExposure = t.exposure;
+      }
+
+      const swatch = document.getElementById('wood-tone-swatch');
+      const label = document.getElementById('wood-tone-label');
+      if (swatch) swatch.style.backgroundColor = t.swatch;
+      if (label) label.textContent = t.label;
+    }
+
     // =========================================================================
     // 3. SCENE, LIGHTING & CONTROLS (FLOATING — NO FLOOR, WALL, GRID, FOG)
     // =========================================================================
@@ -555,7 +690,7 @@
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         renderer.outputEncoding = THREE.sRGBEncoding;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.0;
+        renderer.toneMappingExposure = 0.78;
         container.appendChild(renderer.domElement);
 
         controls = new THREE.OrbitControls(camera, renderer.domElement);
@@ -584,10 +719,10 @@
           e.preventDefault();
         });
 
-        // Studio Lighting
-        scene.add(new THREE.HemisphereLight(0xfffcf5, 0xc9bfb0, 0.88));
+        // Studio Lighting (matching Sewing Factory Yangpyeong full-store viewer)
+        scene.add(new THREE.HemisphereLight(0xffe9cc, 0x7c6348, 0.68));
 
-        const keyLight = new THREE.DirectionalLight(0xfff7ea, 0.92);
+        const keyLight = new THREE.DirectionalLight(0xffdaa6, 0.72);
         keyLight.position.set(2.4, 4.0, 3.6);
         keyLight.castShadow = true;
         keyLight.shadow.mapSize.set(2048, 2048);
@@ -599,7 +734,7 @@
         keyLight.shadow.bias = -0.0005;
         scene.add(keyLight);
 
-        const fillLight = new THREE.DirectionalLight(0xdce6f0, 0.36);
+        const fillLight = new THREE.DirectionalLight(0xedd8b8, 0.288);
         fillLight.position.set(-2.6, 2.0, 2.0);
         scene.add(fillLight);
 
@@ -614,6 +749,7 @@
 
         applyTheme();
         initMaterials();
+        applyWoodTheme(currentWoodTheme);
         rebuildFurniture();
         controls.update();
 
@@ -1307,24 +1443,32 @@
       } else if (selectedModule === 'upper') {
         targetY = 1.05;
         dist = 1.95;
+        elevRatio = 0.16;
       }
 
-      camTargetPos = new THREE.Vector3(targetX + dist * 0.45, targetY + dist * elevRatio, dist * 0.88);
+      const dir = new THREE.Vector3(0.45, elevRatio, 0.88).normalize();
       camTargetLookAt = new THREE.Vector3(targetX, targetY, 0);
+      camTargetPos = camTargetLookAt.clone().addScaledVector(dir, dist);
       isAnimatingCam = true;
     }
 
-    // 7 Toolbar Button Handlers
+    // Toolbar Button Handlers
     function toggleToolbarCollapse(e) {
       if (e) e.stopPropagation();
       toolbarCollapsed = !toolbarCollapsed;
-      const items = document.getElementById('toolbar-items');
+      const items = document.getElementById('tb-collapsible-items');
       const btn = document.getElementById('btn-collapse');
       if (items) items.classList.toggle('collapsed', toolbarCollapsed);
       if (btn) {
         btn.textContent = toolbarCollapsed ? '>' : '<';
         btn.classList.toggle('active', toolbarCollapsed);
       }
+    }
+
+    function toggleWoodTone(e) {
+      if (e) e.stopPropagation();
+      const next = (currentWoodTheme === 'natural') ? 'deep' : 'natural';
+      applyWoodTheme(next);
     }
 
     function toggleTheme(e) {
