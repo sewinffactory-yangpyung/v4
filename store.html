@@ -1553,51 +1553,53 @@
           pantryWallFurnitureObjects.push(bookG);
 
           // 카운터 (1,600 x 600 x 900 mm) - 좌측(Z=1.30~1.90) 600mm 오픈 좌석 + 우측(Z=1.90~2.90) 1,000mm 수납장
-const cntG = new THREE.Group();
-const cx = 4.80, cw = 0.60, cd = 1.60, ch = 0.90, czCnt = 2.10; // Z = 1.30 ~ 2.90
-const panelT = 0.018;
-const topT = 0.036;
+          const cntG = new THREE.Group();
+          const cx = 4.80, cw = 0.60, cd = 1.60, ch = 0.90, czCnt = 2.10; // Z = 1.30 ~ 2.90
+          const panelT = 0.018;
+          const topT = 0.036;
 
-// 상판 (1,600 x 600 x 36 mm)
-addBox(cntG, cw + 0.04, topT, cd + 0.04, MAT.oakLight, cx, ch + topT / 2, czCnt);
+          // 상판 (하부 프레임·수납장과 동일한 너비·깊이 1,600 x 600 x 36 mm, 오버행 없음)
+          addBox(cntG, cw, topT, cd, MAT.oakLight, cx, ch + topT / 2, czCnt);
 
-// 1. 오픈 좌석 공간 (600mm: Z = 1.30 ~ 1.90, 카운터장 앞면 밀착)
-const seatEndZ = czCnt - cd / 2 + panelT / 2; // Z = 1.309 (카운터장 쪽 끝단 가림판)
-const legPanelX = cx - cw / 2 + panelT / 2;   // 안쪽 측판 가림판
-const seatCenterZ = czCnt - cd / 2 + 0.30;    // 1.60
-addBox(cntG, cw, ch, panelT, MAT.oak, cx, ch / 2, seatEndZ);
-addBox(cntG, panelT, ch, 0.60, MAT.oak, legPanelX, ch / 2, seatCenterZ);
+          // 1. 오픈 좌석 공간 (600mm: Z = 1.30 ~ 1.90, 카운터장 앞면 밀착)
+          const seatEndZ = czCnt - cd / 2 + panelT / 2; // Z = 1.309 (카운터장 쪽 끝단 가림판)
+          const legPanelX = cx - cw / 2 + panelT / 2;   // 안쪽 측판 가림판
+          const seatCenterZ = czCnt - cd / 2 + 0.30;    // 1.60
+          addBox(cntG, cw, ch, panelT, MAT.oak, cx, ch / 2, seatEndZ);
+          addBox(cntG, panelT, ch, 0.60, MAT.oak, legPanelX, ch / 2, seatCenterZ);
 
-// 2. 수납장 (1,000mm: Z = 1.90 ~ 2.90, 중심 2.40)
-const cabW = 1.00;
-const cabCz = czCnt + cd / 2 - cabW / 2; // 2.40
-const drawerH = 0.20;
-const doorH = ch - drawerH; // 0.70
+          // 2. 수납장 (1,000mm: Z = 1.90 ~ 2.90, 깊이 600mm: X = 4.50 ~ 5.10, 상판과 외곽면 완전 일치)
+          const cabW = 1.00;
+          const cabCz = czCnt + cd / 2 - cabW / 2; // 2.40
+          const drawerH = 0.20;
+          const doorH = ch - drawerH; // 0.70
 
-// 수납장 몸통 (측판과의 Z-fighting 방지를 위해 내부 통박스 폭 cw - panelT * 2 적용)
-addBox(cntG, cw - panelT * 2, ch, cabW, MAT.oakDark, cx, ch / 2, cabCz);
-addBox(cntG, panelT, ch, cabW, MAT.oak, cx + cw / 2 - panelT / 2, ch / 2, cabCz);
-addBox(cntG, panelT, ch, cabW, MAT.oak, cx - cw / 2 + panelT / 2, ch / 2, cabCz);
+          // 수납장 내부 몸통 + 좌·우(Z) 측판 + 매장 측(+X) 마감판
+          addBox(cntG, cw - panelT * 2, ch, cabW - panelT * 2, MAT.oakDark, cx, ch / 2, cabCz);
+          addBox(cntG, cw, ch, panelT, MAT.oak, cx, ch / 2, cabCz - cabW / 2 + panelT / 2);
+          addBox(cntG, cw, ch, panelT, MAT.oak, cx, ch / 2, cabCz + cabW / 2 - panelT / 2);
+          addBox(cntG, panelT, ch, cabW - panelT * 2, MAT.oak, cx + cw / 2 - panelT / 2, ch / 2, cabCz);
 
-          // 정면(+X 방향: 매장 안쪽) 상단 서랍 2개(200) + 하단 양개문 2짝(700)
-          const frontX = cx + cw / 2 + 0.004;
-          const handleX = cx + cw / 2 + 0.018;
-          const halfCabW = cabW / 2 - 0.004;
+          // 중간가벽 방향(-X) 상단 서랍 2개(200) + 하단 여닫이 양개문 2짝(700) - 상판 외곽선(X=4.50)과 플러시 일치
+          const rearDoorX = cx - cw / 2 + panelT / 2;
+          const rearHandleX = cx - cw / 2 - 0.008;
+          const innerCabW = cabW - panelT * 2;
+          const halfCabW = innerCabW / 2 - 0.004;
 
-          [-cabW / 4, cabW / 4].forEach((oz) => {
-            addBox(cntG, panelT, drawerH - 0.008, halfCabW, MAT.oakLight, frontX, ch - drawerH / 2, cabCz + oz);
-            addBox(cntG, 0.014, 0.014, 0.12, MAT.brass, handleX, ch - drawerH / 2, cabCz + oz);
-            addBox(cntG, panelT, doorH - 0.008, halfCabW, MAT.oakLight, frontX, doorH / 2, cabCz + oz);
+          [-innerCabW / 4, innerCabW / 4].forEach((oz) => {
+            addBox(cntG, panelT, drawerH - 0.006, halfCabW, MAT.oakLight, rearDoorX, ch - drawerH / 2, cabCz + oz);
+            addBox(cntG, 0.016, 0.014, 0.12, MAT.brass, rearHandleX, ch - drawerH / 2, cabCz + oz);
+            addBox(cntG, panelT, doorH - 0.008, halfCabW, MAT.oakLight, rearDoorX, doorH / 2, cabCz + oz);
           });
           [-0.035, 0.035].forEach((oz) => {
-            addBox(cntG, 0.014, 0.14, 0.014, MAT.brass, handleX, doorH / 2 + 0.12, cabCz + oz);
+            addBox(cntG, 0.016, 0.14, 0.014, MAT.brass, rearHandleX, doorH / 2 + 0.12, cabCz + oz);
           });
 
           registerClickable(cntG, {
             zone: '카운터',
             name: '카운터 (포스기 포함)',
             size: '1,600 × 600 × 900 mm',
-            desc: '카운터장 측 600mm 오픈 좌석 공간 + 바깥쪽 1,000mm 수납장(상단 서랍 2개 200 · 하단 양개문 700)'
+            desc: '카운터장 측 600mm 오픈 좌석 공간 + 바깥쪽 1,000mm 수납장(중간가벽 방향 상단 서랍 2개 · 하단 양개문)'
           });
           pantryWallFurnitureObjects.push(cntG);
 
